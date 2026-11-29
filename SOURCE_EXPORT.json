@@ -64,6 +64,10 @@
       "sha256": "37792badb14650b00fb72ae301f3f9cbd12659b1972a0a5c8c5e051bfee61137"
     },
     {
+      "file": "docs/INTERFACE_REFINEMENT.md",
+      "sha256": "ca485e55b7433eee852b26969a86835b365deb5ec730c654bebb598ed5d495a3"
+    },
+    {
       "file": "docs/PUBLIC_BETA_FIXES.md",
       "sha256": "ca7c051b40b9398fd98f81d658ed90df2b096c4ef3d7966c5392e7e2adcd4ad0"
     },
@@ -138,6 +142,50 @@
     {
       "file": "docs/screenshots/home.webp",
       "sha256": "2d9de615b0e2fce3b252d06f61a38251c3817637f2ab35f265a8650420f1a3e5"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/README.md",
+      "sha256": "f8335c62437122a372dc5c9d9be01b1537a5ba9ccd72a417ab966063940e4778"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/appearance-light.png",
+      "sha256": "bddb13c784e39c6861e2746002f913e1e194eeff3397b2d24cfa43c7571a60d2"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/before-settings.png",
+      "sha256": "4e2da0c2ffbbbf1dbe070bbdf9d3cfae0524976a9c9cc239a83cfa3b807bfaf6"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/before-tonight.png",
+      "sha256": "f8cf633da79df914a789441d48fcd9b897afc4719c460a866d5613dc1945ba60"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/eclipse.png",
+      "sha256": "5523ac95aedb060614a3cc550674ce7a964d5dc9aadf1a80950107f27c956d8f"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/library-960.png",
+      "sha256": "ddf171dc3e97b168df14ba40cd4522de0acd765bf37aa50c03c41918b0f368cf"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/library-inspector-960.png",
+      "sha256": "530aaabab3f61a870cb915f3f1afc6310c14c9db605d7051ac03960d9791bf1c"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/privacy.png",
+      "sha256": "595c1e1a7f4eade37778c4a9fa717b9532da4c24609d88ace78d9393c9e69cbb"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/settings.png",
+      "sha256": "9cf4689d83e776c70e9a9724533986d76a1eccbb6f8ea12ea5972043e0de6d29"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/sidebar-collapsed.png",
+      "sha256": "b9ad9b7944a771a9b46ddd1029bc3bb5b37edcad8dde02779e0fd25b0320653d"
+    },
+    {
+      "file": "docs/screenshots/interface-refinement/tonight.png",
+      "sha256": "9daffd2a5b0c605893531dfbd46403e0f2c12464aae3b23bcd10fcf363c09cc2"
     },
     {
       "file": "docs/screenshots/library.webp",
@@ -840,6 +888,14 @@
       "sha256": "c947eac6097443816c4aa825e0c9f3be8e8d6ab99637cc7bc9f59f6c1f77fbcd"
     },
     {
+      "file": "electron/librarySort.js",
+      "sha256": "c0490732bfb5d3720f5b0e9385a0bec0adac26ef1f5975ad52ae41c907131685"
+    },
+    {
+      "file": "electron/librarySortOptions.json",
+      "sha256": "992ddec21f210e325de544715f4f9de8a838c705ce62c25fb94f83324622139f"
+    },
+    {
       "file": "electron/libraryTracks.js",
       "sha256": "6c51a717c190d2dd8736df04ca988e1619ef201dcddf3a14ca79d1e6071ebdb1"
     },
@@ -1401,7 +1457,7 @@
     },
     {
       "file": "electron/trackErrors.js",
-      "sha256": "ec4025954f4707108d27f2a18374efd883d77d5b43fe6d534826f42af8ae80c7"
+      "sha256": "0329e4c668489b1990640fbe9db9439fcd7b655a1f86bbdc5d2f6666c015770c"
     },
     {
       "file": "electron/updaterInstall.js",
@@ -2156,6 +2212,14 @@
       "sha256": "e91adbc67ca49c2468b307702e647ad9ea6d481811f4c92b85a2524521af5895"
     },
     {
+      "file": "scripts/interface-regression-renderer.mjs",
+      "sha256": "e606f95c6ae96556e8da60af7d1418f1fd68f895927fea2a80a3b8659d2a1b52"
+    },
+    {
+      "file": "scripts/interface-review.cjs",
+      "sha256": "853eac5b623014b2867eac26cf5a053ad1dd2698a8e13b6933cff9541c104f48"
+    },
+    {
       "file": "scripts/isolated-media-keys.cjs",
       "sha256": "8231e29f1f6314584bccbc838abc93c27430fd7d24900aadbe5560071cb85749"
     },
@@ -2197,7 +2261,7 @@
     },
     {
       "file": "scripts/launch-isolated.cjs",
-      "sha256": "7b37c16c2eb1bf94e372b4bde26727744b78d03de7df7e4fb03264aa95ff577b"
+      "sha256": "51a33e4d5e74b95e386cc2290802f461bd0f671984ff53d0c11fb8b730042a6e"
     },
     {
       "file": "scripts/launch-moonflower.cjs",
@@ -2222,6 +2286,10 @@
     {
       "file": "scripts/library-index.test.mjs",
       "sha256": "b372ba6be769853a079522864b9d4f32a63ea8cb3e988253dd73696849397394"
+    },
+    {
+      "file": "scripts/library-ordering.test.mjs",
+      "sha256": "bb6669a44571dcc994e6d393868240cc8e30d92592e5274777cfe93857a111c8"
     },
     {
       "file": "scripts/library-search.test.mjs",
@@ -2473,7 +2541,7 @@
     },
     {
       "file": "scripts/phase2-integration.cjs",
-      "sha256": "f952cc7045dbd49179e88ee23dec0735f0a009c726d158ef7d913e3ecdd6f9a4"
+      "sha256": "0aa7cdba7480cba59cc55c49dc9b077a49be78241caf692260be8308d9dcec4c"
     },
     {
       "file": "scripts/phase2-renderer-test.mjs",
@@ -2497,7 +2565,7 @@
     },
     {
       "file": "scripts/phase5-renderer-test.mjs",
-      "sha256": "31792ef3f630730f500fc9874977e8be52e171f7d478c1f30847633d46e3e0e8"
+      "sha256": "00322fb3d1319b2787423eb4f107e6905898bcfa9157a5d8cd2fb67545609dee"
     },
     {
       "file": "scripts/phone-copy-integrity.test.mjs",
@@ -3025,7 +3093,7 @@
     },
     {
       "file": "src/App.jsx",
-      "sha256": "c0c9e2e8e31281086a679cfbd6cdd8ae32ead3089b663aaed7cdc48de4fa2df1"
+      "sha256": "944dd7ce0bbf4af77f3b06bc759dd102fb3ce7f874d180a370a11f5d908a037e"
     },
     {
       "file": "src/RenderErrorBoundary.jsx",
@@ -3297,11 +3365,11 @@
     },
     {
       "file": "src/components/EclipseEntry.jsx",
-      "sha256": "13973ac26e028b567381e78c33a85cbaea0b2ef950004ccf364a48ac574765e5"
+      "sha256": "f2ae81b0640d55ff4add9635d5991805f1f5e10fbaf9b0dd1592be04fb734934"
     },
     {
       "file": "src/components/EclipseSettings.jsx",
-      "sha256": "69b06b4ad18a5ca7f49e49ed2bf0b6bccaa48c70696f8a711f6bd78695d36a27"
+      "sha256": "e2296b8c457b0aa2e4866a3fc90d4f1c0a916fe1d7afa0e88a0c3aea8b9357ab"
     },
     {
       "file": "src/components/EqualizerModal.jsx",
@@ -3373,7 +3441,11 @@
     },
     {
       "file": "src/components/LibraryFolderBrowser.jsx",
-      "sha256": "aa63e35c769df4209091cebcded03033d685b9ec02d4e734cb646c3328f38e2c"
+      "sha256": "76df882ec144cb1aa33e6f7e47be360ec70ced3bd1678110d08b97828fd69552"
+    },
+    {
+      "file": "src/components/LibrarySortControl.jsx",
+      "sha256": "ef27a52123b6d8c7c72f29fdcef6ea7dd889588f1fa351b061e6455e641cd6b6"
     },
     {
       "file": "src/components/LikeBurst.jsx",
@@ -3449,7 +3521,7 @@
     },
     {
       "file": "src/components/MoonPreferences.jsx",
-      "sha256": "496b50ffb27b9aed7cef2cabc5e1f178a8c2f8873f7e42134f6d523da853b48e"
+      "sha256": "e8bdc868e810dad34679756163fa814a467f3871c90b314db72f7be88084c66b"
     },
     {
       "file": "src/components/MoonflowerWelcome.jsx",
@@ -3490,10 +3562,6 @@
     {
       "file": "src/components/OnlineSongList.jsx",
       "sha256": "2baa4fcec8eda66883941c94c92a29336c75094f7b02b91c869e8961463a10c5"
-    },
-    {
-      "file": "src/components/OrbitNav.jsx",
-      "sha256": "b1d1ea41dce22399e820442254ab569c0e3f28b2c29be14e7c9482b1c415647c"
     },
     {
       "file": "src/components/OutputPrecisionSettings.jsx",
@@ -3613,7 +3681,7 @@
     },
     {
       "file": "src/components/Sidebar.jsx",
-      "sha256": "a77300749388a98effbcc3ec002184743eaa147b78a2800091ec5d54930aa71b"
+      "sha256": "921d722801480a18e85de3e4ec7e3fd9901731e1d484f58c916c0aa5816510fc"
     },
     {
       "file": "src/components/SmartPlaylistModal.jsx",
@@ -3741,7 +3809,7 @@
     },
     {
       "file": "src/eclipse/controller.js",
-      "sha256": "23b326003c2c5435ab506c1713781e32376749f2668f899debf03542f0aa5dd9"
+      "sha256": "1807104448178ef729ae406401f1854df3f4593d8faabd1694a4ff12c80b9d14"
     },
     {
       "file": "src/eclipse/preferences.js",
@@ -3801,7 +3869,7 @@
     },
     {
       "file": "src/index.css",
-      "sha256": "fc052a61b6050e77c9cc9332e499e921a62759911c0eb3b7c3c15af1fa35051b"
+      "sha256": "3d6738e3a44111dc5442ab88b66b7166f07301bead095467f2f6175c5d4ad4f2"
     },
     {
       "file": "src/libraryHelpers.js",
@@ -3814,6 +3882,10 @@
     {
       "file": "src/libraryJobs.js",
       "sha256": "21f48f25fa3646db088fa2a8791803e496ec978fbf1e2b786e12be8f5b4206b4"
+    },
+    {
+      "file": "src/librarySorting.mjs",
+      "sha256": "2d83256648979db58894c45176a1a46f097a433a36db51de52b28baac8a321af"
     },
     {
       "file": "src/liveSeek.js",
@@ -3949,11 +4021,11 @@
     },
     {
       "file": "src/pages/Home.jsx",
-      "sha256": "d84be727fd5d002b038b17bc1f6f4e2a9e913a0252ffd224ad910d4867dceaca"
+      "sha256": "df50f95e75fb28baa816ad79e1266b5d90f20a64ba7cadb0f421138d3ca73977"
     },
     {
       "file": "src/pages/Library.jsx",
-      "sha256": "fb99c18092ff1d3f672d02e130a76b06304e9e5a8c37f18082639406a13d2093"
+      "sha256": "35c5c16c71c9d05e4ccc16f678fe9c893aefc387ec08da4ecfd6ea43ea6cd5c6"
     },
     {
       "file": "src/pages/OnlineAlbum.jsx",
@@ -3989,7 +4061,7 @@
     },
     {
       "file": "src/pages/Settings.jsx",
-      "sha256": "63fa101904b7cb23eef0f4c8d8bafd3042b1463fefe10577794fe396fa7066e4"
+      "sha256": "c6ccc9a98115812044e26595c6e6bfe5c9f789af62eb92739e76cf3cfe2999bd"
     },
     {
       "file": "src/pages/SpotifyPlaylist.jsx",
@@ -4069,7 +4141,7 @@
     },
     {
       "file": "src/qualityQA.js",
-      "sha256": "3d546ca165ef4b25138619f15eea89556358175f61c3542571d782dafb4afc28"
+      "sha256": "2d7e55a44afc24f6ca864294293e9317ba2c11137c6c8adfa63c810556c55176"
     },
     {
       "file": "src/queuePrefetch.js",
@@ -4197,7 +4269,7 @@
     },
     {
       "file": "src/statePersistence.mjs",
-      "sha256": "a0acf7ad3ac742dbfdb4e266231e59bc8d1ea453fc37c61d66ec74c7669542bc"
+      "sha256": "ccc762011d35a4a04237cfbe78724cca7771bf45a8b24c67eefdc8cdc47678eb"
     },
     {
       "file": "src/store/downloads.js",
@@ -4294,6 +4366,10 @@
     {
       "file": "src/useKeyboardShortcuts.js",
       "sha256": "6f5afb74865a170ab42ee621f4c9d34989bbb57bfaa078abbb32dda5bc22d281"
+    },
+    {
+      "file": "src/useLibraryOrdering.js",
+      "sha256": "52de41048884002a81507a30843f34563b69915f25ae83385a93d3a2e583acca"
     },
     {
       "file": "src/videoActions.js",

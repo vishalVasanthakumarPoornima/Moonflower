@@ -43,7 +43,7 @@ function validViewValue(key, value) {
 const STATIC_ROUTES = new Set([
   '/', '/library', '/albums', '/artists', '/genres', '/stations',
   '/videos', '/search', '/profile', '/quality', '/radio', '/recap',
-  '/settings', '/cache-analysis',
+  '/settings', '/eclipse', '/cache-analysis',
 ])
 const DETAIL_ROUTES = /^\/(?:artist|genre|playlist)\/[a-zA-Z0-9%_.~-]{1,200}$/
 const PROVIDER_ROUTES = /^\/(?:spotify|youtube)\/playlist\/[a-zA-Z0-9%_.~-]{1,200}$/

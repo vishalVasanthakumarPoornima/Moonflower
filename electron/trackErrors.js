@@ -31,7 +31,7 @@ function trackErrors(db) {
 // Sorts the library asks for; anything else falls back to the default
 // rather than reaching ORDER BY (the web route passes the query string).
 const SORT = /^(id|added_at|title|artist|album|album_artist|play_count|duration|year|last_modified|bitrate|track_num)(\s+(ASC|DESC))?$/i
-const safeSort = value => SORT.test(String(value || '').trim()) ? String(value).trim() : 'added_at DESC'
+const safeSort = value => require('./librarySort').libraryOrderBy(value) || (SORT.test(String(value || '').trim()) ? String(value).trim() : 'added_at DESC')
 const truthy = value => value === true || value === 'true' || value === '1' || value === 1
 
 function listTracks(db, opts, { where, params, exists }) {

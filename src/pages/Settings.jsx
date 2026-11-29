@@ -41,12 +41,13 @@ import { loadMilkDropPresetNames, normalizeEnabledMilkDropPresets } from '../vis
 
 const LASTFM_STATUS_KEY = 'lokal-lastfm-status-feed'
 const SETTINGS_CATEGORIES = [
-  { key: 'integrations', label: 'Integrations', icon: Zap },
   { key: 'playback', label: 'Playback', icon: Disc3 },
   { key: 'library', label: 'Library', icon: Music2 },
   { key: 'addons', label: 'Addons', icon: Blocks },
   { key: 'appearance', label: 'Appearance', icon: Palette },
-  { key: 'data', label: 'Data', icon: Download },
+  { key: 'integrations', label: 'Integrations', icon: Zap },
+  { key: 'privacy', label: 'Touch & privacy', icon: Info },
+  { key: 'data', label: 'Storage & data', icon: Download },
   { key: 'about', label: 'About', icon: Info },
 ]
 // Tabs that were folded into others: a link to one opens where it went.
@@ -74,7 +75,7 @@ function Section({ title, children }) {
   const filtering = !!query && !titleMatches
   return (
     <SettingsSearchContext.Provider value={filtering ? { query } : { query: '' }}>
-      <div data-settings-match={titleMatches ? '' : undefined}
+      <div data-settings-section data-settings-match={titleMatches ? '' : undefined}
         className={`space-y-3 w-full max-w-2xl mx-auto ${filtering ? '[&:not(:has([data-settings-match]))]:hidden' : ''}`}>
         <h2 className="text-xs font-display text-muted uppercase tracking-widest">{t(title)}</h2>
         <div className={`bg-elevated border border-border rounded-xl p-5 space-y-5 ${filtering ? '[&>*:not([data-settings-match]):not(:has([data-settings-match]))]:hidden' : ''}`}>{children}</div>
@@ -100,7 +101,7 @@ function Row({ id, label, desc, children, stacked = false }) {
   const { query } = useContext(SettingsSearchContext)
   const matches = !query || searchText(label, t(label), desc, t(desc)).includes(query)
   return (
-    <div id={id} data-settings-match={query && matches ? '' : undefined} className={`${stacked ? 'space-y-3' : 'flex items-center justify-between gap-6'} ${matches ? '' : 'hidden'}`}>
+    <div id={id} data-settings-match={query && matches ? '' : undefined} className={`settings-row ${stacked ? 'space-y-3' : 'flex items-center justify-between gap-6'} ${matches ? '' : 'hidden'}`}>
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white font-medium">{t(label)}</p>
         {desc && <p className="text-xs text-muted mt-0.5 leading-relaxed whitespace-pre-line">{t(desc)}</p>}
@@ -1226,7 +1227,7 @@ export default function Settings() {
   const usingDefaultDiscordId = settings.discord_use_default_app_id !== '0'
 
   return (
-    <div ref={rootRef} className="moon-settings p-6 space-y-6 pb-10"><MoonPreferences onAppearance={selectTheme} appearance={themeName} />
+    <div ref={rootRef} className="moon-settings p-6 space-y-6 pb-10"><header className="settings-intro"><p className="workspace-kicker">MAKE YOURSELF AT HOME</p><h1>Settings</h1><p>Playback, collection and the details that make Moonflower yours.</p></header>
       {/* The bar itself spans the page (so it still covers content scrolling
           under it). The title lines up with the cards' centred column (see
           Section); the category buttons use the full width, centred. */}
@@ -1293,6 +1294,8 @@ export default function Settings() {
         <p className="text-sm text-muted text-center py-6">{t('No settings match your search.')}</p>
       )}
       <SettingsSearchContext.Provider value={{ query: searchQuery }}>
+      {inCategory('appearance')&&<Section title="Appearance"><div className="moon-actions">{['dark','light','system'].map(name=><button key={name} type="button" data-appearance={name} aria-pressed={themeName===name} onClick={()=>selectTheme(name)}>{name==='dark'?'Midnight':name==='light'?'Daylight':'Follow system'}</button>)}</div></Section>}
+      {inCategory('privacy') && <Section title="Touch & privacy"><div data-settings-match={searchQuery&&['touch privacy','haptic feedback','advanced diagnostics'].some(text=>text.includes(searchQuery))?'':undefined}><MoonPreferences /></div></Section>}
       <SectionSwap id={searchQuery ? 'search' : activeCategory} gated={!searchQuery && ['data', 'addons'].includes(activeCategory)} className="space-y-6">
       <ReadyWhen ready={
 activeCategory === 'data' ? usersTried

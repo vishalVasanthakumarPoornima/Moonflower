@@ -1,3 +1,4 @@
+import { sortLibraryTracks } from '../librarySorting.mjs'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ChevronRight, Folder, Music, Search, Pencil, Trash2, Check, X } from 'lucide-react'
@@ -45,7 +46,9 @@ export default function LibraryFolderBrowser({
 }) {
   const { t } = useTranslation()
   const [data, setData] = useState(null)
-  const [folderColumnSort, setFolderColumnSort] = useState(null)
+  const [sortField,sortDirection]=(filters.sort || 'album ASC').split(' ')
+  const folderColumnSort={column:({track_num:'number',added_at:'added',duration:'time'})[sortField],direction:sortDirection.toLowerCase()}
+  const setFolderColumnSort=next=>filters.onSortChange?.(`${({number:'track_num',added:'added_at',time:'duration'})[next.column]} ${next.direction.toUpperCase()}`)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
@@ -308,34 +311,7 @@ export default function LibraryFolderBrowser({
     if (filters.format && `${track.bit_depth}-${track.sample_rate}` !== filters.format) return false
     return true
   }, [filters, errorTrackIds])
-  const sortTracks = useCallback(list => {
-    const sorted = [...list]
-    const cmpText = key => (a, b) => String(a[key] || '').localeCompare(String(b[key] || ''), undefined, { numeric: true, sensitivity: 'base' })
-    if (folderColumnSort?.column === 'number') {
-      // The # header sorts each folder by embedded track number, not row position.
-      // Missing/invalid numbers stay after numbered tracks in either direction.
-      const direction = folderColumnSort.direction === 'desc' ? -1 : 1
-      sorted.sort((a, b) => {
-        const left = Number(a.track_num)
-        const right = Number(b.track_num)
-        const hasLeft = Number.isInteger(left) && left > 0
-        const hasRight = Number.isInteger(right) && right > 0
-        if (hasLeft !== hasRight) return hasLeft ? -1 : 1
-        return hasLeft ? (left - right) * direction : 0
-      })
-    } else if (folderColumnSort?.column === 'added') {
-      const direction = folderColumnSort.direction === 'asc' ? 1 : -1
-      sorted.sort((a, b) => (Number(a.added_at || a.created_at || 0) - Number(b.added_at || b.created_at || 0)) * direction)
-    } else if (folderColumnSort?.column === 'time') {
-      const direction = folderColumnSort.direction === 'asc' ? 1 : -1
-      sorted.sort((a, b) => (Number(a.duration || 0) - Number(b.duration || 0)) * direction)
-    } else if (filters.sort === 'title ASC') sorted.sort(cmpText('title'))
-    else if (filters.sort === 'artist ASC') sorted.sort(cmpText('artist'))
-    else if (filters.sort === 'play_count DESC') sorted.sort((a, b) => Number(b.play_count || 0) - Number(a.play_count || 0))
-    else if (filters.sort === 'duration DESC') sorted.sort((a, b) => Number(b.duration || 0) - Number(a.duration || 0))
-    else sorted.sort((a, b) => Number(b.added_at || b.created_at || 0) - Number(a.added_at || a.created_at || 0))
-    return sorted
-  }, [filters.sort, folderColumnSort])
+  const sortTracks = useCallback(list => sortLibraryTracks(list, filters.sort), [filters.sort])
   const filterActive = (filters.source && filters.source !== 'all') || !!filters.genre || !!filters.quality || !!filters.format
   const visibleFolders = useMemo(() => {
     if (!data?.folders?.length) return []

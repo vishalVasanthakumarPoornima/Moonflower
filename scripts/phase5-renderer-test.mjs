@@ -4,7 +4,7 @@ import {applyTheme,THEMES} from '../src/theme.js'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 export async function show(view){
  applyTheme(THEMES.dark.vars,'dark');usePlayerStore.setState({showFullscreen:false,showLyricsFullscreen:false});useDownloads.setState({panelOpen:false})
- if(view==='Tonight'||view==='Open Music'){[...document.querySelectorAll('.orbit-nav a')].find(a=>a.textContent.trim()===view)?.click()}
+ if(view==='Tonight'||view==='Open Music'){[...document.querySelectorAll('[data-main-navigation] [data-nav-label]')].find(a=>a.dataset.navLabel===view)?.click()}
  else if(view==='lyrics')usePlayerStore.setState({showLyricsFullscreen:true})
  else if(view==='fullscreen')usePlayerStore.setState({showFullscreen:true})
  else if(view==='downloads')useDownloads.setState({panelOpen:true})

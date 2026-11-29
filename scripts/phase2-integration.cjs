@@ -19,6 +19,7 @@ module.exports = ({ app, root, mediaKeys }) => {
   app.once('browser-window-created', (_event, win) => {
     win.webContents.once('did-finish-load', async () => {
       try {
+        if(mode.startsWith('interface')){evidence.review=await require('./interface-review.cjs')({win,root,mode});evidence.ok=true;finish();return}
         if(mode==='beta'){
           evidence.results=await win.webContents.executeJavaScript(`import('/scripts/beta-regression-renderer.mjs').then(m=>m.run(${JSON.stringify({music:path.join(root,'music')})}))`,true)
           const geometry=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('[role="slider"][aria-label="Position"]').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),width:r.width,height:r.height}})()`)

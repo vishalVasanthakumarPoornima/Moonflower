@@ -18,7 +18,7 @@ import { MemoryRouter as Router, Routes, Route, Navigate, useLocation, useNaviga
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Sidebar from './components/Sidebar'
 import PlayerBar from './components/PlayerBar'
-import OrbitNav from './components/OrbitNav'
+import EclipseSettings from './components/EclipseSettings'
 import ScanActivity from './components/ScanActivity'
 const OpenMusic = lazy(() => import('./pages/OpenMusic'))
 import AtmosTransport from './components/AtmosTransport'
@@ -359,6 +359,7 @@ function AnimatedRoutes() {
         <Route path="/quality" element={<PageTransition gated><Quality /></PageTransition>} />
         <Route path="/radio" element={<PageTransition gated><Radio /></PageTransition>} />
         <Route path="/recap" element={<PageTransition gated><Recap /></PageTransition>} />
+        <Route path="/eclipse" element={<PageTransition><EclipseSettings /></PageTransition>} />
         <Route path="/settings" element={<PageTransition gated><Settings /></PageTransition>} />
       </Routes></Suspense>
     </AnimatePresence>
@@ -3694,7 +3695,7 @@ export default function App() {
             <ReleaseRefreshBanner />
             <ScanActivity />
             <div className="flex flex-1 overflow-hidden" data-app-layout>
-              <OrbitNav /><Sidebar />
+              <Sidebar />
               <div className="moon-workspace min-w-0 flex flex-col flex-1">
               <main ref={pageWidthRef} className="min-w-0 flex-1 overflow-y-auto bg-transparent pb-[var(--player-space,0px)] [scrollbar-gutter:stable]">
                 <AnimatedRoutes />

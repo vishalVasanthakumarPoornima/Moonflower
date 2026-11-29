@@ -3,6 +3,7 @@ import {api} from '../api'
 import {trackFullArtURL} from '../onlineTracks'
 import {getAnalyser} from '../visualizers/audio'
 let stop=null,opening=false
+export function eclipseActive(){return !!stop}
 export async function openEclipse(options) {
  if(opening)return false;opening=true;try{return await activate(options)}finally{opening=false}
 }
