@@ -26,7 +26,7 @@ import TitleBar from './components/TitleBar'
 import { usePageWidth } from './pageWidth'
 import RightSidebar from './components/RightSidebar'
 const LazyFullscreenPlayer = lazy(() => import('./components/FullscreenPlayer'))
-function FullscreenPlayer(){const active=usePlayerStore(s=>s.showFullscreen);const opened=useRef(false);if(active)opened.current=true;return opened.current?<Suspense fallback={null}><LazyFullscreenPlayer /></Suspense>:null}
+function FullscreenPlayer(){const active=usePlayerStore(s=>s.showFullscreen || s.showLyricsFullscreen);const opened=useRef(false);if(active)opened.current=true;return opened.current?<Suspense fallback={null}><LazyFullscreenPlayer /></Suspense>:null}
 import FullscreenVisualizer from './components/FullscreenVisualizer'
 import MusicVideoPlayer from './components/MusicVideoPlayer'
 import QueuePanel from './components/QueuePanel'

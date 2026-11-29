@@ -1,4 +1,5 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react'
+import PlaybackSeek from './PlaybackSeek'
+import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, Volume2, VolumeX, Heart, FolderOpen, AudioWaveform, Mic2, PanelRight, Maximize2, ListMusic, Plus, Moon, X, Radio, Gem, Cast, Clock, ListEnd, Disc3, Edit2, Camera, Download, SlidersHorizontal } from 'lucide-react'
 import { usePlayerStore, useAppStore } from '../store/player'
@@ -109,12 +110,10 @@ export default function PlayerBar() {
   const [editingTrack, setEditingTrack] = useState(null)
   const [keepCommaArtists, setKeepCommaArtists] = useState([])
   const volumeWheelRef = useVolumeWheel(volume, setVolume)
-  const scrubbing = useRef(false)
-  const [localProg, setLocalProg] = useState(null)
   const [showSleepTimer, setShowSleepTimer] = useState(false)
   const [sleepTimerDisplay, setSleepTimerDisplay] = useState(null)
   const menu = useContextMenu()
-  const display = localProg ?? progress
+  const display = progress
   const contextMenuTrackKey = currentTrack
     ? (isStationTrack(currentTrack) && currentTrack.song_key ? `station:${currentTrack.song_key}` : `track:${currentTrack.id ?? ''}`)
     : null
@@ -174,15 +173,6 @@ export default function PlayerBar() {
     }).catch(() => {})
   }, [])
 
-
-  const handleScrub = useCallback((e) => {
-    if (!duration || isStationTrack(usePlayerStore.getState().currentTrack)) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * duration
-    setLocalProg(t)
-    // Through the store: it seeks the playing element, or the TV while casting.
-    if (scrubbing.current) usePlayerStore.getState().setProgressWithAudioUpdate(t)
-  }, [duration])
 
   // A radio station playing a named song: Like and Save act on that song, found online.
   const stationSongKnown = isStationTrack(currentTrack) && !!currentTrack?.song_key
@@ -491,20 +481,14 @@ export default function PlayerBar() {
         </div>
         <div className="relative flex items-center gap-2 w-full max-w-md">
           <span className="text-xs text-muted w-8 text-right font-display">{station && !duration ? '' : fmt(display)}</span>
-          <div className={`flex-1 h-1 bg-elevated rounded-full group relative overflow-hidden ${station ? 'cursor-default' : 'cursor-pointer'}`}
-            onMouseMove={station ? undefined : handleScrub}
-            onMouseDown={station ? undefined : e => { scrubbing.current = true; handleScrub(e) }}
-            onMouseUp={station ? undefined : () => { scrubbing.current = false; setLocalProg(null) }}
-            onMouseLeave={station ? undefined : () => { if (!scrubbing.current) setLocalProg(null) }}>
-            <div className="h-full bg-accent rounded-full relative" style={{ width: `${duration ? (display/duration)*100 : 0}%` }}>
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
+          <PlaybackSeek key={currentTrack?.id} progress={progress} duration={duration} disabled={station}
+            label={t('Position')} onSeek={value => usePlayerStore.getState().setProgressWithAudioUpdate(value)}>
             {isBuffering && (streamed || station) && (
               <div role="progressbar" aria-label={t("Loading track")} className="absolute inset-0 overflow-hidden rounded-full bg-elevated">
                 <div className="queue-loading-seekbar h-full w-1/3 rounded-full bg-accent" />
               </div>
             )}
-          </div>
+          </PlaybackSeek>
           <span className="text-xs text-muted w-8 font-display">{station && !duration ? '' : fmt(duration)}</span>
         </div>
         </div>

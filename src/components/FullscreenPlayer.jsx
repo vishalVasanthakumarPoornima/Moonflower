@@ -1,3 +1,4 @@
+import PlaybackSeek from './PlaybackSeek'
 import { useTranslation } from '../i18n'
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -796,26 +797,6 @@ export default function FullscreenPlayer() {
     if (!open && document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
   }, [open])
 
-  // Seeking: click or drag along the bar.
-  const barRef = useRef(null)
-  const seekTo = (clientX) => {
-    const bar = barRef.current
-    const { duration: length } = usePlayerStore.getState()
-    if (!bar || !length) return
-    const r = bar.getBoundingClientRect()
-    const t = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * length
-    // Through the store: it seeks the playing element, or the TV while casting.
-    usePlayerStore.getState().setProgressWithAudioUpdate(t)
-  }
-  const startScrub = (event) => {
-    event.preventDefault()
-    seekTo(event.clientX)
-    const move = e => seekTo(e.clientX)
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-  }
-
   const isAutoSynced = settings.unsynced_auto_sync === '1'
   const coverSize = isPanelVisible ? COVER_SIZE_WITH_PANEL : COVER_SIZE
   const fullscreenQualityTier = currentTrack
@@ -1087,10 +1068,8 @@ export default function FullscreenPlayer() {
               className={`relative mt-6 flex items-center gap-3 ${trackDetailsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'} transition-opacity duration-300`} style={{ width: turntableMode ? 'min(42rem, calc(100vw - 4rem))' : coverSize }}>
               <MixingMark className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-events-none !text-white/80" />
               <span className="w-11 text-right text-sm tabular-nums text-white/75">{fmt(progress)}</span>
-              <div ref={barRef} className="group/bar relative h-3.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/20 backdrop-blur-[2px] drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)]"
-                onPointerDown={startScrub} role="slider" aria-label={t("Position")} aria-valuemin={0} aria-valuemax={Math.round(duration || 0)} aria-valuenow={Math.round(progress || 0)}>
-                <div className="absolute inset-y-0 left-0 bg-white/90" style={{ width: `${duration ? Math.min(100, (progress / duration) * 100) : 0}%` }} />
-              </div>
+              <PlaybackSeek key={currentTrack?.id} progress={progress} duration={duration} disabled={isStationTrack(currentTrack)}
+                label={t('Position')} light onSeek={value => usePlayerStore.getState().setProgressWithAudioUpdate(value)} />
               <span className="w-11 text-sm tabular-nums text-white/75">{fmt(duration)}</span>
             </div>
 

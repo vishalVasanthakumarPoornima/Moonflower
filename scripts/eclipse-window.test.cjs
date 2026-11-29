@@ -7,7 +7,7 @@ const path = require('node:path')
 
 test('Eclipse native visibility reports hide/resume; foreign IPC cannot control it', async () => {
   const handles = new Map(), listeners = new Map(), windows = []
-  const owner = {isDestroyed: () => false, send() {}}
+  const owner = Object.assign(new EventEmitter(), {isDestroyed: () => false, send() {}})
   class Window extends EventEmitter {
     constructor() {
       super(); windows.push(this); this.destroyed = false
@@ -15,6 +15,7 @@ test('Eclipse native visibility reports hide/resume; foreign IPC cannot control 
     }
     isDestroyed() { return this.destroyed }
     async loadFile() {}
+    isSimpleFullScreen() { return false }
     setSimpleFullScreen() {}
     setFullScreen() {}
     show() { this.emit('show') }
@@ -71,4 +72,56 @@ test('Eclipse renderer cancels hidden animation and restarts after native and do
   events.get('visibilitychange')()
   assert.equal(scheduled.size, 1)
   assert.deepEqual(reports, [true, false, false, true])
+})
+
+test('macOS Eclipse restores saved presentation before every teardown and replacement', async () => {
+  const handles = new Map(), listeners = new Map(), windows = []
+  let presentation = 64
+  const owner = Object.assign(new EventEmitter(), {isDestroyed: () => false, send() {}})
+  class Window extends EventEmitter {
+    constructor(options) {
+      super(); this.options = options; windows.push(this)
+      this.webContents = Object.assign(new EventEmitter(), {send() {}, setWindowOpenHandler() {}})
+    }
+    isDestroyed() { return !!this.destroyed }
+    async loadFile() {}
+    isSimpleFullScreen() { return !!this.full }
+    setSimpleFullScreen(flag) {
+      if (flag) { this.saved = presentation; presentation = 3 }
+      else presentation = this.saved
+      this.full = flag
+    }
+    show() {} focus() {} setIgnoreMouseEvents() {} showInactive() {}
+    close() { this.emit('close'); this.destroy() }
+    destroy() {
+      assert.equal(this.full || false, false, 'fullscreen must exit before native destruction')
+      this.destroyed = true; this.emit('closed')
+    }
+  }
+  const screen = Object.assign(new EventEmitter(), {getAllDisplays: () => [{id: 1, bounds: {}}], getDisplayMatching: () => ({id: 1})})
+  const app = new EventEmitter()
+  const electron = {BrowserWindow: Window, screen, app, powerMonitor: Object.assign(new EventEmitter(), {isOnBatteryPower: () => false})}
+  const module = {exports: {}}
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../electron/eclipse/service.cjs'), 'utf8'), {
+    module, __dirname, process: {platform: 'darwin'},
+    require: name => name === 'electron' ? electron : name === './model.cjs' ? require('../electron/eclipse/model.cjs') : require(name)
+  })
+  module.exports.register({handle: (key, fn) => handles.set(key, fn), on: (key, fn) => listeners.set(key, fn)}, () => ({webContents: owner, getBounds: () => ({})}))
+  const open = options => handles.get('eclipse:open')({sender: owner}, options || {})
+  for (const exit of [() => handles.get('eclipse:close')({sender: owner}), () => windows.at(-1).close(), () => windows.at(-1).webContents.emit('render-process-gone'), () => owner.emit('render-process-gone'), () => owner.emit('destroyed'), () => app.emit('before-quit'), () => screen.emit('display-removed')]) {
+    if (exit.toString().includes('display-removed')) screen.getAllDisplays = () => []
+    else screen.getAllDisplays = () => [{id: 1, bounds: {}}]
+    if (!screen.getAllDisplays().length) { screen.getAllDisplays = () => [{id: 1, bounds: {}}]; await open(); screen.getAllDisplays = () => [] }
+    else await open()
+    assert.equal(presentation, 3)
+    exit()
+    assert.equal(presentation, 64)
+    assert.equal(owner.listenerCount('destroyed'), 0)
+  }
+  screen.getAllDisplays = () => [{id: 1, bounds: {}}]
+  for (let i = 0; i < 10; i++) await open()
+  await open({desktop: true})
+  assert.equal(presentation, 64, 'desktop window must not change presentation')
+  assert.equal(windows.at(-1).options.type, 'desktop')
+  handles.get('eclipse:close')({sender: owner})
 })

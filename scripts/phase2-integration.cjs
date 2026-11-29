@@ -19,6 +19,19 @@ module.exports = ({ app, root, mediaKeys }) => {
   app.once('browser-window-created', (_event, win) => {
     win.webContents.once('did-finish-load', async () => {
       try {
+        if(mode==='beta'){
+          evidence.results=await win.webContents.executeJavaScript(`import('/scripts/beta-regression-renderer.mjs').then(m=>m.run(${JSON.stringify({music:path.join(root,'music')})}))`,true)
+          const geometry=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('[role="slider"][aria-label="Position"]').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),width:r.width,height:r.height}})()`)
+          const x=Math.round(geometry.x+geometry.width*.4),y=geometry.y+2
+          win.webContents.sendInputEvent({type:'mouseDown',x,y,button:'left',clickCount:1})
+          win.webContents.sendInputEvent({type:'mouseMove',x:Math.round(geometry.x+geometry.width*.7),y:y+70,button:'left'})
+          win.webContents.sendInputEvent({type:'mouseUp',x:Math.round(geometry.x+geometry.width*.7),y:y+70,button:'left',clickCount:1})
+          await new Promise(r=>setTimeout(r,250))
+          evidence.pointer=await win.webContents.executeJavaScript(`import('/src/store/player.js').then(({usePlayerStore:s})=>({progress:s.getState().progress,duration:s.getState().duration}))`)
+          if(Math.abs(evidence.pointer.progress/evidence.pointer.duration-.7)>.02)throw Error('Native pointer capture drag outside seekbar failed: '+JSON.stringify(evidence.pointer))
+          fs.writeFileSync(path.join(root,'logs/beta-seek.png'),(await win.webContents.capturePage()).toPNG())
+          evidence.ok=true;finish();return
+        }
         if(['scanbench','scanprofile'].includes(mode)){evidence.benchmarks=await require(mode==='scanprofile'?'./scan-profile.cjs':'./scan-benchmark.cjs')({root,win});evidence.ok=true;finish();return}
         if (['flac', 'all'].includes(mode)) {
           const corrupt = path.join(root, 'music/Corrupt.flac')

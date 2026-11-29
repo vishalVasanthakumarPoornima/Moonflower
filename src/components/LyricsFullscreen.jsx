@@ -190,7 +190,7 @@ export default function LyricsFullscreen({ idle = false, onChromeHover = null, s
                   {screenFull ? <Minimize size={16} /> : <Expand size={16} />}
                 </button>
               )}
-              <button onClick={toggleLyricsFullscreen} className="p-1.5 text-white/30 hover:text-white transition-colors">
+              <button onClick={toggleLyricsFullscreen} aria-label={t("Close expanded lyrics")} className="p-1.5 text-white/30 hover:text-white transition-colors">
                 <X size={18} />
               </button>
             </div>

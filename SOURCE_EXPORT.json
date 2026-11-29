@@ -64,6 +64,10 @@
       "sha256": "37792badb14650b00fb72ae301f3f9cbd12659b1972a0a5c8c5e051bfee61137"
     },
     {
+      "file": "docs/PUBLIC_BETA_FIXES.md",
+      "sha256": "ca7c051b40b9398fd98f81d658ed90df2b096c4ef3d7966c5392e7e2adcd4ad0"
+    },
+    {
       "file": "docs/PUBLIC_LAUNCH.md",
       "sha256": "5964ffbb9c0ec2546056473eaac741b815a672ac7986ff9b648d75a77e19dfdf"
     },
@@ -593,7 +597,7 @@
     },
     {
       "file": "electron/eclipse/service.cjs",
-      "sha256": "2706540a4141b10d14639400f4f767980364316dfb786331f828d0a3fc686d7d"
+      "sha256": "0e950abf9182dd98fc415aa26f4245c5ef876b86dd3da746661c99251f9923ff"
     },
     {
       "file": "electron/eclipse/style.css",
@@ -1796,6 +1800,10 @@
       "sha256": "94559caaaab6ab84c68d4d43716725760560c53edd0320af4a8d436e8b3e3c28"
     },
     {
+      "file": "scripts/beta-regression-renderer.mjs",
+      "sha256": "573041430960668a99306fb9575a9a19d3041afdd002aa39432c95188a0cbe64"
+    },
+    {
       "file": "scripts/brand-icons.test.cjs",
       "sha256": "58b410e44c0a2ee4fb35914bb928e2679ab866c15bc75948d3bb483fc6851c26"
     },
@@ -1980,8 +1988,12 @@
       "sha256": "2b4146cf466fe56dcc75a482696227bd5e9c822a48b665893022251329ff3dd1"
     },
     {
+      "file": "scripts/eclipse-macos-regression.cjs",
+      "sha256": "eb22b6371c2f3b42074cd4cd0ed3517d84a0db8f53a6fe22c5aca4ac28058557"
+    },
+    {
       "file": "scripts/eclipse-window.test.cjs",
-      "sha256": "900f4f397ffb9b40a56791064db145e5bba34a56ead010bfc558968c7660f941"
+      "sha256": "568752fed9b65d8f4ffac4c93cf425ddac0abe8f9f467b4a2a27477a537de53d"
     },
     {
       "file": "scripts/eclipse.test.cjs",
@@ -2026,6 +2038,10 @@
     {
       "file": "scripts/find-on-sources.test.mjs",
       "sha256": "3723adff5e7a445dc15057c65fcf4ebd0d4e28a08324d87e5f9054449f2116d8"
+    },
+    {
+      "file": "scripts/fixtures/eclipse-presentation.mm",
+      "sha256": "85ccb136e8c51fce1f3f819f663e404a397f2a0b55e96df92b103cd45826adc8"
     },
     {
       "file": "scripts/flac-playback.test.mjs",
@@ -2181,7 +2197,7 @@
     },
     {
       "file": "scripts/launch-isolated.cjs",
-      "sha256": "0f507587ccd03d7bb3e44e4b58f74c8f6846b2a7f9829fe674780a4d283ac3d9"
+      "sha256": "7b37c16c2eb1bf94e372b4bde26727744b78d03de7df7e4fb03264aa95ff577b"
     },
     {
       "file": "scripts/launch-moonflower.cjs",
@@ -2457,7 +2473,7 @@
     },
     {
       "file": "scripts/phase2-integration.cjs",
-      "sha256": "9670b02b40e4bffa7be3bb732dadd2a55da972ee5fd73ea8c33a7841351139b0"
+      "sha256": "f952cc7045dbd49179e88ee23dec0735f0a009c726d158ef7d913e3ecdd6f9a4"
     },
     {
       "file": "scripts/phase2-renderer-test.mjs",
@@ -3009,7 +3025,7 @@
     },
     {
       "file": "src/App.jsx",
-      "sha256": "a404ee65598d524bf92e69fce61b98747be261ad1e04b0c4c725857ea89b409d"
+      "sha256": "c0c9e2e8e31281086a679cfbd6cdd8ae32ead3089b663aaed7cdc48de4fa2df1"
     },
     {
       "file": "src/RenderErrorBoundary.jsx",
@@ -3309,7 +3325,7 @@
     },
     {
       "file": "src/components/FullscreenPlayer.jsx",
-      "sha256": "1e85c9baf0d42e6d515a6b64ea08e2656d6ef5c7b4480949674e38eba0e97116"
+      "sha256": "b6cd8943c1715ea497aa5ea1ec71b0f3e84ab02607c5b7acc4db4b8ee009839c"
     },
     {
       "file": "src/components/FullscreenTurntable.jsx",
@@ -3385,7 +3401,7 @@
     },
     {
       "file": "src/components/LyricsFullscreen.jsx",
-      "sha256": "4a77ad4de45139cdb84df553755850ba78bc5533137802398c07d92df44d601a"
+      "sha256": "ed8d9745dc894afdcd65c50752b9c78c41deaf90483685ab8f9ee2b413579488"
     },
     {
       "file": "src/components/LyricsPanel.jsx",
@@ -3488,12 +3504,16 @@
       "sha256": "5fb09dacbadc8a1a8f5a2a870d68e41cc79c37ab4477049af9c16c101b090ea4"
     },
     {
+      "file": "src/components/PlaybackSeek.jsx",
+      "sha256": "ff767dd7743962df0f8e1f203be269c4b50aa6ae1a47a5a146f39ea2dbcf0b66"
+    },
+    {
       "file": "src/components/PlaybackSourceSettings.jsx",
       "sha256": "133d61beaed3169c66436b9bd191967a0c5b7cfc0d69cce9a5534b0e7e1d45cd"
     },
     {
       "file": "src/components/PlayerBar.jsx",
-      "sha256": "caff80dab60e566673960540fab505a171e14f49f0178aba44d9b8a051588fe6"
+      "sha256": "f9cae3161cee60c06ad60a67d40b96f2c0d8983cd03abf40c1215d53ac45d262"
     },
     {
       "file": "src/components/PlaylistCover.jsx",
