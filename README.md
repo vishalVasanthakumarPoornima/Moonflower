@@ -54,7 +54,7 @@ Moonflower does not add telemetry or automatically upload your library/diagnosti
 
 ## Build from source
 
-Developers need an Apple Silicon Mac, Node.js **22.12+** (tested with 22.22.3), npm and Apple's Xcode Command Line Tools. End users do not need these tools.
+Developers need an Apple Silicon Mac, Node.js **22.12+** (tested with 22.22.3), npm, Python **3.11+** for compliance source preparation, and Apple's Xcode Command Line Tools. End users do not need these tools.
 
 ```sh
 npm ci
