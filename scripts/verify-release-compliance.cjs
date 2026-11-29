@@ -2,6 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const root=path.resolve(__dirname,'..'),docs=path.join(root,'docs/third-party-licenses'),dir=path.join(root,'release-moonflower/corresponding-source')
 const manifest=JSON.parse(fs.readFileSync(path.join(docs,'corresponding-source-manifest.json')))
+if(!manifest.rustCrates||manifest.rustCrates.length!==357)throw Error('Missing librsvg Rust source closure')
+for(const c of manifest.rustCrates){const record=manifest.files.find(r=>r.file===`rust-${c.name}-${c.version}.crate`);if(!record||record.sha256!==c.checksum)throw Error('Cargo checksum mismatch: '+c.name)}
 if(manifest.errors.length)throw Error('Unresolved source inputs')
 if(manifest.electron!==require('electron/package.json').version)throw Error('Electron source version mismatch')
 for(const record of manifest.files){const data=fs.readFileSync(path.join(dir,record.file));if(data.length!==record.bytes||crypto.createHash('sha256').update(data).digest('hex')!==record.sha256)throw Error('Source checksum mismatch: '+record.file)}

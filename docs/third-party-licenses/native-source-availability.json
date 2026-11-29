@@ -199,6 +199,6 @@
       "bytes": "514"
     }
   ],
-  "verification": "HTTP HEAD availability only; archives have not been mirrored, hashed or audited for complete corresponding source",
-  "distributionGate": "Still requires complete native notices and corresponding-source delivery review, including WASM codecs and Electron/FFmpeg"
+  "verification": "Initial HTTP availability review; superseded for distribution by the downloaded, SHA-256-verified corresponding-source-manifest.json.",
+  "distributionGate": "Current release packaging requires strict notices plus verify-release-compliance.cjs, including the 357-crate librsvg lockfile closure. See SOURCE_AND_RELINK.md."
 }

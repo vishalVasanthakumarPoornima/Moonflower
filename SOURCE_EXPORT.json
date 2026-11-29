@@ -37,7 +37,7 @@
     },
     {
       "file": "THIRD_PARTY.md",
-      "sha256": "e9167fd1946ba990b904a14b71d649a0de6d0fa4c5c5f8057df7cd3935335c0a"
+      "sha256": "f7da8dad585d17ce107b82ede5c7bd8ae5fe6edf486daf4ed2f16548ef06f299"
     },
     {
       "file": "addons/yandex-music.sflx",
@@ -65,7 +65,7 @@
     },
     {
       "file": "docs/PUBLIC_LAUNCH.md",
-      "sha256": "fcc8b7cf0c190bebe5f7c7c927383e2f561b2091bdac065ec840632e15e813f0"
+      "sha256": "5964ffbb9c0ec2546056473eaac741b815a672ac7986ff9b648d75a77e19dfdf"
     },
     {
       "file": "docs/UPSTREAM_README.md",
@@ -289,7 +289,7 @@
     },
     {
       "file": "docs/third-party-licenses/SOURCE_AND_RELINK.md",
-      "sha256": "8e71b2b5fd8acb829adce97088b33ac841b01ac69630f93b6a46f941ef53cd2e"
+      "sha256": "00eca918e767ebb526620ca57af84354fbf881c6440d3548c4418cf60fc3172d"
     },
     {
       "file": "docs/third-party-licenses/babel-runtime-6.26.0.txt",
@@ -301,7 +301,7 @@
     },
     {
       "file": "docs/third-party-licenses/corresponding-source-manifest.json",
-      "sha256": "c6b021118a4ac9768169aa2a3baf5d2dee410ab545cd908f66cb4fb39d249c0c"
+      "sha256": "28dec8bfdc27454e24fcbd9ec039b6519c0a72282dd550ff190d520ebe0ad2dd"
     },
     {
       "file": "docs/third-party-licenses/discord-rpc-4.0.1.txt",
@@ -341,11 +341,11 @@
     },
     {
       "file": "docs/third-party-licenses/native-notices.txt",
-      "sha256": "858952a7fe05684de4bf0cd1289e6286f2f91e45dae428fca46d00cd899d7b51"
+      "sha256": "8cc86a522b38ff9b2a5be5c0c26e390eca3559d52677bfc8b1390623ed37d933"
     },
     {
       "file": "docs/third-party-licenses/native-source-availability.json",
-      "sha256": "a3a50b35f23795a03cdb684b9aef32569b4218e191996733153e5820e119566a"
+      "sha256": "858a0463a3e9cccc894b5989b2995f102274b7c631589e44a115a2c75c3264e1"
     },
     {
       "file": "docs/third-party-licenses/opus-decoder-0.7.10.metadata.json",
@@ -2441,7 +2441,7 @@
     },
     {
       "file": "scripts/package-moonflower.cjs",
-      "sha256": "d787ef9ac2adf1ea3749e261de5a41d1d8732b335a7bc6f38f941acb73722a4b"
+      "sha256": "4e625e668c4b0499a69aee8d1438c90fc5051f807354e05ef0f697158f511800"
     },
     {
       "file": "scripts/paired-lyrics-export.test.mjs",
@@ -2561,7 +2561,7 @@
     },
     {
       "file": "scripts/prepare-release-compliance.py",
-      "sha256": "83f398f40049d3fb6e1d4417ef3615272cdd944ad26ff19d55c4f2c6161f9bf4"
+      "sha256": "009fd4ba13b091d68c9a7437cce0fb7d7777fc494be20dcbd4ff72c6b8907217"
     },
     {
       "file": "scripts/provider-lab.cjs",
@@ -2825,7 +2825,7 @@
     },
     {
       "file": "scripts/verify-release-compliance.cjs",
-      "sha256": "7eaede1e7d88b6d42e8dc3d6a5f226c621742a70e1271d93bc62287e6d56d98b"
+      "sha256": "53f93e6e3687f050addeca2e0d24cdf247ebe89449f55b45d489419cc8af1ad0"
     },
     {
       "file": "scripts/video-preview.test.mjs",

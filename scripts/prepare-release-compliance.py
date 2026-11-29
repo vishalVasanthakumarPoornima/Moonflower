@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch pinned upstream artifacts; retain original notices and reproducible source inputs."""
-import base64, concurrent.futures, hashlib, io, json, re, shutil, tarfile, urllib.request
+import base64, concurrent.futures, hashlib, io, json, re, shutil, tarfile, tomllib, urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 DOC=ROOT/'docs/third-party-licenses'; OUT=ROOT/'release-moonflower/corresponding-source'; OUT.mkdir(parents=True,exist_ok=True)
@@ -103,7 +103,13 @@ build_revision=re.search(rb"'src/build':.*?'\s*\+\s*'@'\s*\+\s*'([^']+)'",cd,re.
 if build_revision:
  rev=build_revision[1].decode();jobs.append(('chromium-build-'+rev+'.tar.gz',f'https://chromium.googlesource.com/chromium/src/build/+archive/{rev}.tar.gz'))
 # Preserve full preferred source/build files of shipped LGPL/MPL JavaScript libraries.
-for item in json.loads((ROOT/'build/third-party/dependencies.json').read_text()):
+production=[]
+for relative,entry in json.loads((ROOT/'package-lock.json').read_text())['packages'].items():
+ if not relative or entry.get('dev'):continue
+ package=ROOT/relative/'package.json'
+ if package.exists():
+  m=json.loads(package.read_text());production.append({'name':m['name'],'version':m['version'],'license':m.get('license',entry.get('license',''))})
+for item in production:
  if not re.search(r'LGPL|MPL',item['license']) or item['name'].startswith('@img/'):continue
  meta=json.loads(fetch('https://registry.npmjs.org/'+item['name']+'/'+item['version']))
  name=item['name'].replace('/','__')+'-'+item['version']
@@ -112,10 +118,24 @@ for item in json.loads((ROOT/'build/third-party/dependencies.json').read_text())
  repo=repo.removeprefix('git+').removesuffix('.git')
  if not meta.get('gitHead') or not repo.startswith('https://github.com/'):raise RuntimeError('Unpinned copyleft source: '+name)
  jobs.append((name+'-source.tar.gz',repo.replace('https://github.com/','https://codeload.github.com/')+'/tar.gz/'+meta['gitHead']))
+# librsvg statically incorporates Rust crates; mirror the complete lockfile superset.
+rsvg_input=next(job for job in jobs if job[0].startswith('libvips-') and 'librsvg-' in job[0])
+save(*rsvg_input)
+with tarfile.open(OUT/rsvg_input[0]) as tar:
+ cargo_lock=tomllib.loads(tar.extractfile('librsvg-'+info['versions']['VERSION_RSVG']+'/Cargo.lock').read().decode())
+rust_crates=[p for p in cargo_lock['package'] if p.get('source','').startswith('registry+')]
+if any(p.get('source','').startswith('git+') for p in cargo_lock['package']):raise RuntimeError('Unmirrored Git Rust dependency')
+crate_checksums={}
+for crate in rust_crates:
+ name,version=crate['name'],crate['version'];filename=f'rust-{name}-{version}.crate'
+ jobs.append((filename,f'https://static.crates.io/crates/{name}/{name}-{version}.crate'))
+ crate_checksums[filename]=crate['checksum']
 errors=[]
 def perform(job):
  try:
-  r=save(*job);print('Fetched',r['file'],r['bytes'],flush=True);return r
+  r=save(*job)
+  if job[0] in crate_checksums and r['sha256']!=crate_checksums[job[0]]:raise RuntimeError('Cargo checksum mismatch')
+  print('Fetched',r['file'],r['bytes'],flush=True);return r
  except Exception as e:return {'file':job[0],'url':job[1],'error':str(e)}
 with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
  for r in pool.map(perform,jobs):
@@ -125,7 +145,7 @@ notice='Native and corresponding-source notices\nOriginal source notices follow 
 for record in records:
  for filename,content in archive_notices(record):notice+='\n===== '+record['file']+' :: '+filename+' =====\n'+content+'\n'
 (DOC/'native-notices.txt').write_text(notice)
-manifest={'electron':electron,'chromium':chromium,'ffmpegRevision':ffmpeg,'libvipsBuildCommit':info['upstreamCommit'],'wasmSubmodules':[{'repository':r,'commit':c,'path':p} for (r,c),p in submodules.items()],'files':records,'errors':errors}
+manifest={'electron':electron,'chromium':chromium,'ffmpegRevision':ffmpeg,'libvipsBuildCommit':info['upstreamCommit'],'rustCrates':[{'name':c['name'],'version':c['version'],'checksum':c['checksum']} for c in rust_crates],'wasmSubmodules':[{'repository':r,'commit':c,'path':p} for (r,c),p in submodules.items()],'files':records,'errors':errors}
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 (DOC/'corresponding-source-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print('Source archive count:',len(records),'errors:',errors,flush=True)
