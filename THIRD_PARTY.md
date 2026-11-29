@@ -1,15 +1,20 @@
 # Third-party licenses and source
 
-Moonflower preserves Lokal's MIT license and copyright. Dependency and asset terms apply independently.
+Moonflower preserves Lokal's MIT license and copyright. Third-party terms apply independently; no proprietary EULA restricts modification, reverse engineering for debugging modifications, or replacing/relinking LGPL libraries.
 
-Packaging generates an exact installed production dependency/version/integrity inventory and THIRD_PARTY_NOTICES.txt in Moonflower.app/Contents/Resources/third-party. It includes installed LGPL JavaScript source, supplied build metadata, miniaudio's dual public-domain/MIT-0 license and Hammersmith One's SIL OFL 1.1 notice. Supplemental upstream texts and retrieval provenance are in docs/third-party-licenses.
+The app bundles `THIRD_PARTY_NOTICES.txt`, `native-notices.txt`, dependency/version/integrity inventory, corresponding-source manifest and replacement instructions in `Moonflower.app/Contents/Resources/third-party`. Original Electron/Chromium notices remain in the bundle. Hammersmith One retains its SIL OFL 1.1 notice; miniaudio retains its dual public-domain/MIT-0 terms.
 
-Electron/Chromium retain their bundled license/notices. Their source/build references, including FFmpeg, are at https://github.com/electron/electron/tree/v44.9.1. Sharp's native libvips bundle includes LGPL, MPL, BSD and other libraries; see the installed @img/sharp-libvips-darwin-arm64 README and versions manifest.
+The [beta release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.0-beta.1) supplies `Moonflower-14.3.0-corresponding-source.tar.gz` beside the DMG, without an account or charge. Moonflower uses FFmpeg under LGPL 2.1 or later and libvips plus other LGPL libraries. The source download includes pinned sources/build recipes/patches, all 33 libvips inputs and 28 matching component versions, native WASM codecs at their gitlink revisions, Electron/Chromium FFmpeg build inputs and LGPL/MPL JavaScript source. Audio test fixtures are omitted where recorded; source/build code is retained.
 
-**Public binary distribution gate:** several dependencies omit license texts, and complete native corresponding-source/notice coverage has not been established. Source URLs and package license labels alone are not represented as full compliance. See the launch audit before distributing.
+Eight packages omit standalone licenses. Supplemental notices explicitly reproduce their upstream package declarations, shipped copyright lines and canonical MIT permission text. They do not invent copyright years or pretend to be original upstream LICENSE files. Their native codec dependencies retain separate notices/source. The exact methods and evidence are in [provenance.json](docs/third-party-licenses/provenance.json).
 
-No restriction is imposed on modifying/rebuilding Moonflower or replacing LGPL components; use the README build instructions. Do not publish while a serious redistribution issue remains unresolved.
+See [source and replacement instructions](docs/third-party-licenses/SOURCE_AND_RELINK.md) and the [SHA-256 source manifest](docs/third-party-licenses/corresponding-source-manifest.json).
 
-Run `node scripts/collect-third-party.cjs --strict` to check installed package notice coverage. `build/third-party/missing-notices.json` enumerates unresolved entries; a passing package-notice check would still require separate native corresponding-source and asset-provenance review.
+Release verification:
 
-A November 28 source-availability review matched the installed libvips bundle's 28 component versions to the pinned sharp-libvips build recipe and successfully checked all 33 extracted source/patch URLs. See `docs/third-party-licenses/native-source-availability.json` for exact inputs and limitations. This verifies availability, not that a complete corresponding-source distribution or all transitive notices have been assembled. In particular, the MIT labels on the WASM decoder wrappers do not cover their embedded native codecs; upstream explicitly documents separate submodule licensing. The eight missing package notices remain unresolved rather than replaced with guessed copyright or license texts.
+```sh
+node scripts/collect-third-party.cjs --strict
+node scripts/verify-release-compliance.cjs
+```
+
+Packaging requires both checks to succeed. New dependencies, native versions or source changes require a fresh inventory and source review; this release's result is not a blanket clearance for later builds.

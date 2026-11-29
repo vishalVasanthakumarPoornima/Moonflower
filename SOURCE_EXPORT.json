@@ -5,7 +5,7 @@
   "files": [
     {
       "file": ".gitignore",
-      "sha256": "079d3b96808ae7ee9c0db633ee40cc2d4544e45867778a4558da22741d5c106b"
+      "sha256": "23b49501b21d56671a9a61b0a678d46b88cb40a037e8d61017c4400b29c62d3b"
     },
     {
       "file": ".nvmrc",
@@ -17,7 +17,7 @@
     },
     {
       "file": "INSTALL.md",
-      "sha256": "62e38b9a19c86876a6aebf0e7fd7393e03f4abf66e99c5ee97a1e9cdec80a8f6"
+      "sha256": "d02b358dbd1458bb706ab97be9917bbafd39dd22005bc0186f6161e46a6c9d69"
     },
     {
       "file": "LICENSE",
@@ -29,7 +29,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "fca272aed51c241fdeae4dd5b4eed266c5eeb886fc35901661010e265a2a3421"
+      "sha256": "52629a6faa5242bbfa48eb907bf28bce9e3ccc8749f4ffa347ed41b397acd4d1"
     },
     {
       "file": "SECURITY.md",
@@ -37,7 +37,7 @@
     },
     {
       "file": "THIRD_PARTY.md",
-      "sha256": "546758e09fe3ed7e27a9c1c4f7134581711fd1cdd95705fa42b3faf3d59a3eb1"
+      "sha256": "e9167fd1946ba990b904a14b71d649a0de6d0fa4c5c5f8057df7cd3935335c0a"
     },
     {
       "file": "addons/yandex-music.sflx",
@@ -65,7 +65,7 @@
     },
     {
       "file": "docs/PUBLIC_LAUNCH.md",
-      "sha256": "0cc244030e607b8bd875b31e016f1218ee637464ef09c203b47139fa406a6ca8"
+      "sha256": "fcc8b7cf0c190bebe5f7c7c927383e2f561b2091bdac065ec840632e15e813f0"
     },
     {
       "file": "docs/UPSTREAM_README.md",
@@ -260,6 +260,38 @@
       "sha256": "2d92855fe0c91f754a34c19fb9976f1f28f2c6750054c3da64bf419840264997"
     },
     {
+      "file": "docs/third-party-licenses/@wasm-audio-decoders__common-9.0.7.metadata.json",
+      "sha256": "dbf5f3bb8c76395d27dfe2f33d3d85bd95a300452bec61d306b3bcb13b09941d"
+    },
+    {
+      "file": "docs/third-party-licenses/@wasm-audio-decoders__common-9.0.7.txt",
+      "sha256": "2244524bb26f1928e6676d5496d568d138c83fd214d41e191472fa14fa0049ca"
+    },
+    {
+      "file": "docs/third-party-licenses/@wasm-audio-decoders__flac-0.2.8.metadata.json",
+      "sha256": "c6237e2aa2129b874cd41aa2791da8df44af72184820dc035ef83fe42a0e562b"
+    },
+    {
+      "file": "docs/third-party-licenses/@wasm-audio-decoders__flac-0.2.8.txt",
+      "sha256": "e4e642cb817333e3e9be48d2b5b9ce6571f084fda760d661630052321114d2ea"
+    },
+    {
+      "file": "docs/third-party-licenses/@wasm-audio-decoders__ogg-vorbis-0.1.18.metadata.json",
+      "sha256": "8290c3ac8acd694faaf780f1bfda4c3d5f920eb93883732cfb4d3bd9bc229bc9"
+    },
+    {
+      "file": "docs/third-party-licenses/@wasm-audio-decoders__ogg-vorbis-0.1.18.txt",
+      "sha256": "ade2329d92774d8a3ab03b17f5c0b8977b2ccd45cfbd4a39372e48775b154b0d"
+    },
+    {
+      "file": "docs/third-party-licenses/MIT-canonical.txt",
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+    },
+    {
+      "file": "docs/third-party-licenses/SOURCE_AND_RELINK.md",
+      "sha256": "8e71b2b5fd8acb829adce97088b33ac841b01ac69630f93b6a46f941ef53cd2e"
+    },
+    {
       "file": "docs/third-party-licenses/babel-runtime-6.26.0.txt",
       "sha256": "f533455c5981c9213689ee68bcc54fb717d8396739781b7e30c344e94323d752"
     },
@@ -268,8 +300,20 @@
       "sha256": "0dd4e47333485760cf8c265db5a5e24ae8d7401064c6f2e19793ee81a5bef42f"
     },
     {
+      "file": "docs/third-party-licenses/corresponding-source-manifest.json",
+      "sha256": "c6b021118a4ac9768169aa2a3baf5d2dee410ab545cd908f66cb4fb39d249c0c"
+    },
+    {
       "file": "docs/third-party-licenses/discord-rpc-4.0.1.txt",
       "sha256": "8da8a6da9b427205773d41ae92b47657c2f587edd91831b50f903db514685fd1"
+    },
+    {
+      "file": "docs/third-party-licenses/ecma-proposal-math-extensions-0.0.2.metadata.json",
+      "sha256": "bf2a61e51842894233d00a5104132e39aa216bff1f234be2e190b92e5402ba4e"
+    },
+    {
+      "file": "docs/third-party-licenses/ecma-proposal-math-extensions-0.0.2.txt",
+      "sha256": "7d894e84aaec7cdacb798fb6810073eebbfc63ca13c43ec9678b0e95a96e31ec"
     },
     {
       "file": "docs/third-party-licenses/emoji-regex-10.6.0.txt",
@@ -280,16 +324,52 @@
       "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
     },
     {
+      "file": "docs/third-party-licenses/lazy-val-1.0.5.metadata.json",
+      "sha256": "89e19b1b3e0f81cd981c65733bcf62104646d3b5b0da6fe0111675944617b907"
+    },
+    {
+      "file": "docs/third-party-licenses/lazy-val-1.0.5.txt",
+      "sha256": "52b97e9b377e52eda919d26266258fb32342a1d02d310e59a4ebb0635c8c186d"
+    },
+    {
+      "file": "docs/third-party-licenses/mpg123-decoder-1.0.2.metadata.json",
+      "sha256": "6f159395a2715448f4e1dec6c3b8dd6b2a4502cf43f7ae88bab2157f656d9b78"
+    },
+    {
+      "file": "docs/third-party-licenses/mpg123-decoder-1.0.2.txt",
+      "sha256": "4d40e655f9dcd4dfbdc7c5ea1f744a8735226babfd1a1d9c73732acb0bc2b4e8"
+    },
+    {
+      "file": "docs/third-party-licenses/native-notices.txt",
+      "sha256": "858952a7fe05684de4bf0cd1289e6286f2f91e45dae428fca46d00cd899d7b51"
+    },
+    {
       "file": "docs/third-party-licenses/native-source-availability.json",
       "sha256": "a3a50b35f23795a03cdb684b9aef32569b4218e191996733153e5820e119566a"
     },
     {
+      "file": "docs/third-party-licenses/opus-decoder-0.7.10.metadata.json",
+      "sha256": "1320ce1c88860851ab127d7da03f633931598f0bda616510008cee5d6098a2d7"
+    },
+    {
+      "file": "docs/third-party-licenses/opus-decoder-0.7.10.txt",
+      "sha256": "60d5821b8e998383e008d09245c55412b4551f4793b9a4f8927e4c223b3db265"
+    },
+    {
       "file": "docs/third-party-licenses/provenance.json",
-      "sha256": "771ea5a14d665d3b0d37268f32bba9e40bab6e7832ffa4879615b00550fc4860"
+      "sha256": "74a76bb72ad00dbb7c334f50c1e4a2a5622e565c3c8836a36e3bd9337f45ac1b"
     },
     {
       "file": "docs/third-party-licenses/regenerator-runtime-0.11.1.txt",
       "sha256": "51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd"
+    },
+    {
+      "file": "docs/third-party-licenses/register-scheme-0.0.2.metadata.json",
+      "sha256": "a831b0a595580c22ec3b0c27cfb8766f2fa411176ae1c95ae1a9bc845e860fcd"
+    },
+    {
+      "file": "docs/third-party-licenses/register-scheme-0.0.2.txt",
+      "sha256": "2811cbd0929eab016d6d5ac4b9bd1fbc8cecc66b5946019069cf0ddcda31489e"
     },
     {
       "file": "docs/third-party-licenses/tr46-0.0.3.txt",
@@ -1785,7 +1865,7 @@
     },
     {
       "file": "scripts/collect-third-party.cjs",
-      "sha256": "1fb817c661cc3c669aad35cc6c9943ac3db1f19cf5fb7d054722304488fb67a1"
+      "sha256": "81efb670da8db9866ae69aeadf9fe3ba369b4bc53a4a2b107061c9a15e6a88b2"
     },
     {
       "file": "scripts/cover-flow.test.mjs",
@@ -2361,7 +2441,7 @@
     },
     {
       "file": "scripts/package-moonflower.cjs",
-      "sha256": "dd00dba77ebad0b432accddb2dabaf5fe3867f5ca4bc6835c7a77e0b3e440c4f"
+      "sha256": "d787ef9ac2adf1ea3749e261de5a41d1d8732b335a7bc6f38f941acb73722a4b"
     },
     {
       "file": "scripts/paired-lyrics-export.test.mjs",
@@ -2478,6 +2558,10 @@
     {
       "file": "scripts/prepare-native.js",
       "sha256": "075952dfff52e384838a920ffaa1a1d644308352554c1ab2824069bea2c6e29e"
+    },
+    {
+      "file": "scripts/prepare-release-compliance.py",
+      "sha256": "83f398f40049d3fb6e1d4417ef3615272cdd944ad26ff19d55c4f2c6161f9bf4"
     },
     {
       "file": "scripts/provider-lab.cjs",
@@ -2733,11 +2817,15 @@
     },
     {
       "file": "scripts/verify-moonflower-image.cjs",
-      "sha256": "a02b5140c95f95999b30ea8f5292a050693c942675d3999691813ed6c35bc32b"
+      "sha256": "298aadbd855f36288f11c2f4a56a4985cb691eb6d0704874e832705e137ec387"
     },
     {
       "file": "scripts/verify-public-persistence.cjs",
       "sha256": "c246990231ec505d3188187783b32e8982267761df256c98c0e4dc4be63ac95a"
+    },
+    {
+      "file": "scripts/verify-release-compliance.cjs",
+      "sha256": "7eaede1e7d88b6d42e8dc3d6a5f226c621742a70e1271d93bc62287e6d56d98b"
     },
     {
       "file": "scripts/video-preview.test.mjs",
@@ -3881,7 +3969,7 @@
     },
     {
       "file": "src/pages/Settings.jsx",
-      "sha256": "c8c996ae79c0880ba8f37ca54f39508af405c0d63dde256cb6776f1ea2916a0a"
+      "sha256": "63fa101904b7cb23eef0f4c8d8bafd3042b1463fefe10577794fe396fa7066e4"
     },
     {
       "file": "src/pages/SpotifyPlaylist.jsx",

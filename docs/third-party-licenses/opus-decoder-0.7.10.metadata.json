@@ -1,0 +1,28 @@
+{
+  "name": "opus-decoder",
+  "version": "0.7.10",
+  "author": {
+    "name": "Ethan Halsall",
+    "email": "ethanhalsall@pm.me"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/eshaz/wasm-audio-decoders.git",
+    "type": "git",
+    "directory": "src/opus-decoder"
+  },
+  "gitHead": "2f95b884eb0ceefdbeedbe245766cfe51ef91640",
+  "dist": {
+    "shasum": "a075cb4e6f0d4692fd918615321de6147a5c022e",
+    "tarball": "https://registry.npmjs.org/opus-decoder/-/opus-decoder-0.7.10.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-qUZdyAK+kKy/wUSd/oZ0ULE9U/yskp332n2oBvSP/Jz/wHsHiVRg33f/tRUR8TRiw+ka7AQUclxcr5TbUJo+VA==",
+    "signatures": [
+      {
+        "sig": "MEUCIF857mh8ihFbxqwpcuVHw47J43IzeVNLUMttk60EDtOIAiEA7M0av2Cf1vIsFOS9UJTKtm5kLtLo4GSwLzQu1xfxykA=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 207286
+  }
+}

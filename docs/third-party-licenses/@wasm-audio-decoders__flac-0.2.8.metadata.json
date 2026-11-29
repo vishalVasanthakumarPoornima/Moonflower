@@ -1,0 +1,28 @@
+{
+  "name": "@wasm-audio-decoders/flac",
+  "version": "0.2.8",
+  "author": {
+    "name": "Ethan Halsall",
+    "email": "ethanhalsall@pm.me"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/eshaz/wasm-audio-decoders.git",
+    "type": "git",
+    "directory": "src/flac"
+  },
+  "gitHead": "76939ffb5fdc9934a39d427cec92b33f1c002b9c",
+  "dist": {
+    "shasum": "fe8ac627d6132437a15467d3840d128b7466b3bf",
+    "tarball": "https://registry.npmjs.org/@wasm-audio-decoders/flac/-/flac-0.2.8.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-CxvylHiUmtCrf0hUSzYQlD9RtoY/LsPuKR8M6ZjtQrXHzSLir0whWjPs1yb+hDZdK8R1NbESHcz2ZV88eMcKUg==",
+    "signatures": [
+      {
+        "sig": "MEUCIQChYgUQvOttbVDZTDe7ornpSXTgHAHrPDQbPg3Hpn3L/gIgFxV5sxZL2KVfknmzPeoUztuH9rNzouMi7euufi6kFik=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 199196
+  }
+}

@@ -1,24 +1,19 @@
-# Moonflower 14.3.0 launch status
+# Moonflower 14.3.0 beta
 
-Public publication is **blocked**, not completed. No public repository or release URL is claimed.
+Independent MIT-licensed Lokal derivative for Apple Silicon. Public upstream Git history is retained; private development commits, personal data, diagnostic receipts and copyrighted reference material are excluded.
 
-The candidate targets Apple Silicon and macOS 13+. It includes the appearance-selection fix, corrected packaged icon paths, native runtime modules and Electron 44.9.1, which fixes the certificate advisory affecting the earlier runtime. The 1,600-case Node suite reports 1,590 passes, zero failures and ten optional skips. Final packaged evidence is being collected separately; old receipts are not represented as current acceptance.
+## Verification
 
-Publication gates:
+The Node regression suite passed 1,590 tests with zero failures and ten optional fixture/extension skips. Production npm audit reports zero advisories; five moderate build-tool advisories remain, with no high/critical findings. The app uses Electron 44.9.1 and includes regression checks for private API access, scoped device pairing, stored secrets and diagnostics.
 
-1. Confirm the redistribution provenance of the celestial Moonflower icon.
-2. Resolve missing dependency license notices and complete corresponding-source/notice coverage for the bundled native libraries. See THIRD_PARTY.md.
-3. Authenticate the intended personal GitHub account, inspect any existing Moonflower repository, then publish only the reviewed source export. Private development history must remain private.
+Strict notice coverage passes for all 252 installed production dependency records. Eight notices combine verified upstream declarations/shipped copyright lines with canonical MIT terms and are explicitly labeled as composed records. Sixty-nine pinned corresponding-source inputs and all 28 libvips versions are checked, including native WASM codecs and the Electron/Chromium FFmpeg source/build/patch chain. Source downloads are separate from the DMG. See THIRD_PARTY.md and the source manifest for evidence and replacement instructions.
 
-The production npm audit is clear. The full audit retains five moderate findings in development/build tooling, with zero high or critical findings after the runtime/tooling patches. These are point-in-time results, not a security guarantee. See the [official Electron advisory](https://github.com/electron/electron/security/advisories/GHSA-jr5w-w6x2-84p9).
+The application icon is original SVG geometry under MIT. Source tree scans retain seven reviewed findings: inherited public protocol constants and test fixtures, all matched to public upstream source. No detector suppression is represented as proof that secrets cannot exist.
 
-The release is ad-hoc signed and unnotarized. A quarantined-copy assessment on the test host cannot certify normal Gatekeeper behavior: the host reports assessments disabled, a preexisting state not changed by this work. GUI Open Anyway, physical controls, hardware/audio quality and overnight operation are not claimed as automated passes.
+## Beta limits
 
-See INSTALL.md for ordinary installation steps. No security protections should be disabled, and no quarantine removal is a prerequisite.
+Ad-hoc signed and unnotarized; no valid Developer ID identity is available. Installation uses a per-app macOS approval when required, never global security changes. The test host's preexisting Gatekeeper assessment-disabled state prevents certifying normal GUI approval. Physical listening/media keys, older supported macOS, Finder/Spaces desktop compositing, thermal/battery behavior and overnight use remain manual acceptance items. A previously intermittent long-soak playback stop had no established cause; subsequent focused/combined software runs passed. This beta does not claim bit-perfect or glitch-free physical output.
 
+Eclipse visual expansion and downloadable environment packs are future milestone work. No visual-reference parity is claimed. No Eclipse redesign was made for this release.
 
-November 28 continuation: desktop startup now creates a private API key, closing anonymous access to the network-bound general library/settings HTTP API. The Node behavior regression passes; exact packaged HTTP checks include pairing, scope and revocation. Media Session artwork no longer uses unsupported packaged file URLs. No public push/release is claimed until GitHub authentication and distribution gates are resolved.
-
-The notice collector records eight unresolved package notices: @wasm-audio-decoders/common, @wasm-audio-decoders/flac, @wasm-audio-decoders/ogg-vorbis, ecma-proposal-math-extensions, lazy-val, mpg123-decoder, opus-decoder and register-scheme. Native source/notice coverage also remains unresolved. Candidate packaging is not distribution clearance.
-
-The final isolated DMG-copied full journey passed, including five formats, 20 player/UI checks, 37 Eclipse checks, 66 layout captures, both two-minute soaks and six HTTP security checks. Eight standalone relaunches and read-only settings/duplicate-playlist persistence passed. One earlier soak stop remains unexplained despite successful focused and final reruns; physical listening and longer acceptance remain required. These local results do not remove the publication gates above.
+See the GitHub Release for the final artifact hashes and exact-artifact acceptance results.

@@ -8,7 +8,9 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-The recommended release asset is **Moonflower-14.3.0-arm64.dmg**. Public launch is pending the security/license and asset-provenance gates documented in [the launch report](docs/PUBLIC_LAUNCH.md); no public download is claimed yet.
+Download **[Moonflower-14.3.0-arm64.dmg](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.0-beta.1)** from the **14.3.0 beta** release. Checksums and the separate corresponding-source archive are on the same release page. See [release verification and limitations](docs/PUBLIC_LAUNCH.md).
+
+Moonflower uses code from [FFmpeg](https://ffmpeg.org) under LGPL 2.1 or later; its [corresponding source is supplied with the release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.0-beta.1), alongside libvips and other third-party sources. See [third-party licensing](THIRD_PARTY.md).
 
 Requires an **Apple Silicon Mac and macOS 13 Ventura or later**. Testing uses macOS 27.2; older supported systems have not all been physically tested. Intel, Windows and Linux are not release targets.
 
@@ -57,10 +59,11 @@ Developers need an Apple Silicon Mac, Node.js **22.12+** (tested with 22.22.3), 
 ```sh
 npm ci
 npx node-gyp install --target=44.9.1 --dist-url=https://electronjs.org/headers
+python3 scripts/prepare-release-compliance.py
 npm run package:moonflower
 ```
 
-The package script builds native audio/haptics, renderer, notices, ARM64 app and ad-hoc-signed DMG in `release-moonflower/`. macOS's built-in signing/image tools are used; no paid developer account is needed. LGPL components can be modified/replaced and rebuilt through the same process.
+The compliance preparation downloads pinned third-party source/build inputs for redistribution (several hundred MB); Python is only a source-build prerequisite. Alternatively extract the release's corresponding-source archive into `release-moonflower/corresponding-source/` with its outer directory removed. The package script verifies those source hashes and strict notice coverage, then builds native audio/haptics, renderer, notices, ARM64 app and ad-hoc-signed DMG in `release-moonflower/`. macOS's built-in signing/image tools are used; no paid developer account is needed. LGPL components can be modified/replaced and rebuilt through the same process.
 
 ```sh
 node --test scripts/*.test.mjs scripts/*.test.cjs

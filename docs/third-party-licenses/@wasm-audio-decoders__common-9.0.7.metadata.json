@@ -1,0 +1,27 @@
+{
+  "name": "@wasm-audio-decoders/common",
+  "version": "9.0.7",
+  "author": {
+    "name": "Ethan Halsall",
+    "email": "ethanhalsall@pm.me"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/eshaz/wasm-audio-decoders.git",
+    "type": "git"
+  },
+  "gitHead": "e4f7eef8cda48719a884023582d8efc5b8d76f6c",
+  "dist": {
+    "shasum": "3210cdd77893a51fbb205f15dc0e56293e2074b5",
+    "tarball": "https://registry.npmjs.org/@wasm-audio-decoders/common/-/common-9.0.7.tgz",
+    "fileCount": 10,
+    "integrity": "sha512-WRaUuWSKV7pkttBygml/a6dIEpatq2nnZGFIoPTc5yPLkxL6Wk4YaslPM98OPQvWacvNZ+Py9xROGDtrFBDzag==",
+    "signatures": [
+      {
+        "sig": "MEUCIQCwQFI03TrJ3cYDFEVd27c1KoALW/bk+d9na0VwBl1vuAIgHKNA4GXwqc2AZf98/82mG/UEFnR8SQbImhdxbY+IUPU=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 58903
+  }
+}

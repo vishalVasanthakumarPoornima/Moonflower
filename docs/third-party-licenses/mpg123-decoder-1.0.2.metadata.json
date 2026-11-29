@@ -1,0 +1,28 @@
+{
+  "name": "mpg123-decoder",
+  "version": "1.0.2",
+  "author": {
+    "name": "Ethan Halsall",
+    "email": "ethanhalsall@pm.me"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/eshaz/wasm-audio-decoders.git",
+    "type": "git",
+    "directory": "src/mpg123-decoder"
+  },
+  "gitHead": "34a10c410489cdc3a73f8167b1042d9189d403fd",
+  "dist": {
+    "shasum": "4f6879ea46c2af489834f1c799e1a34cb42b0c3e",
+    "tarball": "https://registry.npmjs.org/mpg123-decoder/-/mpg123-decoder-1.0.2.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-cw0Laz57gumQsfCqnNeGtgq64EcyrK/z4qx+kq4iba7iSSXfI7uO3jiHjdHxNp4PB2v08VZYZ2Fr68VM1JkaPQ==",
+    "signatures": [
+      {
+        "sig": "MEYCIQDeJM1GknRTtj3rdSthQsKQMdbFmZTuNdShgqTizWLpUAIhAIP8VDkxSl3WLyRG7mrdLOpFrT60Gptvj//oqp7ojs8v",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 190330
+  }
+}

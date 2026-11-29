@@ -1,9 +1,9 @@
-// Private ARM64 distribution: sign the complete bundle before imaging it.
+// ARM64 distribution: sign the complete bundle before imaging it.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
 const root=path.resolve(__dirname,'..'),pkg=require('../package.json'),output=path.join(root,'release-moonflower'),app=path.join(output,'mac-arm64/Moonflower.app')
 const release=require('./artifact-lock.cjs').acquire(output,'package')
 function run(cmd,args){execFileSync(cmd,args,{cwd:root,stdio:'inherit'})}
-run(process.execPath,['scripts/collect-third-party.cjs']);run(process.execPath,['scripts/prepare-native.js']);run(process.execPath,['scripts/build-haptics.cjs']);run(process.execPath,['scripts/check-electron-syntax.cjs']);run(process.execPath,['scripts/generate-moonflower-icons.cjs']);run(process.execPath,['node_modules/vite/bin/vite.js','build']);run(process.execPath,['node_modules/electron-builder/cli.js','--mac','--arm64','--dir','--publish','never'])
+run(process.execPath,['scripts/collect-third-party.cjs','--strict']);run(process.execPath,['scripts/verify-release-compliance.cjs']);run(process.execPath,['scripts/prepare-native.js']);run(process.execPath,['scripts/build-haptics.cjs']);run(process.execPath,['scripts/check-electron-syntax.cjs']);run(process.execPath,['scripts/generate-moonflower-icons.cjs']);run(process.execPath,['node_modules/vite/bin/vite.js','build']);run(process.execPath,['node_modules/electron-builder/cli.js','--mac','--arm64','--dir','--publish','never'])
 // Dependency rebuilds can also embed private checkout paths in debug symbols.
 // Strip Mach-O addons only; cross-platform prebuilds are left byte-for-byte intact.
 function stripAddons(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,e.name);if(e.isDirectory())stripAddons(file);else if(e.isFile()&&e.name.endsWith('.node')&&/Mach-O/.test(execFileSync('/usr/bin/file',[file],{encoding:'utf8'})))run('/usr/bin/strip',['-S',file])}}

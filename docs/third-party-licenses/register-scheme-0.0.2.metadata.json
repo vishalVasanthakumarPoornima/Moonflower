@@ -1,0 +1,28 @@
+{
+  "name": "register-scheme",
+  "version": "0.0.2",
+  "author": {
+    "name": "snek",
+    "email": "me@gus.host"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/devsnek/node-register-scheme.git",
+    "type": "git"
+  },
+  "gitHead": "e7cc9a63a1f512565da44cb57316d9fb10750e17",
+  "dist": {
+    "shasum": "c91a61c735a9f14b2c9f0c2c27d707c0b06615e8",
+    "tarball": "https://registry.npmjs.org/register-scheme/-/register-scheme-0.0.2.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-tMExba6xoLEZVtNnue+oSgnVLs489Df5toLlYThHLC4rsWcf/o+VGDK3VXSqEb8GzQ3NMmkHSMNIzI/Qm2j6Hw==",
+    "signatures": [
+      {
+        "sig": "MEYCIQDdAd3ywpo8iHH0VwuO7opNTWgqwvZrFmvT25+wslLi1wIhANrKuIoRZAQw3Xj4QIdVTzjgF7TIIDHe5Vex3nIxd+sJ",
+        "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"
+      }
+    ],
+    "unpackedSize": 8670,
+    "npm-signature": "-----BEGIN PGP SIGNATURE-----\r\nVersion: OpenPGP.js v3.0.4\r\nComment: https://openpgpjs.org\r\n\r\nwsFcBAEBCAAQBQJbJ+mgCRA9TVsSAnZWagAAI14QAIO9u7/NP6JKN+ujuA8c\nPrUDIMIAnhZE+R9M/wwv0ZVAFIIwnZ5b4Y+/QYV3L2dja2qmLxd9nNRcLThS\nL9jS8RzMD/dzDV+ILkLROwGnzLzYNcWP9EgkDNLUeuJHeGB9ypOalDMAUS1+\nK1aDJiIr+VWZnCwwl+xZt40MNub0hNdqt1oPRI51DqfWgdMBmG84TWALbBkg\nMfut/au3l5xgoBGMdILD7iy30TZ+9IhDxQ+dIraqpsH5G3KVwIscxVp9wO8J\nsCEZYwTJ4awFP9XgTjabLjtxfVX+aBB882Kg7o+a1a30BBoL34uVDdXR4HJT\nq8xxQx6S/Bbqul0vbi2pMp9nqLRS2SgNYz0oPJl/sG91OopDeNiGJHj1UVnG\nJh8+g1Jm54SlExiEn/Y7GKEeXKVzD7ROmIW1/7713KjRXZPQtr+2jurx9896\nnFYXBiyUARcrlC5SeThwhcXi0M+Dj963/oOALd4PDxl+fCFtXJyzAU2WGWJJ\nI5tGIO2Z0fKQjBFMKVaX4OxM741tAf8kB08rG0QM2ZWZUI2n0JZo5gsJlrRk\nsYhLM9PPE48POpojuhDAlAHea77YU0d9hpCb/0lHjYiL5dq2fyhTX3n/cDr+\nutuZQWC/6VgJQs1SpA6uIW6UksM7szNmzvIW4txCiMI59dnUlpFIk4zp5r5R\n5hBb\r\n=34kd\r\n-----END PGP SIGNATURE-----\r\n"
+  }
+}

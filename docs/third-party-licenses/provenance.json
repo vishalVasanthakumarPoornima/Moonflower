@@ -31,17 +31,45 @@
   {
     "name": "@wasm-audio-decoders/common",
     "version": "9.0.7",
-    "unresolved": true
+    "file": "@wasm-audio-decoders__common-9.0.7.txt",
+    "url": "https://registry.npmjs.org/@wasm-audio-decoders/common/9.0.7",
+    "registryCommit": "e4f7eef8cda48719a884023582d8efc5b8d76f6c",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "@wasm-audio-decoders__common-9.0.7.metadata.json",
+    "archiveSha256": "052220a48a739f2de5419d35dd393ebd89b06ffa2b69f4e9cd6742bfd7c37070",
+    "upstreamCopyrightLines": [
+      "* Copyright (C) 2002-2013 Mark Adler",
+      "Copyright (C) 2002-2013 Mark Adler, all rights reserved"
+    ]
   },
   {
     "name": "@wasm-audio-decoders/flac",
     "version": "0.2.8",
-    "unresolved": true
+    "file": "@wasm-audio-decoders__flac-0.2.8.txt",
+    "url": "https://registry.npmjs.org/@wasm-audio-decoders/flac/0.2.8",
+    "registryCommit": "76939ffb5fdc9934a39d427cec92b33f1c002b9c",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "@wasm-audio-decoders__flac-0.2.8.metadata.json",
+    "archiveSha256": "141323654e136009fad34c3a702a9d9d0664771bb834d68dcac267b461f1d6b4",
+    "upstreamCopyrightLines": [
+      "/* Copyright 2021-2025 Ethan Halsall. This file is part of wasm-audio-decoders. https://github.com/eshaz/wasm-audio-decoders */"
+    ]
   },
   {
     "name": "@wasm-audio-decoders/ogg-vorbis",
     "version": "0.1.18",
-    "unresolved": true
+    "file": "@wasm-audio-decoders__ogg-vorbis-0.1.18.txt",
+    "url": "https://registry.npmjs.org/@wasm-audio-decoders/ogg-vorbis/0.1.18",
+    "registryCommit": "34a10c410489cdc3a73f8167b1042d9189d403fd",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "@wasm-audio-decoders__ogg-vorbis-0.1.18.metadata.json",
+    "archiveSha256": "ac455ddd665643bc3420bfa456de026a52b8da70bf7443070778ae709a75beaa",
+    "upstreamCopyrightLines": [
+      "/* Copyright 2021-2025 Ethan Halsall. This file is part of wasm-audio-decoders. https://github.com/eshaz/wasm-audio-decoders */"
+    ]
   },
   {
     "name": "babel-runtime",
@@ -67,7 +95,16 @@
   {
     "name": "ecma-proposal-math-extensions",
     "version": "0.0.2",
-    "unresolved": true
+    "file": "ecma-proposal-math-extensions-0.0.2.txt",
+    "url": "https://registry.npmjs.org/ecma-proposal-math-extensions/0.0.2",
+    "registryCommit": "cbec05a7dd3d38466a9bbb2717a997b7012c6961",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "ecma-proposal-math-extensions-0.0.2.metadata.json",
+    "archiveSha256": "8ab8da72ac58f07ea533df07fa1c755590f50095d3d8bcb201a68347e7a3ea1c",
+    "upstreamCopyrightLines": [
+      "// Copyright (C) 2016 Rick Waldron. All rights reserved."
+    ]
   },
   {
     "name": "type-fest",
@@ -79,17 +116,42 @@
   {
     "name": "lazy-val",
     "version": "1.0.5",
-    "unresolved": true
+    "file": "lazy-val-1.0.5.txt",
+    "url": "https://registry.npmjs.org/lazy-val/1.0.5",
+    "registryCommit": "b69ad4119f1b19bdab13c61ee2fcc88d46b89071",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "lazy-val-1.0.5.metadata.json",
+    "archiveSha256": "7d8602ad98db3d19fbd5b46fbf3831dd996197a013ef1ff7badc205e41435372",
+    "upstreamCopyrightLines": []
   },
   {
     "name": "mpg123-decoder",
     "version": "1.0.2",
-    "unresolved": true
+    "file": "mpg123-decoder-1.0.2.txt",
+    "url": "https://registry.npmjs.org/mpg123-decoder/1.0.2",
+    "registryCommit": "34a10c410489cdc3a73f8167b1042d9189d403fd",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "mpg123-decoder-1.0.2.metadata.json",
+    "archiveSha256": "a1408ecc48819f3a90b766c3f6b42b536d2b3fed1b47e8ca5beb8c28bd7ccfd8",
+    "upstreamCopyrightLines": [
+      "/* Copyright 2021-2025 Ethan Halsall. This file is part of wasm-audio-decoders. https://github.com/eshaz/wasm-audio-decoders */"
+    ]
   },
   {
     "name": "opus-decoder",
     "version": "0.7.10",
-    "unresolved": true
+    "file": "opus-decoder-0.7.10.txt",
+    "url": "https://registry.npmjs.org/opus-decoder/0.7.10",
+    "registryCommit": "2f95b884eb0ceefdbeedbe245766cfe51ef91640",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "opus-decoder-0.7.10.metadata.json",
+    "archiveSha256": "f5e03aa59be4e89451e25fd20cdf57fd6d1d5e7ae6cd81a1a8a9c83468244319",
+    "upstreamCopyrightLines": [
+      "/* Copyright 2021-2025 Ethan Halsall. This file is part of wasm-audio-decoders. https://github.com/eshaz/wasm-audio-decoders */"
+    ]
   },
   {
     "name": "regenerator-runtime",
@@ -101,7 +163,14 @@
   {
     "name": "register-scheme",
     "version": "0.0.2",
-    "unresolved": true
+    "file": "register-scheme-0.0.2.txt",
+    "url": "https://registry.npmjs.org/register-scheme/0.0.2",
+    "registryCommit": "e7cc9a63a1f512565da44cb57316d9fb10750e17",
+    "method": "verbatim upstream license and author declarations plus shipped copyright lines and canonical MIT permission text",
+    "canonicalLicenseURL": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+    "metadataFile": "register-scheme-0.0.2.metadata.json",
+    "archiveSha256": "0d0d023c8588b77ddd45f9826ad1a4e203cf1717c2f7dfea8428bcaf9ea71794",
+    "upstreamCopyrightLines": []
   },
   {
     "name": "tr46",

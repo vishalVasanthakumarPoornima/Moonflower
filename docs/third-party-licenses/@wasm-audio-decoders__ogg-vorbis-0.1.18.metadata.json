@@ -1,0 +1,28 @@
+{
+  "name": "@wasm-audio-decoders/ogg-vorbis",
+  "version": "0.1.18",
+  "author": {
+    "name": "Ethan Halsall",
+    "email": "ethanhalsall@pm.me"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/eshaz/wasm-audio-decoders.git",
+    "type": "git",
+    "directory": "src/ogg-vorbis"
+  },
+  "gitHead": "34a10c410489cdc3a73f8167b1042d9189d403fd",
+  "dist": {
+    "shasum": "c380cf1025f5b45b123d84f389215a6f9ca8c187",
+    "tarball": "https://registry.npmjs.org/@wasm-audio-decoders/ogg-vorbis/-/ogg-vorbis-0.1.18.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-kEg6b5vW4wAXfGAqe5wzvSuAs2FEhPY/rniYF/Gx3rgxQcPiRI86SBAyIRWFJ7O4CY/JJHX57B1OCDueMlBSLQ==",
+    "signatures": [
+      {
+        "sig": "MEQCIF8Z83k6qWCUFjGEQiax0lTQTfePrLGltDjB7pMIHiZDAiBBZE/esRbxTzg+sgfJ51j95C0sdHQMXFlfhZg7ABUctA==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 261423
+  }
+}

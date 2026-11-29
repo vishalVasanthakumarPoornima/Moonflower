@@ -9,8 +9,9 @@ try{
  run('/usr/bin/hdiutil',['attach','-nobrowse','-readonly','-mountpoint',mount,dmg],{stdio:'pipe'});attached=true
  const mounted=path.join(mount,'Moonflower.app')
  for(const bundle of [app,mounted])run('/usr/bin/codesign',['--verify','--deep','--strict',bundle],{stdio:'pipe'})
- const files=['Contents/Resources/app.asar','Contents/Resources/LICENSE-Moonflower-Lokal.txt','Contents/Resources/UPSTREAM_README.md','Contents/Resources/icon.icns'],checks={}
+ const files=['Contents/Resources/app.asar','Contents/Resources/LICENSE-Moonflower-Lokal.txt','Contents/Resources/UPSTREAM_README.md','Contents/Resources/icon.icns',...['THIRD_PARTY_NOTICES.txt','native-notices.txt','corresponding-source-manifest.json','SOURCE_AND_RELINK.md','missing-notices.json'].map(name=>'Contents/Resources/third-party/'+name)],checks={}
  for(const name of files){const a=hash(path.join(app,name)),b=hash(path.join(mounted,name));if(a!==b)throw Error('Image app differs: '+name);checks[name]=a}
+ if(JSON.parse(fs.readFileSync(path.join(mounted,'Contents/Resources/third-party/missing-notices.json'))).length)throw Error('Bundled notices are incomplete')
  if(fs.readlinkSync(path.join(mount,'Applications'))!=='/Applications')throw Error('Applications shortcut is invalid')
  if(hash(path.join(app,'Contents/Resources/LICENSE-Moonflower-Lokal.txt'))!==hash(path.join(root,'LICENSE')))throw Error('MIT license differs')
  const arch=run('/usr/bin/file',[path.join(mounted,'Contents/MacOS/Moonflower')],{encoding:'utf8'}).trim();if(!arch.includes('arm64'))throw Error('Wrong architecture')

@@ -1,6 +1,6 @@
 # Install Moonflower
 
-Requires an Apple Silicon Mac with macOS 13 Ventura or later. Public release is pending the launch audit; use only an official published release once available.
+Requires an Apple Silicon Mac with macOS 13 Ventura or later. Download the beta from the [official GitHub Release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.0-beta.1).
 
 1. Download **Moonflower-14.3.0-arm64.dmg**, the recommended release asset.
 2. Open the DMG in Finder.

@@ -1301,6 +1301,8 @@ activeCategory === 'data' ? usersTried
       {api.isElectron && inCategory('about') && (
         <Section title={t("About Moonflower")}>
           <div className="flex items-center gap-4 py-4"><img src="moonflower.png" alt="Moonflower" className="h-16 w-16 rounded-2xl" /><div><h2 className="text-xl font-semibold">Moonflower</h2><p className="text-sm text-muted">A midnight home for your music.</p><p className="mt-1 text-xs text-muted">Based on Lokal. Copyright © 2026 sipbuu. MIT license and third-party notices retained.</p></div></div>
+          <p className="text-xs text-muted">Uses FFmpeg under LGPL 2.1 or later, libvips and other LGPL libraries. Their notices and corresponding source are available with this beta release.</p>
+          <button className="text-xs text-accent underline" onClick={() => api.openExternal('https://github.com/vishalVasanthakumarPoornima/Moonflower/releases')}>Third-party licenses and source</button>
           <Row label={t("Version")} desc={t("The version you're running.")}>
             <span className="text-sm text-muted font-mono">{appVersion || '1.0.0'}</span>
           </Row>
