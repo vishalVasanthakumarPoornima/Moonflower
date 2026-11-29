@@ -47,7 +47,7 @@ export function LyricsContent({ onClose }) {
       <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
         <p className="text-xs font-display text-muted uppercase tracking-widest">{t('Lyrics')}</p>
         {onClose && (
-          <button onClick={onClose} className="text-muted hover:text-white transition-colors">
+          <button onClick={onClose} aria-label="Close lyrics" className="text-muted hover:text-white transition-colors">
             <X size={14} />
           </button>
         )}
@@ -81,7 +81,7 @@ export default function LyricsSidePanel() {
   return (
     <>
       {showLyricsPanel && (
-        <motion.aside
+        <motion.aside aria-label="Track lyrics"
           initial={{ width: 0 }}
           animate={{ width: 320 }}
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}

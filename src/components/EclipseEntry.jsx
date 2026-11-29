@@ -1,0 +1,4 @@
+import React,{useEffect,useState} from 'react'
+import {Moon} from 'lucide-react'
+import {readEclipse} from '../eclipse/preferences'
+export default function EclipseEntry(){const [active,setActive]=useState(false),[error,setError]=useState('');useEffect(()=>{const on=e=>setActive(e.detail);window.addEventListener('moonflower:eclipse-state',on);return()=>window.removeEventListener('moonflower:eclipse-state',on)},[]);return <button aria-pressed={active} data-eclipse-entry title={error||'Eclipse visual experience'} aria-label={active?'Close Eclipse':'Open Eclipse'} onClick={async()=>{const engine=await import('../eclipse/controller');if(active)await engine.closeEclipse();else {const options=readEclipse();if(!options.enabled){setError('Enable Eclipse in Settings first');return}if(!await engine.openEclipse(options))setError('Eclipse could not open')}}}><Moon size={17}/><span>{active?'Exit Eclipse':'Eclipse'}</span></button>}

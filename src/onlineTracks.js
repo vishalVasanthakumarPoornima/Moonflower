@@ -115,6 +115,9 @@ export function audioSrcFor(track) {
   const ref = streamRef(track)
   if (ref) return api.onlineStreamURL(ref.provider, ref.id)
   if (isGhostTrack(track)) return null
+  // The decoder does not need embedded pictures. Resolve by library ID in
+  // the main process, retaining the original file for artwork and tagging.
+  if (api.isElectron && track.id && /\.flac$/i.test(track.file_path)) return `lokal-flac://track/${encodeURIComponent(track.id)}`
   return api.isElectron
     ? `file://${track.file_path.replace(/\\/g, '/').split('/').map(s => encodeURIComponent(s)).join('/').replace(/%3A/g, ':')}`
     : api.streamURL(track)

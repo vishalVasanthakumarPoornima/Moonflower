@@ -1,3 +1,4 @@
+import Modal from './Modal'
 import { useTranslation } from '../i18n'
 import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -73,19 +74,7 @@ export default function AddToPlaylistModal() {
 
   return (
     <>
-      <AnimatePresence>
-        {(track || addToPlaylistTrackIds.length > 0) && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-            onClick={closeAddToPlaylist}>
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 12 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="bg-surface border border-border rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl"
-              onClick={e => e.stopPropagation()}>
-
+      <Modal open={!!track || addToPlaylistTrackIds.length>0} onClose={closeAddToPlaylist} title={t('Choose a collection')} width="max-w-md">
               <div className="flex items-center justify-between p-5 border-b border-border">
                 <div className="min-w-0">
                   <p className="text-xs font-display text-muted uppercase tracking-widest">{t("Add to Playlist")}</p>
@@ -98,7 +87,7 @@ export default function AddToPlaylistModal() {
                     </>
                   )}
                 </div>
-                <button onClick={closeAddToPlaylist} className="text-muted hover:text-white transition-colors ml-3 flex-shrink-0">
+                <button aria-label="Close collection picker" onClick={closeAddToPlaylist} className="text-muted hover:text-white transition-colors ml-3 flex-shrink-0">
                   <X size={16} />
                 </button>
               </div>
@@ -152,10 +141,7 @@ export default function AddToPlaylistModal() {
               <div className="p-3 pt-1">
                 <button onClick={closeAddToPlaylist} className="w-full py-2 text-sm text-muted hover:text-white transition-colors">{t("Done")}</button>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </Modal>
 
       <AnimatePresence>
         {toast && (

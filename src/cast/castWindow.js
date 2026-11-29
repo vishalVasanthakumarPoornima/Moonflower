@@ -1,10 +1,10 @@
 // What the TV should hold, from the player's queue (pure, for the tests).
 
 export const AHEAD = 3 // the next songs the TV holds, so it moves on by itself with no gap
-export const UP_NEXT = 12 // the next songs Lokal's receiver shows (its Up Next row)
+export const UP_NEXT = 12 // the next songs Moonflower's receiver shows (its Up Next row)
 
 /**
- * The playing song and the next few, in the order Lokal will play them: the
+ * The playing song and the next few, in the order Moonflower will play them: the
  * shuffle order when shuffled, wrapping round on repeat-all (not shuffled:
  * a shuffled repeat reshuffles at the end, which can't be known yet). Stops
  * at a song already in the window, which the TV would otherwise mix up.
@@ -30,7 +30,7 @@ export function castWindow(state, ahead = AHEAD) {
 /** A window's identity: when it changes, the TV is brought in step. */
 export const windowKey = window => (window ? [window.current.id, ...window.upcoming.map(track => track.id), window.repeat].join('\u0001') : '')
 
-/** Lyrics as Lokal's receiver takes them: [{ t, text }] (timed only when synced). */
+/** Lyrics as Moonflower's receiver takes them: [{ t, text }] (timed only when synced). */
 export function receiverLyrics(result) {
   const lines = Array.isArray(result?.lines) ? result.lines : []
   const synced = result?.type === 'synced' && lines.length > 0

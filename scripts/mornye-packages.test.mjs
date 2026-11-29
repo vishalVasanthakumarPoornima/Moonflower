@@ -133,7 +133,7 @@ test('a package download crosses the real host, FFprobe validation, and staged c
   const {service}=await fixture(t)
   const wav=Buffer.alloc(44+8000*2);wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40)
   const server=http.createServer((_req,res)=>{res.setHeader('Content-Length',String(wav.length));res.end(wav)})
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
+  await new Promise(resolve=>server.listen(Number(process.env.LOKAL_FIXTURE_PORT) || 0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
   const key='fixture-provider',permissions={...manifest.permissions,network:['127.0.0.1'],allowHttp:true}
   service.toolProvider=()=>({ffmpeg:'ffmpeg',ffprobe:'ffprobe'})
   const code=`registerExtension({enrichTrack(track){return {...track,artists:[],album_name:'Unknown album',album_artist:'   '};},getTrack(id){return id==='B012345678'?{id,name:'Fixture Song',artists:'Fixture Artist',album:{id:'album-123',name:'Unknown album'},album_name:'Unknown album',album_artist:'   ',provider_id:'amazon'}:null;},getAlbum(id){return id==='album-123'?{id,name:'Fixture Album',artist:'Fixture Album Artist'}:null;},checkAvailability(isrc,name,artists,options){return options.track.album_name==='Unknown album'?{available:true,track_id:'B012345678'}:{available:false,reason:'Expected unresolved source metadata before Amazon match'};},download(id,quality,output,progress){var r=file.download('http://127.0.0.1:${server.address().port}/audio',output,{onProgress:function(w,t){progress(t?100*w/t:0);}});return {success:r.success,file_path:r.path,title:'Fixture Song',artist:'Fixture Artist'};}})`
@@ -150,7 +150,7 @@ test('Amazon AC-4 validates codec and container while preserving downloaded byte
   const { service, root } = await fixture(t)
   const original = Buffer.from('synthetic provider bytes; probe results are controlled below')
   const server = http.createServer((_req, res) => res.end(original))
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  await new Promise(resolve => server.listen(Number(process.env.LOKAL_FIXTURE_PORT) || 0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const probe = path.join(root, 'ffprobe.cjs')
   const probeResult = path.join(root, 'probe.json')
@@ -194,7 +194,7 @@ test('native Tidal acquisition checks availability before enrichment for both Pl
   const server=http.createServer((_req,res)=>{
     res.setHeader('Content-Length',String(wav.length));res.end(wav)
   })
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  await new Promise(resolve=>server.listen(Number(process.env.LOKAL_FIXTURE_PORT) || 0,'127.0.0.1',resolve))
   t.after(()=>new Promise(resolve=>server.close(resolve)))
   service.toolProvider=()=>({ffmpeg:'ffmpeg',ffprobe:'ffprobe'})
   const port=server.address().port
@@ -295,7 +295,7 @@ test('a package whose saved settings cannot be decrypted still lists, with its d
 test('resetting saved logins removes the key and encrypted files, and new settings can be saved after', async t => {
   const { service, root } = await fixture(t), installed = await service.install({ buffer: archive() })
   service.setSettings(installed.key, { token: 'old-token', country: 'GB' })
-  assert.ok(await fs.stat(path.join(root, 'master-key.json')))
+  await assert.rejects(fs.stat(path.join(root, 'master-key.json'))) // session-only without OS vault
   assert.deepEqual(service.resetCredentials(), { ok: true })
   await assert.rejects(fs.stat(path.join(root, 'master-key.json')))
   await assert.rejects(fs.stat(path.join(root, 'data', installed.key, 'settings.enc')))
@@ -304,35 +304,16 @@ test('resetting saved logins removes the key and encrypted files, and new settin
   assert.deepEqual(service.list()[0].configuredSecrets, ['token'])
 })
 
-test('macOS keeps the addon key in a private file so updates cannot lock it away, and recovers from a lost Keychain key', async t => {
-  const { AddonStorage } = require('../electron/mornye/storage')
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'lokal-vault-'))
-  t.after(() => fs.rm(root, { recursive: true, force: true }))
-  const fakeVault = { encryptString: text => Buffer.from(`v:${text}`), decryptString: bytes => bytes.toString().slice(2) }
-  const read = () => JSON.parse(require('node:fs').readFileSync(path.join(root, 'master-key.json'), 'utf8'))
-
-  // A new key on macOS is local even when the Keychain works, and is the same after a "restart".
-  const first = new AddonStorage(root, { platform: 'darwin', vault: () => fakeVault }), key = first.masterKey()
-  assert.equal(read().kind, 'local')
-  assert.deepEqual(new AddonStorage(root, { platform: 'darwin', vault: () => null }).masterKey(), key)
-
-  // A Keychain key from an older build that still reads is moved into the file.
-  const oldKey = crypto.randomBytes(32)
-  await fs.writeFile(path.join(root, 'master-key.json'), JSON.stringify({ kind: 'os', value: fakeVault.encryptString(oldKey.toString('base64')).toString('base64') }))
-  assert.deepEqual(new AddonStorage(root, { platform: 'darwin', vault: () => fakeVault }).masterKey(), oldKey)
-  assert.equal(read().kind, 'local')
-
-  // A Keychain key that can no longer be read: new key, old encrypted files dropped, old key file kept aside.
-  await fs.writeFile(path.join(root, 'master-key.json'), JSON.stringify({ kind: 'os', value: 'bG9zdA==' }))
-  await fs.mkdir(path.join(root, 'data', 'abcdef0123'), { recursive: true })
-  await fs.writeFile(path.join(root, 'data', 'abcdef0123', 'settings.enc'), 'stale')
-  const recovered = new AddonStorage(root, { platform: 'darwin', vault: () => null }).masterKey()
-  assert.equal(recovered.length, 32)
-  assert.equal(read().kind, 'local')
-  await assert.rejects(fs.stat(path.join(root, 'data', 'abcdef0123', 'settings.enc')))
-  assert.ok(await fs.stat(path.join(root, 'master-key.os-backup.json')))
-
-  // Other systems still refuse to run without their vault.
-  await fs.writeFile(path.join(root, 'master-key.json'), JSON.stringify({ kind: 'os', value: 'bG9zdA==' }))
-  assert.throws(() => new AddonStorage(root, { platform: 'linux', vault: () => null }).masterKey(), /credential vault/)
+test('macOS wraps keys with the OS vault, migrates local keys and never resets a locked key', async t => {
+ const {AddonStorage}=require('../electron/mornye/storage')
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'lokal-vault-'));t.after(()=>fs.rm(root,{recursive:true,force:true}))
+ const vault={encryptString:text=>Buffer.from(`fixture:${text}`),decryptString:bytes=>{if(!bytes.toString().startsWith('fixture:'))throw Error('locked');return bytes.toString().slice(8)}}
+ const file=path.join(root,'master-key.json'),key=crypto.randomBytes(32)
+ await fs.writeFile(file,JSON.stringify({kind:'local',value:key.toString('base64')}))
+ assert.deepEqual(new AddonStorage(root,{vault:()=>vault}).masterKey(),key)
+ assert.equal(JSON.parse(await fs.readFile(file,'utf8')).kind,'os')
+ const before=await fs.readFile(file)
+ assert.throws(()=>new AddonStorage(root,{vault:()=>null}).masterKey(),/credential vault/)
+ assert.deepEqual(await fs.readFile(file),before)
+ assert.deepEqual(new AddonStorage(root,{vault:()=>vault}).masterKey(),key)
 })

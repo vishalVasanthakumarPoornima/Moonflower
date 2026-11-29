@@ -157,7 +157,7 @@ export default function LyricsSourcesSettings({ onPersist } = {}) {
       <div className="mt-5 space-y-2">
         <div>
           <p className="text-sm text-white">{t('Spicy Lyrics secret key')} <span className="text-muted">{t("(optional)")}</span></p>
-          <p className="text-xs text-muted">{t('Create a secret key at')} <a href="https://developers.spicylyrics.org/dashboard/applications" target="_blank" rel="noreferrer" className="text-accent hover:underline">developers.spicylyrics.org</a>{t(". It stays in Lokal's backend; a Spotify account isn't required.")}</p>
+          <p className="text-xs text-muted">{t('Create a secret key at')} <a href="https://developers.spicylyrics.org/dashboard/applications" target="_blank" rel="noreferrer" className="text-accent hover:underline">developers.spicylyrics.org</a>{t(". It stays in Moonflower's backend; a Spotify account isn't required.")}</p>
         </div>
         <input
           type="password"

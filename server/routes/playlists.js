@@ -485,6 +485,7 @@ function buildImportPreview(db, entries = []) {
 }
 
 function resolveGhostTrack(db, ghostTrackId, targetTrackId, sourceIdentity = null, options = {}) {
+  if (db.prepare("SELECT 1 FROM tracks WHERE id=? AND file_path LIKE 'ghost://missing/%'").get(ghostTrackId)) return require('../../electron/playlists/durable').relink(db, ghostTrackId, targetTrackId)
   const ghost = db.prepare("SELECT * FROM tracks WHERE id = ? AND file_path LIKE 'ghost://%'").get(ghostTrackId)
   const target = db.prepare("SELECT * FROM tracks WHERE id = ? AND file_path NOT LIKE 'ghost://%'").get(targetTrackId)
   if (!target) return { error: 'Target track not found' }
@@ -918,13 +919,7 @@ router.put('/:id/reorder', (req, res) => {
   }
   
   const playlistId = req.params.id
-  const stmt = db.prepare('UPDATE playlist_tracks SET position = ? WHERE playlist_id = ? AND track_id = ?')
-  
-  trackIds.forEach((trackId, index) => {
-    stmt.run(index + 1, playlistId, trackId)
-  })
-  
-  res.json({ ok: true })
+  try { res.json(require('../../electron/playlists/durable').reorder(db, playlistId, trackIds)) } catch (error) { res.status(400).json({ error: error.message }) }
 })
 
 router.post('/:id/deduplicate', (req, res) => {

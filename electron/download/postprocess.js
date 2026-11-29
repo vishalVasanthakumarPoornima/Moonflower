@@ -195,10 +195,11 @@ function refile(filePath, { artist, title, album, outputDir }) {
   const dir = outputDir && artist ? path.join(outputDir, safeName(artist), safeName(album) || 'Singles') : path.dirname(filePath)
   let target = path.join(dir, `${safeName(title) || path.basename(filePath, ext)}${ext}`)
   if (target === filePath) return filePath
-  for (let n = 1; fs.existsSync(target) && n < 50; n++) target = path.join(dir, `${safeName(title)} (${n})${ext}`)
+  for (let n = 1; fs.existsSync(target); n++) target = path.join(dir, `${safeName(title)} (${n})${ext}`)
   try {
     fs.mkdirSync(dir, { recursive: true })
-    fs.renameSync(filePath, target)
+    fs.copyFileSync(filePath, target, fs.constants.COPYFILE_EXCL)
+    fs.unlinkSync(filePath)
     // Other download workers may be about to open files in the old folder.
     // Removing an empty directory here races with yt-dlp's mkdir/open sequence.
     return target
@@ -213,7 +214,8 @@ function renameWithoutArtist(filePath, artist) {
   const target = path.join(path.dirname(filePath), next + ext)
   try {
     if (fs.existsSync(target)) return filePath
-    fs.renameSync(filePath, target)
+    fs.copyFileSync(filePath, target, fs.constants.COPYFILE_EXCL)
+    fs.unlinkSync(filePath)
     return target
   } catch { return filePath }
 }

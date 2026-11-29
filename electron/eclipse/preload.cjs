@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron')
+contextBridge.exposeInMainWorld('eclipse',{on:(name,fn)=>{if(!['frame','options','active'].includes(name))return;const cb=(_,data)=>fn(data);ipcRenderer.on('eclipse:'+name,cb);return()=>ipcRenderer.removeListener('eclipse:'+name,cb)},command:command=>ipcRenderer.send('eclipse:command',command),visible:value=>ipcRenderer.send('eclipse:visible',value)})

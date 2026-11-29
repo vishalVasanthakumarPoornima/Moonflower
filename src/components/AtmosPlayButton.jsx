@@ -81,7 +81,7 @@ export default function AtmosPlayButton({ track, onPlay }) {
         await refreshSetup()
         setError(mode === 'hdmi'
           ? 'mpv is not detected. Locate mpv.exe to enable HDMI output.'
-          : 'Windows native headphone playback is unavailable in this Lokal build.')
+          : 'Windows native headphone playback is unavailable in this Moonflower build.')
         return
       }
       const result = onPlay
@@ -184,7 +184,7 @@ export default function AtmosPlayButton({ track, onPlay }) {
             <>
               <span className="text-white/65">Uses the default Windows audio output and its Media Foundation decoder, including installed AC-4 codec support. Enable Dolby Atmos for Headphones through Dolby Access and Windows Settings → System → Sound → your headphones → Spatial sound.</span>
               <span>{capability?.headphones?.available ? 'Windows native headphone route available' : 'Windows native headphone route unavailable in this build'}</span>
-              <span className="text-white/55">Playback does not prove Dolby Atmos spatial objects were rendered. If Windows falls back to stereo, Lokal will not claim verified Atmos output.</span>
+              <span className="text-white/55">Playback does not prove Dolby Atmos spatial objects were rendered. If Windows falls back to stereo, Moonflower will not claim verified Atmos output.</span>
               <span className="text-amber-200/80">If Windows Media Foundation cannot open the file: check whether this PC has an E-AC-3- or AC-4-capable decoder. Windows 11 24H2 and newer no longer bundle AC-3 by default (E-AC-3/JOC support must be verified separately). For Windows N, install the Media Feature Pack under Settings → Apps → Optional features. Dolby Access and enabling Spatial Sound are separate requirements and do not guarantee the decoder is installed.</span>
               <a href="https://www.majorgeeks.com/files/details/dolby_ac_3ac_4_installer.html"
                 target="_blank" rel="noopener noreferrer" className="self-start text-violet-200 underline">Review optional AC-3/AC-4 codec installation guide</a>

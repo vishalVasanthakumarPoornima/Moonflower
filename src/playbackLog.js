@@ -1,5 +1,5 @@
 // Why a song did or didn't start: written to the dev tools console and to
-// Lokal's log, which `npm run dev` prints in the terminal ("[Renderer] [playback] ...").
+// Moonflower's log, which `npm run dev` prints in the terminal ("[Renderer] [playback] ...").
 
 import { api } from './api'
 

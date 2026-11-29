@@ -1,3 +1,5 @@
+const { protect, reveal } = require('../security/secrets')
+const { redact } = require('./redact')
 // The download queue, shared by the desktop app and the web server (which run
 // in the same process in the desktop app, so there is exactly one of these).
 //
@@ -246,10 +248,11 @@ class DownloadManager {
   }
 
   persist(job) {
+    if (job.credentialsLocked) return
     if (this.jobs.get(job.id) !== job) return // removed while its files were still being finished
     try {
       this.db().prepare('INSERT OR REPLACE INTO download_jobs (id, kind, url, status, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(job.id, job.kind, job.url, job.status, JSON.stringify({ ...this.snapshot(job), opts: job.opts, attempt: job.attempt, pendingIndex: job.pendingIndex || [] }), job.createdAt, Date.now())
+        .run(job.id, job.kind, job.opts?.addonSource ? 'https://addon.invalid/resolve-at-start' : protect(job.url), job.status, protect(JSON.stringify({ ...this.snapshot(job), opts: job.opts, attempt: job.attempt, pendingIndex: job.pendingIndex || [] })), job.createdAt, Date.now())
     } catch {}
   }
 
@@ -265,10 +268,15 @@ class DownloadManager {
     let rows = []
     try { rows = this.db().prepare('SELECT * FROM download_jobs ORDER BY created_at ASC').all() } catch {}
     let resumed = 0
+    const legacyQueue = rows.some(row => !String(row.data || '').startsWith('lokal-secret-v1:'))
     for (const row of rows) {
-      let data = {}
-      try { data = JSON.parse(row.data || '{}') } catch {}
-      const job = this.makeJob(row.kind, row.url, data.opts || {}, { id: row.id, createdAt: row.created_at })
+      let data = {}, locked = false, savedUrl = ''
+      try { savedUrl = reveal(row.url); const decoded = reveal(row.data); if(!decoded)throw Error('Unavailable'); data = JSON.parse(decoded || '{}') } catch { locked = true }
+      if (!savedUrl) locked = true
+      // Remove legacy plaintext queue inputs before any resumption. Locked
+      // ciphertext is retained without overwriting or attempting a request.
+      if (!locked) this.db().prepare('UPDATE download_jobs SET url=?,data=? WHERE id=?').run(row.kind === 'soulseek' ? protect(savedUrl) : data.opts?.addonSource ? 'https://addon.invalid/resolve-at-start' : protect(savedUrl),protect(JSON.stringify(data)),row.id)
+      const job = this.makeJob(row.kind, savedUrl, data.opts || {}, { id: row.id, createdAt: row.created_at })
       if (job.kind === 'music-video') {
         delete job.opts.cacheDir
         job.opts.videosDir ||= require('../online/musicVideoDownloads').videosDir()
@@ -285,6 +293,8 @@ class DownloadManager {
         downloadedTracks: data.downloadedTracks || [],
         indexedTracks: data.indexedTracks || [],
         libraryFailures: data.libraryFailures || 0,
+        verification: data.verification || null,
+        upgradedTrackId: data.upgradedTrackId || null,
         lyricsCount: data.lyricsCount || 0,
         totalTracks: data.totalTracks ?? null,
         currentTrack: data.currentTrack ?? null,
@@ -296,7 +306,8 @@ class DownloadManager {
         seen: data.seen !== false,
         removed: !!data.removed,
       })
-      if (ACTIVE.has(row.status)) {
+      if (locked) { job.credentialsLocked=true; job.status='error'; job.message=job.error='Saved download credentials unavailable. Reconnect the source and submit again; saved records were preserved.' }
+      else if (ACTIVE.has(row.status)) {
         job.status = 'queued'
         job.message = 'Resuming after restart'
         job.seen = false
@@ -304,6 +315,7 @@ class DownloadManager {
       }
       this.jobs.set(job.id, job)
     }
+    if (legacyQueue) { try { this.db().pragma('wal_checkpoint(TRUNCATE)'); this.db().exec('VACUUM'); this.db().pragma('wal_checkpoint(TRUNCATE)') } catch { console.warn('Download credential compaction deferred; retry after closing other database connections.') } }
     this.trimHistory()
     this.repairGhostIndexed()
     if (resumed) setTimeout(() => this.pump(), 4000)
@@ -385,7 +397,7 @@ class DownloadManager {
   }
 
   trimHistory() {
-    const finished = [...this.jobs.values()].filter(j => !ACTIVE.has(j.status)).sort((a, b) => (b.finishedAt || b.createdAt) - (a.finishedAt || a.createdAt))
+    const finished = [...this.jobs.values()].filter(j => !ACTIVE.has(j.status) && !j.credentialsLocked).sort((a, b) => (b.finishedAt || b.createdAt) - (a.finishedAt || a.createdAt))
     for (const job of finished.slice(HISTORY_LIMIT)) { this.jobs.delete(job.id); this.unpersist(job.id) }
   }
 
@@ -437,23 +449,25 @@ class DownloadManager {
   snapshot(job) {
     return {
       id: job.id,
-      url: job.url,
+      url: job.opts?.addonSource ? 'https://addon.invalid/resolve-at-start' : redact(job.url),
       kind: job.kind,
-      title: job.title,
-      from: job.from,
+      title: redact(job.title),
+      from: redact(job.from),
       thumbnail: job.thumbnail,
       status: job.status,
       progress: job.progress ?? 0,
       speed: job.speed || null,
       eta: job.eta || null,
-      message: job.message || null,
+      message: job.message ? redact(job.message) : null,
       song: job.song || null,
       filepaths: job.filepaths || [],
-      output: job.outputLines.length ? job.outputLines.slice(-60).join('\n') : (job.output || ''),
-      error: job.error || null,
+      output: redact(job.outputLines.length ? job.outputLines.slice(-60).join('\n') : (job.output || '')),
+      error: job.error ? redact(job.error) : null,
       downloadedTracks: job.downloadedTracks,
       indexedTracks: job.indexedTracks,
       libraryFailures: job.libraryFailures || 0,
+      verification: job.verification || null,
+      upgradedTrackId: job.upgradedTrackId || null,
       lyricsCount: job.lyricsCount || 0,
       totalTracks: job.totalTracks ?? null,
       currentTrack: job.currentTrack ?? null,
@@ -535,10 +549,15 @@ class DownloadManager {
     if (kind === 'soulseek' && (!opts.username || !opts.filename)) return { error: 'Pick a file from the Soulseek results.' }
     // Merge all playlist requests even when they use exactly the same URL.
     // Addon identities take precedence: a shared endpoint can serve different songs.
+    if (opts.upgradeTrackId) {
+      const pending = [...this.jobs.values()].find(job => ACTIVE.has(job.status) && String(job.opts?.upgradeTrackId) === String(opts.upgradeTrackId))
+      if (pending) return { downloadId:pending.id, duplicate:true, queued:true }
+    }
     const ref = jobSourceRef(kind, url, opts)
     const atmosIntent = packageSource && opts.explicitAtmosDownload === true && opts.addonQuality === 'DOLBY_ATMOS'
     const running = [...this.jobs.values()].find(j => ACTIVE.has(j.status) && !j.stop &&
       (ref ? j.sourceRef === ref : j.url === url && j.kind === kind) &&
+      String(j.opts?.upgradeTrackId || '') === String(opts.upgradeTrackId || '') &&
       (!packageSource || (j.opts?.explicitAtmosDownload === true) === atmosIntent))
     if (running) {
       if (opts.replaceTrackId && opts.replaceTrackId !== running.opts.replaceTrackId) {
@@ -595,6 +614,12 @@ class DownloadManager {
     const existing = opts.id ? this.jobs.get(opts.id) : null
     if (existing) { this.jobs.delete(existing.id); this.unpersist(existing.id) }
     const job = this.makeJob(kind, url, opts)
+    if (opts.upgradeTrackId) {
+      const storage = this.deps.getStorageDir?.()
+      if (!storage) return { error: 'An isolated staging directory is required for upgrades.' }
+      job.opts.outputDir = path.join(storage, 'download-staging', require('crypto').createHash('sha256').update(job.id).digest('hex').slice(0,24))
+      job.opts.format = 'original'
+    }
     this.jobs.set(job.id, job)
     this.persist(job)
     this.emit(job, true)
@@ -766,6 +791,7 @@ class DownloadManager {
   retry(id) {
     const job = this.jobs.get(id)
     if (!job) return { error: 'Download not found' }
+    if (job.credentialsLocked) return {error:'Restore credential vault access and restart, or reconnect the source and submit again.'}
     if (ACTIVE.has(job.status)) return { downloadId: job.id }
     if (job.kind === 'music-video') {
       if (!this.deps.findTools?.()?.ytdlp) return { error: 'yt-dlp not found. Go to Settings → External Tools to download it.' }
@@ -773,8 +799,13 @@ class DownloadManager {
       const check = this.checkTools()
       if (check.error) return check
     }
+    if (job.upgradeError && job.opts?.upgradeTrackId) {
+      // Keep the rejected artifact for inspection; a manual retry gets a fresh destination.
+      job.opts.outputDir = path.join(this.deps.getStorageDir(), 'download-staging', require('crypto').randomUUID())
+    }
     this.update(job, {
       status: 'queued', message: 'Queued', error: null, progress: 0, speed: null, eta: null,
+      upgradeError: null, libraryFailures: 0,
       attempt: 0, finishedAt: null, retryAt: null, withoutCookies: false, stop: null, seen: false,
       triedToolUpdate: false, triedClients: false, extraArgs: null, waitingForTools: false, removed: false,
     }, { persist: true })
@@ -863,7 +894,7 @@ class DownloadManager {
       if (result.fallback) {
         this.lookUpTitle(job, check.tools.ytdlp, job.musicPlaylistFallbackUrl)
         this.update(job, {
-          title: job.title,
+          title: redact(job.title),
           thumbnail: job.thumbnail,
           message: 'Using the YouTube playlist fallback…',
         }, { persist: true })
@@ -872,7 +903,7 @@ class DownloadManager {
         job.currentTrack = 0
         job.musicPlaylistFallback = false
         this.update(job, {
-          title: job.title,
+          title: redact(job.title),
           thumbnail: job.thumbnail,
           totalTracks: result.urls.length,
           currentTrack: 0,
@@ -900,6 +931,7 @@ class DownloadManager {
   }
 
   start(job) {
+    if(require('../freePolicy').active()){this.fail(job,require('../freePolicy').reason);return}
     if (job.kind === 'music-video') return this.startMusicVideo(job)
     if (this.isPackageSource(job.opts?.addonSource)) return this.startPackage(job)
     // An addon download: its link expires, so ask the addon for a fresh one
@@ -1137,7 +1169,7 @@ class DownloadManager {
   onLine(job, raw, stream) {
     const line = raw.replace(/\s+$/, '')
     if (!line.trim()) return
-    job.outputLines.push(line)
+    job.outputLines.push(redact(line))
     if (job.outputLines.length > 400) job.outputLines.splice(0, job.outputLines.length - 300)
 
     if (stream === 'stderr' || /^ERROR:|\[error\]/i.test(line)) {
@@ -1346,7 +1378,7 @@ class DownloadManager {
         // its metadata was already set during the copy/remux and verified.
         const done = job.opts.explicitAtmosDownload
           ? { filePath: filepath, lyrics: null, cover: false }
-          : await finishFile(filepath, { db: this.db(), settings, url: job.url, meta, kind: job.kind, outputDir, known: job.opts?.tags || null })
+          : await finishFile(filepath, { db: this.db(), settings, url: job.opts?.addonSource ? 'https://addon.invalid/resolve-at-start' : redact(job.url), meta, kind: job.kind, outputDir, known: job.opts?.tags || null })
         finalPath = done.filePath
         // Explicit output paths and lossless replacements keep their own destinations.
         const downloadFolder = String(job.settings?.download_folder || '').trim()
@@ -1406,10 +1438,11 @@ class DownloadManager {
     // as a track of its own below, as usual.
     if (job.opts?.upgradeTrackId && !job.upgradedTrackId) {
       const { upgradeTrackFile } = require('../quality/upgrade')
-      const up = await upgradeTrackFile(this.db(), job.opts.upgradeTrackId, filepath, { storageDir: this.deps.getStorageDir?.(), allowDurationMismatch: job.opts.allowUpgradeDurationMismatch === true }).catch(e => ({ error: e.message }))
+      const up = await upgradeTrackFile(this.db(), job.opts.upgradeTrackId, filepath, { storageDir: this.deps.getStorageDir?.(), allowDurationMismatch: job.opts.allowUpgradeDurationMismatch === true, requireLossless: job.opts.requireLossless === true, ffmpeg: this.deps.findTools?.()?.ffmpeg, isCurrent: () => !job.stop }).catch(e => ({ error: e.message }))
       if (up?.id) {
         job.upgradedTrackId = up.id
-        try { this.db().prepare('UPDATE tracks SET download_source = ? WHERE id = ?').run(jobSourceLabel(job), up.id) } catch {}
+        job.verification = up.verification
+        try { this.db().prepare('UPDATE tracks SET download_source = ?, source_ref = COALESCE(?, source_ref) WHERE id = ?').run(jobSourceLabel(job), job.sourceRef || null, up.id) } catch {}
         job.indexedTracks.push({ filepath, id: up.id, title: path.basename(filepath, path.extname(filepath)) })
         if (up.movedTo) job.outputLines.push(`[Lokal] The previous file was moved to ${up.movedTo}`)
         this.update(job, { message: `Upgraded in your library: ${path.basename(filepath)}`, removed: false }, { persist: true })
@@ -1417,6 +1450,9 @@ class DownloadManager {
         return
       }
       job.outputLines.push(`[Lokal] Not used as an upgrade: ${up?.error || 'unknown error'}`)
+      job.libraryFailures = (job.libraryFailures || 0) + 1
+      job.upgradeError = up?.error || 'Upgrade validation failed; original kept'
+      return // retain staged file for review; never silently import a rejected replacement
     }
     const index = this.deps.index
     if (!index) return
@@ -1594,12 +1630,13 @@ class DownloadManager {
 
   /**
    * `filepath` is a song the library already has as track `trackId`. When
-   * that track was itself downloaded and this file is of a better quality
+   * explicitly approved and that track was downloaded, and this file is of a better quality
    * tier (Low < High < Lossless < Hi-res), put this file in its place (the old
    * one is kept aside, like "Get it in lossless" does). Your own files are
    * never replaced. True when the file was swapped.
    */
   async replaceWorseCopy(job, trackId, filepath) {
+    if (job.opts?.confirmUpgrade !== true) return false
     try {
       const quality = require('../quality')
       const track = this.db().prepare("SELECT id, file_path, download_source, lossless, bitrate, codec, sample_rate, bit_depth FROM tracks WHERE id = ? AND file_path NOT LIKE 'ghost://%'").get(trackId)
@@ -1656,6 +1693,10 @@ class DownloadManager {
     const partial = job.kind === 'playlist' && job.downloadedTracks.length > (job.tracksAtStart || 0)
     const failures = job.libraryFailures || 0
     const libraryWarning = failures ? ` · ${failures} not added to library` : ''
+    if (code === 0 && !err && job.upgradeError) {
+      this.fail(job, job.upgradeError)
+      return
+    }
     if (code === 0 && !err) {
       this.markPlaylist(job, 'completed')
       const n = job.downloadedTracks.length

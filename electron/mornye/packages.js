@@ -384,6 +384,7 @@ class PackageService {
     for(const track of tracks)if(track?.id!=null)stmt.run(`a-${key}`,String(track.id),JSON.stringify(track))
   }
   async search(key,query,{limit=20}={}) {
+    require('../freePolicy').assertMedia()
     const runtime=await this.runtime(key),addon=this.find(key)
     let results
     if(addon.manifest.urlHandler?.enabled && /^(https?:|[a-z]+:)/i.test(query))results=await runtime.invoke('handleUrl',[query])
@@ -411,6 +412,7 @@ class PackageService {
     return {provider:`a-${key}`,id:String(data.id || id),name:data.name,image:data.image_url,albums:(data.albums || []).map(a=>({provider:`a-${key}`,albumId:a.id,title:a.name,artist:a.artists || data.name,year:Number(String(a.release_date || '').slice(0,4))||null,release_type:a.album_type || 'album',artwork_url:a.cover_url,track_count:a.total_tracks})),tracks:(data.top_tracks || data.tracks || []).map(t=>trackOf(t,`a-${key}`,this.find(key)))}
   }
   async invokeAction(key,action,input,token) {
+    require('../freePolicy').assertMedia()
     const runtime=await this.runtime(key),addon=this.find(key)
     const form=token&&this.forms.get(token)
     const declared=[...(addon.manifest.settings || []).filter(s=>s.type==='button').map(s=>s.action),...(addon.manifest.globalActions || []).map(a=>a.action)]
@@ -431,6 +433,7 @@ class PackageService {
     runtime.host.auth.code=url.searchParams.get('code') || '';runtime.host.auth.pending=null;runtime.host.network.persist?.();return {success:true}
   }
   async download(key,id,{signal,onProgress,onLive,quality,purpose='download',allowAtmos=false}={}) {
+    require('../freePolicy').assertMedia()
     const addon=this.find(key);if(!addon||!addon.enabled)throw new Error('Addon is not available')
     const controller=new AbortController(),opId=crypto.randomUUID(),combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal
     let monitoringTransfer=false,transferStalled=false,inactivityTimer=null,lastPercent=-1,lastPart=null,lastWritten=0

@@ -28,6 +28,17 @@ function initDB() {
   ensureStorageDirs()
 
   db = new Database(path.join(_dataDir, 'lokal.db'))
+  // Settings can contain legacy credentials. Restrict the database and existing
+  // journals before migrations or ordinary writes; this is not vault encryption.
+  if (process.platform !== 'win32') {
+    try {
+      for (const suffix of ['', '-wal', '-shm']) {
+        const file = path.join(_dataDir, `lokal.db${suffix}`)
+        if (fs.existsSync(file)) fs.chmodSync(file, 0o600)
+      }
+    } catch { db.close(); throw new Error('Could not restrict database credential-file permissions.') }
+  }
+  require('../security/secrets').installSettingsVault(db)
   // Capture functions are registered after migrations, before ordinary writes.
   for (const {name} of db.prepare("SELECT name FROM sqlite_master WHERE type='trigger' AND name GLOB 'link_*'").all()) db.exec('DROP TRIGGER IF EXISTS \"' + name.replace(/\"/g, '\"\"') + '\"')
   db.function('link_track_key', (artist,title,duration) => require('../link/protocol').trackKey({artist,title,duration}))
@@ -196,6 +207,10 @@ function initDB() {
       PRIMARY KEY (user_id, key)
     );
     CREATE INDEX IF NOT EXISTS idx_tracks_artist ON tracks(artist);
+    CREATE INDEX IF NOT EXISTS idx_tracks_file_path ON tracks(file_path);
+    CREATE INDEX IF NOT EXISTS idx_tracks_file_hash ON tracks(file_hash);
+    CREATE INDEX IF NOT EXISTS idx_artist_links_track ON artist_track_links(track_id);
+    CREATE INDEX IF NOT EXISTS idx_playlist_occurrence_track ON playlist_tracks(track_id);
     CREATE INDEX IF NOT EXISTS idx_tracks_album ON tracks(album);
     CREATE INDEX IF NOT EXISTS idx_ph_user ON play_history(user_id);
     CREATE INDEX IF NOT EXISTS idx_ph_time ON play_history(played_at);
@@ -416,6 +431,7 @@ function initDB() {
     db.prepare("UPDATE settings SET value = '0' WHERE key = 'prefer_media_keys' AND value = '1'").run()
   } catch {}
 
+  require('../playlists/durable').install(db)
   return db
 }
 

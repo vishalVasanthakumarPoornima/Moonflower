@@ -710,7 +710,7 @@ function parseMusicPlaylistMetadata(root, playlistId = '') {
     if (!result.author) {
       for (const line of authorLines) {
         const candidate = line.split(/[•·|]/)[0].replace(/^by\s+/i, '').trim()
-        if (candidate && !/^(?:public|private|unlisted|playlist|mix|radio)\b/i.test(candidate) && !/^\d/.test(candidate)) {
+        if (candidate && !/^(?:public|private|unlisted|mix|radio)\b|^playlist$/i.test(candidate) && !/^\d/.test(candidate)) {
           result.author = candidate
           break
         }

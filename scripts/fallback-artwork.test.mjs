@@ -11,6 +11,7 @@ function fakeDb() {
   const rows = new Map()
   return {
     rows,
+    pragma:()=>[],exec:()=>{},
     transaction: fn => (...args) => fn(...args),
     prepare: sql => sql.includes('INSERT INTO tracks')
       ? { run: row => { rows.set(row.id, row) } }

@@ -1,4 +1,4 @@
-// The player while casting. Lokal keeps the queue (what plays next, shuffle,
+// The player while casting. Moonflower keeps the queue (what plays next, shuffle,
 // repeat, autoplay) and the TV keeps the clock (where in the song, playing
 // or paused): this computer's audio is parked (App.jsx), the TV is told the
 // playing song and the next few (castWindow), and the player follows what the
@@ -102,9 +102,9 @@ export function useCastPlayback(helpers) {
       sendUpNext()
     }
 
-    // ------------------------------------------------------------ Lokal's receiver
+    // ------------------------------------------------------------ Moonflower's receiver
 
-    // Only Lokal's own receiver (not Google's) has the Up Next row, lyrics and views.
+    // Only Moonflower's own receiver (not Google's) has the Up Next row, lyrics and views.
     const lokalReceiver = () => cast().status?.receiver === 'lokal'
 
     const sendUpNext = (force = false) => {
@@ -137,7 +137,7 @@ export function useCastPlayback(helpers) {
       api.castCustom({ type: 'view', view: cast().tvView, ...(accent ? { accent } : {}) }).catch(() => {})
     }
 
-    // On the TV → Video: the song's music video, found as Lokal finds it here.
+    // On the TV → Video: the song's music video, found as Moonflower finds it here.
     const sendVideo = (force = false) => {
       if (!live || !lokalReceiver()) return
       const track = player().currentTrack
@@ -328,7 +328,7 @@ export function useCastPlayback(helpers) {
       usePlayerStore.setState({ castActive: true })
       call('stopTimer')
       setOutputRoute(route)
-      // A session already playing Lokal's music (Lokal restarted, or the
+      // A session already playing Moonflower's music (Moonflower restarted, or the
       // connection came back): the player picks up the TV's song where it is.
       if (joined && status.trackId && locate(state, status.trackId)) {
         if (String(status.trackId) !== String(state.currentTrack?.id)) follow(status.trackId)
@@ -396,7 +396,7 @@ export function useCastPlayback(helpers) {
       if (state.session && state.session !== prev.session) activate(state.session)
       if (state.ended && state.ended !== prev.ended) deactivate(state.ended)
       if (state.tvView !== prev.tvView) { sendLook(); sendVideo() }
-      // Lokal's receiver known only after the session started: what it shows goes now.
+      // Moonflower's receiver known only after the session started: what it shows goes now.
       if (live && !live.extrasSent && state.status?.receiver === 'lokal') sendExtras()
     })
 

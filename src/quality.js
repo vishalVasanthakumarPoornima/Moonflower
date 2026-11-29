@@ -111,7 +111,7 @@ export function verdictText(track) {
   const cutoff = Number(track?.spectral_cutoff) ? `${track.spectral_cutoff / 1000} kHz` : ''
   switch (track?.spectral_verdict) {
     case 'ok': return 'Spectrum checked: full range, no sign of a lossy source.'
-    case 'lossy': return `Spectrum checked: nothing above ${cutoff}. Made from an MP3/AAC at 192 kbps or less.`
+    case 'lossy': return `Spectrum checked: nothing above ${cutoff}. Potential lossy source; spectral cutoff alone cannot prove provenance.`
     case 'likely-lossy': return `Spectrum checked: nothing above ${cutoff}, like a 256-320 kbps MP3. Some real masters stop there too.`
     case 'inconclusive': return 'Spectrum checked: not enough high frequencies in this recording to tell.'
     default: return null

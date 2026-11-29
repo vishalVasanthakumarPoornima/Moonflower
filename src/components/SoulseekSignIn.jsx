@@ -1,4 +1,4 @@
-// Settings → Soulseek: a Soulseek account is all it takes. Lokal downloads
+// Settings → Soulseek: a Soulseek account is all it takes. Moonflower downloads
 // the Soulseek client (slskd) the first time, runs it in the background and
 // signs in; the progress and the result show here, with a check for a newer
 // slskd and the update to it.
@@ -33,7 +33,7 @@ export default function SoulseekSignIn({ settings, set }) {
   useEffect(() => {
     Promise.resolve(api.soulseekClient()).then(status => { if (status) setClient(status) }).catch(() => {})
     const off = api.onSoulseekClient(status => setClient(status))
-    // Already running (searched or downloaded since Lokal opened): its account.
+    // Already running (searched or downloaded since Moonflower opened): its account.
     Promise.resolve(api.soulseekClient()).then(status => {
       if (status?.running) Promise.resolve(api.soulseekStatus()).then(found => { if (found && !found.error) setAccount(found) }).catch(() => {})
     }).catch(() => {})

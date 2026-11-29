@@ -148,7 +148,7 @@ function BrowserAudioOutputPicker() {
           </div>
           {!devices.length && !loading && <p className="px-2 py-2 text-xs text-muted">{t("No audio outputs detected.")}</p>}
           {error && <p role="alert" className="px-2 pt-2 text-xs text-red-400">{t(error)}</p>}
-          <p className="border-t border-border px-2 pt-2 text-[11px] leading-relaxed text-muted">{t("Choose the Windows speaker or headset to use for Lokal.")}</p>
+          <p className="border-t border-border px-2 pt-2 text-[11px] leading-relaxed text-muted">{t("Choose the Windows speaker or headset to use for Moonflower.")}</p>
         </div>
       )}
     </div>

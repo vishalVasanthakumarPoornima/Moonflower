@@ -184,7 +184,11 @@ class NativeOutput {
 
 const output = new NativeOutput()
 function registerNativeOutput(ipcMain, getWindow) {
-  const allowed = event => event.sender === getWindow()?.webContents && event.senderFrame === event.sender.mainFrame
+  const allowed = event => {
+    const window = getWindow()
+    if (!window || window.isDestroyed?.() || event.sender.isDestroyed?.()) return false
+    return event.sender === window.webContents && event.senderFrame === event.sender.mainFrame
+  }
   let transport
   ipcMain.on('audio-output:connect', event => {
     if (!allowed(event) || event.ports?.length !== 1) {

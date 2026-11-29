@@ -83,11 +83,20 @@ function looksSignedIn(pasted) {
 }
 
 /** Where the pasted cookie is written: { file, stamp }, or null without a data folder. */
+let transientCookieDir
 function pastedCookiePaths() {
   let dir
   try { dir = require('./db').getStorageDir() } catch { return null }
   if (!dir) return null
-  return { file: path.join(dir, 'youtube-cookies.txt'), stamp: path.join(dir, 'youtube-cookies.hash') }
+  // The long-lived source is the encrypted setting/session. yt-dlp needs a
+  // plaintext compatibility file only while this process is alive.
+  if (!transientCookieDir) {
+    transientCookieDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lokal-cookies-'))
+    fs.chmodSync(transientCookieDir, 0o700)
+    process.once('exit', () => { try { fs.rmSync(transientCookieDir,{recursive:true,force:true}) } catch {} })
+  }
+  for (const name of ['youtube-cookies.txt','youtube-cookies.hash']) { try { fs.unlinkSync(path.join(dir,name)) } catch {} }
+  return { file: path.join(transientCookieDir, 'youtube-cookies.txt'), stamp: path.join(transientCookieDir, 'youtube-cookies.hash') }
 }
 
 /** Delete the file written from a pasted cookie (cleared, or another source picked). */

@@ -125,6 +125,7 @@ async function search(query, provider = 'yt', options = {}) {
 
 /** Built-in sources, then the user's enabled addons that can search and stream. */
 function providers() {
+  if(require('../freePolicy').active())return []
   return [
     { id: 'yt', label: 'YouTube Music' },
     { id: 'sc', label: 'SoundCloud' },
@@ -158,7 +159,7 @@ function providers() {
 function registerOnlineHandlers(ipcMain) {
   // The fast YouTube engine sets itself up a few seconds after launch, so the
   // first song doesn't wait for it.
-  setTimeout(() => { try { if (streamOptions().fast) require('../online/youtubeFast').warm() } catch {} }, 5000).unref?.()
+  setTimeout(() => { try { if (!require('../freePolicy').active() && streamOptions().fast) require('../online/youtubeFast').warm() } catch {} }, 5000).unref?.()
   accountSession ||= require('../online/youtubeSession').createYouTubeSession({ getSettings: settings, saveSettings: values => {
     const stmt = getDB().prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
     getDB().transaction(() => { for (const [key, value] of Object.entries(values)) stmt.run(key, String(value)) })()

@@ -52,7 +52,8 @@ function ico(pngs) {
   return Buffer.concat([header, ...pngs.map(p => p.bytes)])
 }
 
-async function main() {
+async function main({outputDirectory=target}={}) {
+  await fs.mkdir(outputDirectory,{recursive:true})
   const full = await sharp(source).resize(S, S).ensureAlpha().png().toBuffer()
   const disc = discSvg()
   const sticker = rectSvg('white', stickerRect)
@@ -66,19 +67,19 @@ async function main() {
     .composite([{ input: disc, blend: 'dest-in' }]).png().toBuffer()
 
   await Promise.all([
-    fs.writeFile(path.join(target, 'lokal-icon.png'), circular),
+    fs.writeFile(path.join(outputDirectory, 'lokal-icon.png'), circular),
     // Keep the established runtime icon filename for accentAppIcon.js and
     // macOS/Linux packaging, but now it contains the same circular artwork.
-    fs.writeFile(path.join(target, 'lokal-icon-rounded.png'), circular),
-    fs.writeFile(path.join(target, 'lokal-icon-sticker.png'), stickerMask),
-    fs.writeFile(path.join(target, 'icon-512.png'), circular),
-    fs.writeFile(path.join(target, 'icon-192.png'), await sharp(circular).resize(192).png().toBuffer()),
+    fs.writeFile(path.join(outputDirectory, 'lokal-icon-rounded.png'), circular),
+    fs.writeFile(path.join(outputDirectory, 'lokal-icon-sticker.png'), stickerMask),
+    fs.writeFile(path.join(outputDirectory, 'icon-512.png'), circular),
+    fs.writeFile(path.join(outputDirectory, 'icon-192.png'), await sharp(circular).resize(192).png().toBuffer()),
   ])
 
   const pngs = await Promise.all([16, 24, 32, 48, 64, 128, 256].map(async size => ({
     size, bytes: await sharp(circular).resize(size).png().toBuffer(),
   })))
-  await fs.writeFile(path.join(target, 'lokal-icon.ico'), ico(pngs))
+  await fs.writeFile(path.join(outputDirectory, 'lokal-icon.ico'), ico(pngs))
   console.log('[branding] circular CD, transparent corners, sticker mask and ICO updated')
 }
 

@@ -234,8 +234,8 @@ export default function LibraryFolderBrowser({
     if (!api.isElectron || !paths?.length || folderActionBusy) return
     const names = paths.map(folderPath => data?.folders?.find(item => item.path === folderPath)?.name || folderPath.split('/').pop())
     const confirmation = paths.length === 1
-      ? t('Move the folder "{name}" and all its contents to the Trash? Its tracks will also be removed from Lokal.', { name: names[0] })
-      : t('Move {n} selected folders and all their contents to the Trash? Their tracks will also be removed from Lokal.', { n: paths.length })
+      ? t('Move the folder "{name}" and all its contents to the Trash? Its tracks will also be removed from Moonflower.', { name: names[0] })
+      : t('Move {n} selected folders and all their contents to the Trash? Their tracks will also be removed from Moonflower.', { n: paths.length })
     if (!window.confirm(confirmation)) return
     setFolderActionBusy(true)
     setFolderActionMessage('')

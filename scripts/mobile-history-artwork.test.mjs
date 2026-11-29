@@ -184,7 +184,7 @@ test('artwork endpoint requires pairing, source ownership and bounded JPEG bytes
   assert.match(source, /WHERE user_id=\? AND device_id=\? AND track_key=\?/)
   assert.match(source, /bytes\.length < 20 \|\| bytes\.length > 180000/)
   assert.match(source, /file_path LIKE 'ghost:\/\/link\/%'/)
-  assert.match(icon, /Played on Lokal Mobile · audio not stored on this PC/)
+  assert.match(icon, /Played on Moonflower Mobile · audio not stored on this PC/)
 })
 
 test('phone audio copies preserve external album art only when missing', () => {

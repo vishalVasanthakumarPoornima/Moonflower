@@ -1,3 +1,4 @@
+process.env.MOONFLOWER_FREE_ONLY='1'
 const express = require('express')
 const cors = require('cors')
 const path = require('path')

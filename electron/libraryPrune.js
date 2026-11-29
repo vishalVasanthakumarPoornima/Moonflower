@@ -18,11 +18,6 @@ function trackTables(db) {
   })
 }
 
-const sameSong = (a, b) =>
-  String(a.title || '').trim().toLowerCase() === String(b.title || '').trim().toLowerCase() &&
-  String(a.artist || '').trim().toLowerCase() === String(b.artist || '').trim().toLowerCase() &&
-  (!a.duration || !b.duration || Math.abs(Number(a.duration) - Number(b.duration)) < 2)
-
 /** The file_path range of everything inside `dir`: [prefix, upper). */
 function pathRange(dir) {
   const root = path.resolve(dir)
@@ -39,6 +34,7 @@ function dropTracks(db, stale, copyOf) {
   const run = db.transaction(() => {
     for (const old of stale) {
       const copy = copyOf(old)
+      if (!copy && require('./playlists/durable').preserve(db, old)) continue
       for (const table of tables) {
         const quoted = `"${table.replace(/"/g, '""')}"`
         if (copy) { try { db.prepare(`UPDATE OR IGNORE ${quoted} SET track_id = ? WHERE track_id = ?`).run(copy.id, old.id) } catch {} }
@@ -68,8 +64,7 @@ function pruneMissingTracks(db, folderPath, scannedFiles, { exists = fs.existsSy
   const found = new Set(scannedFiles.map(file => path.resolve(file).toLowerCase()))
   const rows = db.prepare("SELECT * FROM tracks WHERE file_path >= ? AND file_path < ? AND file_path NOT LIKE 'ghost://%'").all(prefix, upper)
   const stale = rows.filter(row => !found.has(path.resolve(row.file_path).toLowerCase()) && !exists(row.file_path))
-  const present = rows.filter(row => !stale.includes(row))
-  return dropTracks(db, stale, old => present.find(row => sameSong(row, old)))
+  return dropTracks(db, stale, old => require('./playlists/durable').candidate(db, old, exists))
 }
 
 /**
@@ -89,8 +84,7 @@ function pruneGonePaths(db, gonePaths, { exists = fs.existsSync } = {}) {
     for (const row of rows) if (row && !String(row.file_path).startsWith('ghost://') && !exists(row.file_path)) stale.set(row.id, row)
   }
   if (!stale.size) return { removed: 0, moved: 0, ids: [] }
-  const sameTitle = db.prepare("SELECT * FROM tracks WHERE title = ? COLLATE NOCASE AND file_path NOT LIKE 'ghost://%'")
-  const copyOf = old => sameTitle.all(String(old.title || '')).find(row => !stale.has(row.id) && sameSong(row, old) && exists(row.file_path))
+  const copyOf = old => require('./playlists/durable').candidate(db, old, exists)
   return { ...dropTracks(db, [...stale.values()], copyOf), ids: [...stale.keys()] }
 }
 

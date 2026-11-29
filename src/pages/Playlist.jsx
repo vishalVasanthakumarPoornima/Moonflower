@@ -194,11 +194,13 @@ export default function Playlist() {
 
   const handleReorder = async (newTrackIds) => {
     try {
-      await api.reorderPlaylist(id, newTrackIds)
-      const reorderedTracks = newTrackIds.map(trackId => tracks.find(t => t.id === trackId)).filter(Boolean)
+      const result = await api.reorderPlaylist(id, newTrackIds)
+      if (result?.error) throw Error(result.error)
+      const reorderedTracks = newTrackIds.map(trackId => tracks.find(t => typeof trackId === 'object' ? t.playlist_track_id === trackId.entryId : t.id === trackId)).filter(Boolean)
       setTracks(reorderedTracks)
     } catch (err) {
       console.error('Failed to reorder playlist:', err)
+      showToast(`Could not reorder playlist: ${err.message}`)
     }
   }
 
@@ -314,7 +316,7 @@ export default function Playlist() {
   }
 
   return (
-    <div className="p-6 pb-10">
+    <div data-playlist-id={id} data-visible-tracks={visibleTracks.length} data-search-query={playlistSearch} className="moon-playlist p-6 pb-10"><div className="playlist-ledger"><span>COLLECTION / PLAYLIST</span><span>Drag songs from your library • Reorder individual occurrences</span></div>
       <div className="flex items-end gap-4 mb-4">
         <div className="relative w-28 h-28 flex-shrink-0 group">
           <div className="w-28 h-28 rounded-2xl overflow-hidden bg-elevated border border-border flex items-center justify-center shadow-xl">
@@ -397,11 +399,11 @@ export default function Playlist() {
             >
               <Play size={17} fill="currentColor" className="translate-x-px" />
             </button>
-            {!!tracks.length && (playlistSearchOpen ? (
+            {(playlistSearchOpen ? (
               <div className="mx-1 flex w-64 items-center gap-2 rounded-full border border-accent/40 bg-elevated px-3.5 py-2 text-sm text-white focus-within:border-accent">
                 <Search size={15} className="flex-shrink-0 text-muted" />
                 <input
-                  ref={playlistSearchRef}
+                  data-scoped-search={id} ref={playlistSearchRef}
                   value={playlistSearch}
                   onChange={event => setPlaylistSearch(event.target.value)}
                   onKeyDown={event => { if (event.key === 'Escape') { setPlaylistSearchOpen(false); setPlaylistSearch('') } }}
@@ -419,7 +421,7 @@ export default function Playlist() {
                 </button>
               </div>
             ) : (
-              <button type="button" onClick={() => setPlaylistSearchOpen(true)} aria-label={t("Search this playlist")} title={t("Search this playlist")} className={ICON_BUTTON}>
+              <button data-scoped-search={id} type="button" onClick={() => setPlaylistSearchOpen(true)} aria-label={t("Search this playlist")} title={t("Search this playlist")} className={ICON_BUTTON}>
                 <Search size={17} />
               </button>
             ))}
@@ -447,8 +449,8 @@ export default function Playlist() {
                   <button
                     type="button"
                     onClick={() => setShowResolveGhosts(true)}
-                    aria-label={`Ghost songs (${ghostTracks.length})`}
-                    title={`Ghost songs (${ghostTracks.length}): songs not in your library yet`}
+                    aria-label={`Unresolved songs (${ghostTracks.length})`}
+                    title={`Unresolved songs (${ghostTracks.length}): review and relink missing or unmatched tracks`}
                     className={`${ICON_BUTTON} relative !text-yellow-200 hover:!text-yellow-100`}
                   >
                     <AlertCircle size={17} />

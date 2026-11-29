@@ -41,6 +41,7 @@ async function componentFixture(file, api, params = {}) {
     '../panelWidths.jsx': { usePanelWidths: () => false, usePanelWidth: () => 200, PanelResizeHandle: () => null },
     '../store/player': { useAppStore: () => ({}) },
     '../api': { api, peekSettings: () => ({}) },
+    '../statePersistence.mjs': { readViewState: () => null, writeViewState: () => {} },
     '../sidebarNav': { sidebarNavOrder: () => [], splitSidebarNav: () => ({ visible: [], hidden: [] }) },
     '../recapPeriods': { listenerTimeZone: () => 'UTC', nextPeriodBoundary: () => new Date(Date.now() + 10000), recapTree: () => [], latestPeriod: () => null },
     '../i18n': { useTranslation: () => ({ t: x => x }) },

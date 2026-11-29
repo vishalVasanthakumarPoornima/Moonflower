@@ -4,9 +4,10 @@ const sharp = require('sharp')
 const { main } = require('./generate-brand-icons.cjs')
 const path = require('node:path')
 const fs = require('node:fs/promises')
-test('circular CD, transparent corners, accent sticker mask and ICO are generated', async () => {
-  await main()
-  const dir = path.resolve(__dirname, '../public')
+test('circular CD, transparent corners, accent sticker mask and ICO are generated', async t => {
+  const dir=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'moonflower-icons-'))
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}))
+  await main({outputDirectory:dir})
   const full = await sharp(path.join(dir, 'lokal-icon.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const rounded = await sharp(path.join(dir, 'lokal-icon-rounded.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const sticker = await sharp(path.join(dir, 'lokal-icon-sticker.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true })

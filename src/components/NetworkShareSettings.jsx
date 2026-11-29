@@ -3,7 +3,7 @@ import { api } from '../api'
 
 /// Import a NAS through an OS-mounted library root. Windows accepts smb://
 /// and UNC directly; other platforms accept a mounted absolute path. The
-/// operating system handles credentials — Lokal never captures passwords.
+/// operating system handles credentials — Moonflower never captures passwords.
 export default function NetworkShareSettings({ onConnected }) {
   const [location, setLocation] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,7 +44,7 @@ export default function NetworkShareSettings({ onConnected }) {
         password-protected WebDAV, first open the WebDAV location in Windows
         File Explorer and sign in with your NAS account, then add it here.
         On macOS/Linux, mount the share first and enter its absolute folder
-        path. Lokal does not store network passwords.
+        path. Moonflower does not store network passwords.
       </p>
       <div className="flex flex-wrap gap-2">
         <input

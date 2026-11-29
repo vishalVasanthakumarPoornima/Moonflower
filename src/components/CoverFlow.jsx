@@ -1,4 +1,4 @@
-// Desktop port of Lokal Mobile's iTunes-style Cover Flow.
+// Desktop port of Moonflower Mobile's iTunes-style Cover Flow.
 // Inner-edge hinges, outer-edge-forward panels, tight stacking and smooth dragging.
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
@@ -129,7 +129,7 @@ const FlowCover = React.memo(function FlowCover({
 })
 
 export default function CoverFlow({ picks, onPlay, onContextMenu }) {
-  // Home presentation is chosen explicitly in Lokal Appearance settings.
+  // Home presentation is chosen explicitly in Moonflower Appearance settings.
   // The OS reduced-motion preference never silently disables 3D Cover Flow.
   const reduced = usePerformanceMode()
   const count = picks.length

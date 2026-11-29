@@ -29,8 +29,9 @@ function setup(t, track, newTier) {
 
 const YOUTUBE_AAC = { download_source: 'yt', lossless: 0, bitrate: 128, codec: 'AAC' }
 
-test('an earlier YouTube download is replaced by the same song in lossless, keeping its track', async t => {
+test('an explicitly confirmed earlier download upgrade keeps its track', async t => {
   const { mgr, job, newFile, calls } = setup(t, YOUTUBE_AAC, 'lossless')
+  job.opts = {confirmUpgrade:true}
   assert.equal(await mgr.replaceWorseCopy(job, 't-1', newFile), true)
   assert.deepEqual(calls, [['t-1', newFile]])
   assert.match(job.outputLines.at(-1), /Replaced the earlier low-quality copy with this lossless file/)
@@ -52,3 +53,9 @@ test('your own files are never replaced by a download', async t => {
   assert.equal(await mgr.replaceWorseCopy(job, 't-1', newFile), false)
   assert.equal(calls.length, 0)
 })
+
+ test('better downloads never automatically replace an earlier file', async t => {
+ const {mgr,job,newFile,calls}=setup(t,YOUTUBE_AAC,'hires')
+ assert.equal(await mgr.replaceWorseCopy(job,'t-1',newFile),false)
+ assert.equal(calls.length,0)
+ })

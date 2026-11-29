@@ -1,4 +1,4 @@
-// The Discord app Lokal's Rich Presence uses unless Settings names another one.
+// The Discord app Moonflower's Rich Presence uses unless Settings names another one.
 export const DEFAULT_DISCORD_CLIENT_ID = '1473597925581131919'
 
 /** The Discord app id from settings: the default one, or the custom one. */

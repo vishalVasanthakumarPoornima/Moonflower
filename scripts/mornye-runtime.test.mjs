@@ -37,7 +37,7 @@ test('isolated guest preserves synchronous host APIs, settings, storage, this, a
 
 test('host response objects support hasOwnProperty without prototype pollution', async t => {
   const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','application/json');res.end('{"ok":true}')})
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
+  await new Promise(resolve=>server.listen(Number(process.env.LOKAL_FIXTURE_PORT) || 0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
   const {runtime}=await fixture(t,`registerExtension({inspect(url,payload){
     const response=http.get(url)
     return {
@@ -61,7 +61,7 @@ test('guest promises drain jobs and return results without leaking interpreter h
 
 test('host transfer callbacks can reenter synchronous storage APIs', async t => {
   const server=http.createServer((_req,res)=>{res.setHeader('Content-Length','4');res.end('data')})
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
+  await new Promise(resolve=>server.listen(Number(process.env.LOKAL_FIXTURE_PORT) || 0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
   const {runtime}=await fixture(t,`registerExtension({download(id,quality,output,progress,opts){const r=file.download(id,output,{onProgress:(n,total)=>{storage.set('bytes',n);progress(n/total*100);}});return {success:r.success,bytes:storage.get('bytes'),prepared:opts.preparedContext.host_track.id};}})`)
   const result=await runtime.invoke('download',[`http://127.0.0.1:${server.address().port}/audio`,'best','track.bin',{preparedContext:{host_track:{id:'source-track'}}}],{timeoutMs:5000})
   assert.deepEqual(result,{success:true,bytes:4,prepared:'source-track'})
@@ -69,7 +69,7 @@ test('host transfer callbacks can reenter synchronous storage APIs', async t => 
 
 test('segmented downloads preserve order despite out-of-order responses', async t => {
   const server=http.createServer((req,res)=>{setTimeout(()=>res.end(req.url.slice(1)),req.url==='/a'?50:5)})
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
+  await new Promise(resolve=>server.listen(Number(process.env.LOKAL_FIXTURE_PORT) || 0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)))
   const base=`http://127.0.0.1:${server.address().port}`
   const {runtime,host}=await fixture(t,`registerExtension({run(base){const r=file.downloadSegments([base+'/a',base+'/b',base+'/c'],'track.bin',{maxParallel:3,onProgress:()=>storage.set('progress',true)});return {success:r.success,body:file.read('track.bin').data,progress:storage.get('progress')};}})`)
   assert.deepEqual(await runtime.invoke('run',[base],{timeoutMs:5000}),{success:true,body:'abc',progress:true})

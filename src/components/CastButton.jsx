@@ -139,7 +139,7 @@ export default function CastButton() {
                         <span className="block truncate" title={device.name}>{device.name}</span>
                         {(busy || selected || device.model) && (
                           <span className={`block truncate text-[11px] ${selected ? 'text-accent/80' : 'text-muted'}`}>
-                            {busy ? 'Connecting…' : selected ? (status?.receiver === 'lokal' ? 'Playing · Lokal on the TV' : 'Playing') : device.model}
+                            {busy ? 'Connecting…' : selected ? (status?.receiver === 'lokal' ? 'Playing · Moonflower on the TV' : 'Playing') : device.model}
                           </span>
                         )}
                       </span>
@@ -241,7 +241,7 @@ function AddByAddress({ onDone }) {
   )
 }
 
-// What Lokal's receiver shows on the TV.
+// What Moonflower's receiver shows on the TV.
 function TvView() {
   const { t } = useTranslation()
   const view = useCastStore(s => s.tvView)

@@ -1,5 +1,5 @@
 // Cache Analysis: what takes space in the app's folder (%APPDATA%\lokal-music)
-// -- the library database and its tables, covers, Lokal's caches, tools,
+// -- the library database and its tables, covers, Moonflower's caches, tools,
 // Chromium's caches, sign-in sessions, logs and app state. Counted on open;
 // Refresh counts again. See electron/cacheAnalysis.js.
 
@@ -15,13 +15,13 @@ const percent = (n, total) => (total ? `${((n / total) * 100).toFixed(2)}%` : 'â
 const SECTIONS = {
   artwork: { label: 'Covers & artist images', desc: 'Pictures saved from your files and downloaded for artists and playlists.', color: '#60a5fa' },
   browserCache: { label: 'Web engine cache', desc: 'Images, pages and shaders the built-in browser engine keeps. Safe to clear.', color: '#f59e0b' },
-  lokalCache: { label: "Lokal's caches", desc: 'Motion covers, converted copies and videos. Everything here can be made again.', color: '#a78bfa' },
+  lokalCache: { label: "Moonflower's caches", desc: 'Motion covers, converted copies and videos. Everything here can be made again.', color: '#a78bfa' },
   database: { label: 'Library database', desc: 'Your library, playlists, play history, search index and saved lyrics.', color: '#34d399' },
-  tools: { label: 'Tools', desc: 'Programs Lokal downloads to work (yt-dlp and others).', color: '#f472b6' },
+  tools: { label: 'Tools', desc: 'Programs Moonflower downloads to work (yt-dlp and others).', color: '#f472b6' },
   sessions: { label: 'Sign-in sessions', desc: 'Separate browser profiles for YouTube Music sign-in and verification.', color: '#22d3ee' },
   logs: { label: 'Logs', desc: 'Diagnostic logs.', color: '#94a3b8' },
   appState: { label: 'Settings & app state', desc: 'Window state, preferences and local storage.', color: '#fb923c' },
-  userFiles: { label: 'Lyrics files, avatars & plugins', desc: 'Files you added to Lokal.', color: '#facc15' },
+  userFiles: { label: 'Lyrics files, avatars & plugins', desc: 'Files you added to Moonflower.', color: '#facc15' },
   other: { label: 'Other', desc: 'Anything else in the folder.', color: '#64748b' },
 }
 

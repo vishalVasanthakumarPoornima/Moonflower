@@ -1,3 +1,4 @@
+import {useOpenTransfers} from '../store/openTransfers'
 // Download manager, after BitChord's: the Downloads button in the window
 // header turns into a ring showing the whole batch's progress, and stays so
 // until you've seen how it ended. It opens a panel with every download, where
@@ -186,6 +187,7 @@ export function DownloadRow({ job, detailed = false }) {
         </div>
       </div>
 
+      {job.verification && <p className="mt-1 text-[11px] text-muted">Measured {job.verification.codec || 'audio'} · {job.verification.sampleRate ? `${job.verification.sampleRate / 1000} kHz` : 'sample rate unknown'} · {job.verification.bitDepth ? `${job.verification.bitDepth}-bit` : 'bit depth unknown'} · {job.verification.decoded ? 'full decode passed' : 'metadata read'} · provenance unverified</p>}
       {why && failure?.detail && (
         <p className="mt-2 max-h-32 select-text overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-red-400/20 bg-red-500/5 p-2 text-[11px] leading-relaxed text-muted">{t(failure.detail.split(/\s+\|\s+|;\s+/).join('\n'))}</p>
       )}
@@ -566,6 +568,7 @@ const OPENERS = '[data-downloads-toggle]'
 const PANEL_WIDTH = 380
 
 export function DownloadManagerPanel() {
+  const openTransfers=useOpenTransfers(s=>s.items)
   const { t } = useTranslation()
   const panelOpen = useDownloads(s => s.panelOpen)
   const jobs = useDownloads(s => s.jobs)
@@ -664,14 +667,15 @@ export function DownloadManagerPanel() {
         <motion.div
           ref={panelRef}
           role="dialog"
-          aria-label={t("Downloads")}
+          aria-label={t("Downloads")} data-transfer-workspace
           initial={{ opacity: 0, y: -6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.98 }}
           transition={{ duration: 0.16 }}
-          style={{ top: anchor.top, left: anchor.left, width: anchor.width, maxHeight: `min(440px, calc(100vh - ${anchor.top + 12}px))`, transformOrigin: anchor.origin, backgroundColor: 'rgba(var(--surface-rgb), 0.97)' }}
+          style={{ top: 48, right:12, width:Math.min(480,window.innerWidth-24), height:'calc(100vh - 150px)', maxHeight:'calc(100vh - 150px)', transformOrigin:'right top', backgroundColor: 'rgba(var(--surface-rgb), 0.97)' }}
           className="fixed z-[80] flex flex-col overflow-hidden rounded-2xl border border-border shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl"
         >
+          <section className="open-transfer-log" aria-label="Open Music transfers"><p className="workspace-kicker">LICENSED OPEN AUDIO</p>{!openTransfers.length?<p>No open-audio transfers yet.</p>:openTransfers.slice(0,5).map(t=><div key={t.id}><span>{t.title}</span><span role="status">{t.state==='working'?'Downloading & verifying…':t.state}</span></div>)}</section>
           <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
             <div role="tablist" aria-label={t("Downloads")} className="flex min-w-0 flex-1 items-center gap-1">
               {[

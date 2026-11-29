@@ -227,7 +227,7 @@ export default function OnlineResults({ query, soulseekFor = null, findOn = null
       { type: 'search', id: q, name: `${providerLabel}: ${q}` })
   }
 
-  // Search results are provider IDs, not Lokal track IDs. Save just the
+  // Search results are provider IDs, not Moonflower track IDs. Save just the
   // selected source as a ghost when an action needs a queue/playlist/like ID;
   // opening a menu alone must never create library entries.
   const withTrack = async (item, action) => {
@@ -250,7 +250,7 @@ export default function OnlineResults({ query, soulseekFor = null, findOn = null
   })
   const openResultMenu = (event, item, index) => {
     // We can show the precise like state only when this result is the current
-    // stream; other results have no Lokal ID until the user selects an action.
+    // stream; other results have no Moonflower ID until the user selects an action.
     const known = sameStream(currentTrack, item)
     const liked = known && usePlayerStore.getState().likedIds.has(currentTrack.id)
     const anchor = {

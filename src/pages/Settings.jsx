@@ -1,3 +1,4 @@
+import MoonPreferences from '../components/MoonPreferences'
 import OutputPrecisionSettings from '../components/OutputPrecisionSettings'
 import EqualizerModal from '../components/EqualizerModal'
 import { loadEqState } from '../audio/equalizerConfig.mjs'
@@ -256,6 +257,8 @@ export default function Settings() {
   const [settingsLoaded, setSettingsLoaded] = useState(() => !!peekSettings())
   const touchedSettingsRef = useRef(new Set())
   const [settingsLoadError, setSettingsLoadError] = useState('')
+  const [menuBarError, setMenuBarError] = useState('')
+  const [menuBarSaving, setMenuBarSaving] = useState(false)
   const [settingsQuery, setSettingsQuery] = useState('')
   const [noSettingsMatch, setNoSettingsMatch] = useState(false)
   useEffect(() => {
@@ -865,7 +868,7 @@ export default function Settings() {
       window.dispatchEvent(new CustomEvent('lokal:playlist-updated', { detail: { playlistId: deduplicatePlaylistId } }))
     } catch (e) {
       console.error('Playlist duplicate removal failed:', e)
-      setDeduplicateResult(t('We couldn’t remove duplicate songs. Please try again. If this keeps happening, restart Lokal and try again.'))
+      setDeduplicateResult(t('We couldn’t remove duplicate songs. Please try again. If this keeps happening, restart Moonflower and try again.'))
     } finally {
       setDeduplicatingPlaylist(false)
     }
@@ -998,7 +1001,7 @@ export default function Settings() {
   }
 
   const readImportBackup = async () => {
-    const fp = await api.openFile([{ name: 'Lokal Backup', extensions: ['json'] }])
+    const fp = await api.openFile([{ name: 'Moonflower Backup', extensions: ['json'] }])
     if (!fp) return
     try {
       const content = await api.readFileBinary(fp)
@@ -1223,7 +1226,7 @@ export default function Settings() {
   const usingDefaultDiscordId = settings.discord_use_default_app_id !== '0'
 
   return (
-    <div ref={rootRef} className="p-6 space-y-6 pb-10">
+    <div ref={rootRef} className="moon-settings p-6 space-y-6 pb-10"><MoonPreferences onAppearance={selectTheme} appearance={themeName} />
       {/* The bar itself spans the page (so it still covers content scrolling
           under it). The title lines up with the cards' centred column (see
           Section); the category buttons use the full width, centred. */}
@@ -1264,7 +1267,7 @@ export default function Settings() {
             </AnimatePresence>
           </div>
         </div>
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="moon-settings-categories flex flex-wrap justify-center gap-2">
           {SETTINGS_CATEGORIES.filter(item => item.key !== 'about' || api.isElectron).map((item) => {
             const Icon = item.icon
             const active = !searchQuery && activeCategory === item.key
@@ -1296,11 +1299,12 @@ activeCategory === 'data' ? usersTried
           : activeCategory !== 'addons'
       } />
       {api.isElectron && inCategory('about') && (
-        <Section title={t("About")}>
+        <Section title={t("About Moonflower")}>
+          <div className="flex items-center gap-4 py-4"><img src="moonflower.png" alt="Moonflower" className="h-16 w-16 rounded-2xl" /><div><h2 className="text-xl font-semibold">Moonflower</h2><p className="text-sm text-muted">A midnight home for your music.</p><p className="mt-1 text-xs text-muted">Based on Lokal. Copyright © 2026 sipbuu. MIT license and third-party notices retained.</p></div></div>
           <Row label={t("Version")} desc={t("The version you're running.")}>
             <span className="text-sm text-muted font-mono">{appVersion || '1.0.0'}</span>
           </Row>
-          <Row label={t("Check for Updates")} desc={t(/-nightly\./i.test(appVersion || '') ? 'Nightly builds update from GitHub Releases, not from here.' : 'Look for a newer version now.')}>
+          <Row label={t("Check for Updates")} desc={t(/-nightly\./i.test(appVersion || '') ? 'Nightly builds update from GitHub Releases, not from here.' : 'Local development build. Moonflower updates are not configured.')}>
             <div className="flex items-center gap-3">
               <button 
                 onClick={checkForUpdates}
@@ -1316,11 +1320,11 @@ activeCategory === 'data' ? usersTried
             </div>
           </Row>
           {isWindowsStore ? (
-            <Row label={t("Automatic Updates")} desc={t("This copy of Lokal came from the Microsoft Store, which keeps it up to date. Change this in the Microsoft Store's settings.")}>
+            <Row label={t("Automatic Updates")} desc={t("This copy of Moonflower came from the Microsoft Store, which keeps it up to date. Change this in the Microsoft Store's settings.")}>
               <span className="text-xs text-muted">{t('Managed by the Microsoft Store')}</span>
             </Row>
           ) : (
-          <Row label={t("Automatic Updates")} desc={t("Off: Lokal no longer looks for a new version when it starts. Check for updates above still works.")}>
+          <Row label={t("Automatic Updates")} desc={t("Off: Moonflower no longer looks for a new version when it starts. Check for updates above still works.")}>
             <button
               onClick={() => set('auto_update', settings.auto_update === '0' ? '1' : '0')}
               className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.auto_update !== '0' ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}
@@ -1329,7 +1333,7 @@ activeCategory === 'data' ? usersTried
             </button>
           </Row>
           )}
-          <Row label={t("Debug Logs")} desc={t("Open the folder with Lokal's logs, to attach to a bug report.")}>
+          <Row label={t("Debug Logs")} desc={t("Open the folder with Moonflower's logs, to attach to a bug report.")}>
             <button 
               onClick={() => api.openLogs?.()}
               className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm text-muted hover:text-white hover:border-accent/30 transition-colors"
@@ -1347,7 +1351,7 @@ activeCategory === 'data' ? usersTried
               ))}
             </div>
           </Row>
-          <Row label={t("Hardware Acceleration")} desc={perfSaveError?.key === 'hardwareAcceleration' ? `${t("Couldn't save")} (${perfSaveError.message})` : perfRestartNeeded ? t('Restart Lokal to apply this change') : t('Use the graphics card to draw the app. Turn off if the window flickers or shows glitches.')}>
+          <Row label={t("Hardware Acceleration")} desc={perfSaveError?.key === 'hardwareAcceleration' ? `${t("Couldn't save")} (${perfSaveError.message})` : perfRestartNeeded ? t('Restart Moonflower to apply this change') : t('Use the graphics card to draw the app. Turn off if the window flickers or shows glitches.')}>
             <div className="flex items-center gap-3">
               {perfRestartNeeded && (
                 <button
@@ -1371,7 +1375,23 @@ activeCategory === 'data' ? usersTried
               {perfSettings.performanceMode ? t('On') : t('Off')}
             </button>
           </Row>
-          <Row label={t("Close to Tray")} desc={t("The close button hides Lokal in the system tray instead of quitting: its taskbar icon goes away and the tray icon brings it back. Quit from the tray icon's menu.")}>
+          {window.electron?.menuBarSupported && <Row label={t('Menu-bar controller')} desc={menuBarError || t('Keep playback controls in the macOS menu bar. Closing the window keeps music playing. Right-click the icon to quit.')}>
+            <button disabled={menuBarSaving} aria-label={t('Menu-bar controller')} aria-pressed={settings.mac_menu_bar === '1'}
+              onClick={async () => {
+                setMenuBarSaving(true); setMenuBarError('')
+                try {
+                  const enabled = await window.electron.setMenuBarEnabled(settings.mac_menu_bar !== '1')
+                  touchedSettingsRef.current.add('mac_menu_bar')
+                  setSettings(previous => ({ ...previous, mac_menu_bar: enabled ? '1' : '0' }))
+                  window.dispatchEvent(new Event('lokal:settings-saved'))
+                } catch (error) { setMenuBarError(error.message || t("Couldn't save")) }
+                finally { setMenuBarSaving(false) }
+              }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.mac_menu_bar === '1' ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}>
+              {settings.mac_menu_bar === '1' ? t('On') : t('Off')}
+            </button>
+          </Row>}
+          <Row label={t("Close to Tray")} desc={t("The close button hides Moonflower in the system tray instead of quitting: its taskbar icon goes away and the tray icon brings it back. Quit from the tray icon's menu.")}>
             <button
               onClick={() => set('close_to_tray', settings.close_to_tray === '1' ? '0' : '1')}
               className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.close_to_tray === '1' ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}>
@@ -1483,7 +1503,7 @@ activeCategory === 'data' ? usersTried
           </div>
         </Row>
         {api.isElectron && (
-          <Row label={t("Download Location")} stacked desc={t("Choose a drive and folder for new downloads and incoming phone files. Linked phone originals are stored under Lokal Phone inside this location. Existing files are not moved. The Download Folder option below creates a subfolder inside this location.")}>
+          <Row label={t("Download Location")} stacked desc={t("Choose a drive and folder for new downloads and incoming phone files. Linked phone originals are stored under Moonflower Phone inside this location. Existing files are not moved. The Download Folder option below creates a subfolder inside this location.")}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="min-w-0 flex-1 break-all text-xs text-white">
                 {settings.download_root || t("Default music library location")}
@@ -1506,7 +1526,7 @@ activeCategory === 'data' ? usersTried
           <Row label={t("Incoming phone files")} stacked desc={t("Choose where original audio uploaded from a paired phone is stored. Existing transferred files are never moved or deleted.")}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="min-w-0 flex-1 break-all text-xs text-white">
-                {settings.phone_download_root || storageLocations?.defaultPhone || t("Downloads / Lokal Phone")}
+                {settings.phone_download_root || storageLocations?.defaultPhone || t("Downloads / Moonflower Phone")}
               </span>
               <button type="button" disabled={!!storageBusy} onClick={() => changeStorageLocation('phone')}
                 className="px-3 py-1.5 bg-card border border-border rounded-lg text-xs text-white hover:border-accent/40 disabled:opacity-40">
@@ -1556,7 +1576,7 @@ activeCategory === 'data' ? usersTried
             {settings.clean_download_metadata !== '0' ? t('On') : t('Off')}
           </button>
         </Row>
-        {api.isElectron && <Row label={t("Sync Linked Playlists at Launch")} desc={t("Playlists linked to one on Spotify, Tidal, Apple Music, Qobuz or YouTube Music get the songs added there since the last sync each time Lokal starts, downloaded through your sources. Otherwise use Sync on the playlist.")}>
+        {api.isElectron && <Row label={t("Sync Linked Playlists at Launch")} desc={t("Playlists linked to one on Spotify, Tidal, Apple Music, Qobuz or YouTube Music get the songs added there since the last sync each time Moonflower starts, downloaded through your sources. Otherwise use Sync on the playlist.")}>
           <button
             onClick={() => set('playlist_sync_on_launch', settings.playlist_sync_on_launch === '1' ? '0' : '1')}
             className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.playlist_sync_on_launch === '1' ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}>
@@ -1652,8 +1672,8 @@ activeCategory === 'data' ? usersTried
           {deduplicateResult && <p role="status" className="text-xs text-muted">{t(deduplicateResult)}</p>}
         </Row>
         <Row label={t("Delete Files Too")} desc={api.isElectron
-          ? 'Deleting a song in Lokal also moves its file to the Recycle Bin. Only files in your music folder.'
-          : 'Deleting a song in Lokal also deletes its file from the server, for good. Only files in the music folder.'}>
+          ? 'Deleting a song in Moonflower also moves its file to the Recycle Bin. Only files in your music folder.'
+          : 'Deleting a song in Moonflower also deletes its file from the server, for good. Only files in the music folder.'}>
           <button
             onClick={() => set('delete_files_from_disk', settings.delete_files_from_disk === '1' ? '0' : '1')}
             className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.delete_files_from_disk === '1' ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'border-border text-muted hover:text-white'}`}>
@@ -1793,7 +1813,7 @@ activeCategory === 'data' ? usersTried
           </Row>
           {settings.automix_auto_prepare === '1' && (
             <Row label={t("AutoMix Engine Folder")}
-              desc={t("Local folder containing cue_analysis.py and its installed CUE-DETR model. No weights are downloaded by Lokal.")}>
+              desc={t("Local folder containing cue_analysis.py and its installed CUE-DETR model. No weights are downloaded by Moonflower.")}>
               <input type="text" spellCheck={false}
                 value={settings.automix_engine_path || ''}
                 onChange={e => set('automix_engine_path', e.target.value)}
@@ -1847,7 +1867,7 @@ activeCategory === 'data' ? usersTried
           </select>
         </Row>
         {api.isElectron && (
-        <Row label={t("YouTube Playback Engine")} desc={t("Fast: Lokal asks YouTube for the song itself, so YouTube Music songs start in a fraction of a second; a song it can't play that way uses yt-dlp. yt-dlp only: every song through yt-dlp, as before.")}>
+        <Row label={t("YouTube Playback Engine")} desc={t("Fast: Moonflower asks YouTube for the song itself, so YouTube Music songs start in a fraction of a second; a song it can't play that way uses yt-dlp. yt-dlp only: every song through yt-dlp, as before.")}>
           <select
             value={settings.yt_fast_engine === '0' ? '0' : '1'}
             onChange={e => set('yt_fast_engine', e.target.value)}
@@ -1869,7 +1889,7 @@ activeCategory === 'data' ? usersTried
           </select>
         </Row>
         )}
-        <Row stacked label={t("Play From")} desc={t("When a song isn't in your library, Lokal looks for it in these, top first. Addons you turn on are added here.")}>
+        <Row stacked label={t("Play From")} desc={t("When a song isn't in your library, Moonflower looks for it in these, top first. Addons you turn on are added here.")}>
           <PlaybackSourceSettings value={settings.playback_search_order} onChange={value => set('playback_search_order', value)} />
         </Row>
       </Section>
@@ -2008,7 +2028,7 @@ activeCategory === 'data' ? usersTried
 
       {inCategory('integrations') && (
       <Section title={t("Discord Rich Presence")}>
-        <Row label={t("Use Lokal's Discord App")} desc={t("Show Lokal's name and icon on your Discord profile.")}>
+        <Row label={t("Use Moonflower's Discord App")} desc={t("Show Moonflower's name and icon on your Discord profile.")}>
           <button
             onClick={() => set('discord_use_default_app_id', usingDefaultDiscordId ? '0' : '1')}
             className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${usingDefaultDiscordId ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}>
@@ -2022,7 +2042,7 @@ activeCategory === 'data' ? usersTried
               className="w-56 bg-card border border-border rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-accent/50" />
           </Row>
         )}
-        <Row label={t("Connect on Startup")} desc={t("Show what you're playing on Discord as soon as Lokal opens.")}>
+        <Row label={t("Connect on Startup")} desc={t("Show what you're playing on Discord as soon as Moonflower opens.")}>
           <button
             onClick={() => set('discord_auto_connect', settings.discord_auto_connect === '1' ? '0' : '1')}
             className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.discord_auto_connect === '1' ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}>
@@ -2046,16 +2066,16 @@ activeCategory === 'data' ? usersTried
           </p>
           {api.isElectron
             ? <>
-                <p className="text-xs text-muted leading-relaxed">{t('Sign in with a Soulseek account. The first time, Lokal downloads the Soulseek client it uses ({client}, about 55 MB) and then runs it in the background while Lokal is open. Nothing to install or configure.', { client: 'slskd' })}</p>
+                <p className="text-xs text-muted leading-relaxed">{t('Sign in with a Soulseek account. The first time, Moonflower downloads the Soulseek client it uses ({client}, about 55 MB) and then runs it in the background while Moonflower is open. Nothing to install or configure.', { client: 'slskd' })}</p>
                 <SoulseekSignIn settings={settings} set={set} />
               </>
-            : <p className="text-xs text-muted">{t("Soulseek runs with the Lokal desktop app.")}</p>}
+            : <p className="text-xs text-muted">{t("Soulseek runs with the Moonflower desktop app.")}</p>}
         </Section>
       )}
 
       {api.isElectron && inCategory('integrations') && (
         <Section title={t("External Tools")}>
-          <p className="text-xs text-muted mb-4">{t("The tools Lokal uses to download and convert songs.")}</p>
+          <p className="text-xs text-muted mb-4">{t("The tools Moonflower uses to download and convert songs.")}</p>
           {toolsError && (
             <div className="flex items-center justify-between gap-3 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 mb-4">
               <span>{toolsError}</span>
@@ -2115,7 +2135,7 @@ activeCategory === 'data' ? usersTried
 
       {inCategory('addons') && (
       <Section title={t("Global catalogue")}>
-        <Row label={t("Global search results")} desc={t("Choose where Lokal finds songs, albums and artists. Playback still follows Playback Source Priority; Spotify uses your existing cookie, and Apple Music works without an account.")}>
+        <Row label={t("Global search results")} desc={t("Choose where Moonflower finds songs, albums and artists. Playback still follows Playback Source Priority; Spotify uses your existing cookie, and Apple Music works without an account.")}>
           <select value={settings.global_catalogue_source === 'spotify' ? 'spotify' : 'apple'} onChange={e => set('global_catalogue_source', e.target.value)}
             aria-label={t("Global search catalogue")} className="min-w-40 rounded-lg border border-border bg-card px-3 py-2 text-sm text-white outline-none focus:border-accent/50">
             <option value="apple">{t("Apple Music")}</option>
@@ -2133,7 +2153,7 @@ activeCategory === 'data' ? usersTried
 
       {inCategory('appearance') && (
       <Section title={t("Language")}>
-        <Row label={t("App Language")} desc={t("Choose the language used for Lokal’s interface. Track and album titles from your music files are not translated.")}>
+        <Row label={t("App Language")} desc={t("Choose the language used for Moonflower’s interface. Track and album titles from your music files are not translated.")}>
           <select
             value={language}
             onChange={event => {
@@ -2582,7 +2602,7 @@ activeCategory === 'data' ? usersTried
 
       {inCategory('appearance') && (
       <Section title={t("Navigation")}>
-        <Row label={t("State Persistence")} desc={t("Remember the last page, Library and Artists views, sidebar collapse and widths, and scroll position after fully quitting and reopening Lokal. Off by default; no library data or artwork is stored.")}>
+        <Row label={t("State Persistence")} desc={t("Remember the last page, Library and Artists views, sidebar collapse and widths, and scroll position after fully quitting and reopening Moonflower. Off by default; no library data or artwork is stored.")}>
           <button
             type="button"
             role="switch"
@@ -2727,7 +2747,7 @@ activeCategory === 'data' ? usersTried
             </button>
           </div>
           <p className="text-xs text-muted">
-            {t('Delete accounts directly from Lokal if one was created with the wrong password or is no longer needed.')}
+            {t('Delete accounts directly from Moonflower if one was created with the wrong password or is no longer needed.')}
           </p>
           {accountStatus && <p className="text-xs text-accent">{t(accountStatus)}</p>}
           <div className="space-y-2">
@@ -2825,7 +2845,7 @@ activeCategory === 'data' ? usersTried
 
       {api.isElectron && inCategory('data') && (
       <Section title={t("Cache Analysis")}>
-        <Row label={t("Analyze storage")} desc={t("Inspect Lokal's disk usage and remove unused caches, old logs and other recoverable data.")}>
+        <Row label={t("Analyze storage")} desc={t("Inspect Moonflower's disk usage and remove unused caches, old logs and other recoverable data.")}>
           <button onClick={() => navigate('/cache-analysis')}
             className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm text-muted hover:text-white transition-colors">
             <Search size={14} /> {t('Open Cache Analysis')}
@@ -2836,7 +2856,7 @@ activeCategory === 'data' ? usersTried
 
       {api.isElectron && inCategory('data') && (
       <Section title={t("Cache")}>
-        <Row label={t("Cache Location")} stacked desc={t("Choose a disk for moving covers, converted audio and other Lokal media caches. New cache files use this folder; existing caches are not moved. Chromium web cache and sign-in data stay in the application data directory.")}>
+        <Row label={t("Cache Location")} stacked desc={t("Choose a disk for moving covers, converted audio and other Moonflower media caches. New cache files use this folder; existing caches are not moved. Chromium web cache and sign-in data stay in the application data directory.")}>
           <div className="flex flex-wrap items-center gap-2">
             <span className="min-w-0 flex-1 break-all text-xs text-white">
               {settings.cache_root || storageLocations?.defaultCache || t("Default application data location")}
@@ -2874,13 +2894,13 @@ activeCategory === 'data' ? usersTried
 
       {inCategory('data') && (
       <Section title={t("Danger Zone")}>
-        <Row label={t("Clear Library")} desc={t("Remove every song, playlist, like and play from Lokal, keeping your accounts and settings. Your music files aren't touched.")}>
+        <Row label={t("Clear Library")} desc={t("Remove every song, playlist, like and play from Moonflower, keeping your accounts and settings. Your music files aren't touched.")}>
           <button onClick={() => setShowClearModal(true)}
             className="flex items-center gap-2 px-4 py-2 bg-red-500/15 border border-red-500/30 text-red-400 rounded-lg text-sm hover:bg-red-500/25 transition-colors">
             <Trash2 size={13} /> {t('Clear')}
           </button>
         </Row>
-        <Row label={t("Factory Reset Lokal")} desc={t("Start over: erase everything Lokal keeps on this computer, accounts and settings included. Your music files aren't touched.")}>
+        <Row label={t("Factory Reset Moonflower")} desc={t("Start over: erase everything Moonflower keeps on this computer, accounts and settings included. Your music files aren't touched.")}>
           <button
             onClick={() => setShowFactoryResetModal(true)}
             className="flex items-center gap-2 px-4 py-2 bg-red-500/15 border border-red-500/30 text-red-400 rounded-lg text-sm hover:bg-red-500/25 transition-colors"
@@ -3187,7 +3207,7 @@ activeCategory === 'data' ? usersTried
           <div className="rounded-xl border border-border bg-card/40 p-4 space-y-2">
             <p className="text-sm text-white">{t("Use CSV, JSON, or M3U exports to enrich songs already in your library.")}</p>
             <p className="text-xs text-muted leading-relaxed">
-              {t("Lokal will match each row against your library and apply imported metadata like genres, explicit flags, labels, and audio features. Unmatched rows are saved locally and retried later when those songs enter your library.")}
+              {t("Moonflower will match each row against your library and apply imported metadata like genres, explicit flags, labels, and audio features. Unmatched rows are saved locally and retried later when those songs enter your library.")}
             </p>
           </div>
 
@@ -3211,7 +3231,7 @@ activeCategory === 'data' ? usersTried
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm text-white">{t("Choose Export File")}</p>
-                    <p className="text-xs text-muted mt-1">{t("CSV works best. You can select multiple files at once and Lokal will merge them into one preview/import pass.")}</p>
+                    <p className="text-xs text-muted mt-1">{t("CSV works best. You can select multiple files at once and Moonflower will merge them into one preview/import pass.")}</p>
                   </div>
                   <button
                     onClick={handlePlatformFileSelect}
@@ -3237,7 +3257,7 @@ activeCategory === 'data' ? usersTried
             </div>
 
             <div className="rounded-xl border border-border bg-card/30 p-4 space-y-3">
-              <p className="text-sm text-white">{t("What Lokal will do")}</p>
+              <p className="text-sm text-white">{t("What Moonflower will do")}</p>
               <div className="space-y-2 text-xs text-muted leading-relaxed">
                 <p>{t("Matched songs stay in place and get enriched with imported metadata.")}</p>
                 <p>{t("Multi-genre values, explicit flags, labels, and audio features can then feed mixes and queue suggestions.")}</p>
@@ -3264,7 +3284,7 @@ activeCategory === 'data' ? usersTried
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-white font-medium">{t("Preview")}</p>
-                <p className="text-xs text-muted mt-1">{t("This preview shows which rows Lokal can match now and which rows will be remembered for later.")}</p>
+                <p className="text-xs text-muted mt-1">{t("This preview shows which rows Moonflower can match now and which rows will be remembered for later.")}</p>
               </div>
               <div className="flex flex-wrap justify-end gap-2">
                 <span className="px-2.5 py-1 rounded-full border border-border text-[10px] uppercase tracking-[0.22em] text-muted">{t("CSV")}</span>
@@ -3279,7 +3299,7 @@ activeCategory === 'data' ? usersTried
                 <span>{t("Artist")}</span>
                 <span>{t("Album")}</span>
                 <span>{t("Status")}</span>
-                <span>{t("What Lokal Does")}</span>
+                <span>{t("What Moonflower Does")}</span>
               </div>
               <div className="max-h-[34vh] overflow-y-auto divide-y divide-border bg-card/30">
                 {(platformImportPreview?.rows || []).map((row) => (
@@ -3321,7 +3341,7 @@ activeCategory === 'data' ? usersTried
             <AlertTriangle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-white/70 leading-relaxed">
               <p>
-                Delete <span className="text-white">{userToDelete?.display_name || userToDelete?.username}</span> from Lokal?
+                Delete <span className="text-white">{userToDelete?.display_name || userToDelete?.username}</span> from Moonflower?
               </p>
               <p className="text-xs text-muted mt-2">
                 This removes the local account record, playlists owned by that account, likes, history, saved user settings, and avatar data.
@@ -3342,7 +3362,7 @@ activeCategory === 'data' ? usersTried
           <div className="flex gap-3">
             <AlertTriangle size={18} className="text-orange-300 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-white/70 leading-relaxed">
-              <p>{t("This will replace Lokal's current local database and settings with the selected backup.")}</p>
+              <p>{t("This will replace Moonflower's current local database and settings with the selected backup.")}</p>
               <p className="text-xs text-muted mt-2">{t("Current local data will be overwritten. Audio files on disk are not deleted.")}</p>
             </div>
           </div>
@@ -3382,12 +3402,12 @@ activeCategory === 'data' ? usersTried
         </div>
       </Modal>
 
-      <Modal open={showFactoryResetModal} onClose={() => setShowFactoryResetModal(false)} title={t("Factory Reset Lokal?")} width="max-w-md">
+      <Modal open={showFactoryResetModal} onClose={() => setShowFactoryResetModal(false)} title={t("Factory Reset Moonflower?")} width="max-w-md">
         <div className="space-y-4">
           <div className="flex gap-3">
             <AlertTriangle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-white/70 leading-relaxed">
-              <p>{t("This will erase Lokal's local accounts, settings, themes, playlists, history, artists, tracks, and cached assets on this device.")}</p>
+              <p>{t("This will erase Moonflower's local accounts, settings, themes, playlists, history, artists, tracks, and cached assets on this device.")}</p>
               <p className="text-xs text-muted mt-2">{t("Your music files on disk will not be deleted.")}</p>
             </div>
           </div>
@@ -3406,13 +3426,13 @@ activeCategory === 'data' ? usersTried
       <Modal open={showFactoryResetConfirmModal} onClose={() => { if (!factoryResetting) { setShowFactoryResetConfirmModal(false); setResetConfirmText(''); setResetConfirmArmed(false) } }} title={t("Final Confirmation")} width="max-w-md">
         <div className="space-y-4">
           <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 space-y-2">
-            <p className="text-sm text-white">Type <span className="text-red-300 font-medium">{t("RESET LOKAL")}</span> {t("to confirm.")}</p>
+            <p className="text-sm text-white">Type <span className="text-red-300 font-medium">{t("RESET MOONFLOWER")}</span> {t("to confirm.")}</p>
             <p className="text-xs text-muted">{t("This is intended to make accidental resets much harder.")}</p>
           </div>
           <input
             value={resetConfirmText}
             onChange={(e) => setResetConfirmText(e.target.value)}
-            placeholder={t("RESET LOKAL")}
+            placeholder={t("RESET MOONFLOWER")}
             className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-red-400/50"
           />
           <label className="flex items-center gap-2 text-xs text-muted">
@@ -3428,7 +3448,7 @@ activeCategory === 'data' ? usersTried
             <button onClick={() => { setShowFactoryResetConfirmModal(false); setResetConfirmText(''); setResetConfirmArmed(false) }} disabled={factoryResetting} className="flex-1 py-2.5 bg-card border border-border rounded-xl text-sm text-muted hover:text-white transition-colors disabled:opacity-50">{t("Cancel")}</button>
             <button
               onClick={handleFactoryReset}
-              disabled={factoryResetting || resetConfirmText !== t('RESET LOKAL') || !resetConfirmArmed}
+              disabled={factoryResetting || resetConfirmText !== t('RESET MOONFLOWER') || !resetConfirmArmed}
               className="flex-1 py-2.5 bg-red-500/20 border border-red-500/30 text-red-400 rounded-xl text-sm font-medium hover:bg-red-500/30 transition-colors disabled:opacity-50"
             >
               {factoryResetting ? t('Resetting...') : t('Factory Reset')}

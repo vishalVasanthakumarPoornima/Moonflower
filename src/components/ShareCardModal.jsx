@@ -52,7 +52,7 @@ export default function ShareCardModal() {
     if (!card?.url) return
     const link = document.createElement('a')
     link.href = card.url
-    link.download = `${safeName(spec?.fileName || spec?.title)} - Lokal.png`
+    link.download = `${safeName(spec?.fileName || spec?.title)} - Moonflower.png`
     document.body.appendChild(link)
     link.click()
     link.remove()

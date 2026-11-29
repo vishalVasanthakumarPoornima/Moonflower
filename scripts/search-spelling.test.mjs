@@ -10,8 +10,8 @@ const { spelling } = require('../electron/online/spelling.js')
 
 function library(rows) {
   const db = new DatabaseSync(':memory:')
-  db.exec('CREATE TABLE tracks (id TEXT, file_path TEXT, title TEXT, artist TEXT, album TEXT, album_artist TEXT, play_count INT)')
-  const add = db.prepare('INSERT INTO tracks VALUES (?, ?, ?, ?, ?, ?, 0)')
+  db.exec('CREATE TABLE tracks (id TEXT, file_path TEXT, title TEXT, artist TEXT, album TEXT, album_artist TEXT, play_count INT, download_source TEXT)')
+  const add = db.prepare('INSERT INTO tracks VALUES (?, ?, ?, ?, ?, ?, 0, NULL)')
   rows.forEach((row, i) => add.run(String(i), row.file_path || `/music/${i}.flac`, row.title, row.artist, row.album || null, row.album_artist || null))
   return db
 }

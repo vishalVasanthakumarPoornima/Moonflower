@@ -1,19 +1,19 @@
 import { syncAccentAppIcon } from './accentAppIcon'
 export const THEMES = {
   dark: {
-    name: 'Dark',
+    name: 'Moonflower',
     vars: {
-      '--bg': '#0a0a0a',
-      '--surface': '#111111',
-      '--surface2': '#181818',
-      '--surface3': '#202020',
-      '--border': '#2a2a2a',
-      '--border2': '#333333',
-      '--text': '#e8e8e8',
-      '--muted': '#888888',
-      '--muted2': '#555555',
-      '--accent': '#e8ff57',
-      '--accent-dim': '#c8df47',
+      '--bg': '#080D22',
+      '--surface': '#101831',
+      '--surface2': '#151D3B',
+      '--surface3': '#1D274A',
+      '--border': '#2C3658',
+      '--border2': '#3C496D',
+      '--text': '#FFFFFF',
+      '--muted': '#A8B2CF',
+      '--muted2': '#8190B4',
+      '--accent': '#9795E8',
+      '--accent-dim': '#CED3FF',
       '--red': '#ff5757',
       '--purple': '#7c6aff',
       '--orange': '#ff9f43',
@@ -33,12 +33,12 @@ export const THEMES = {
       '--surface2': '#fafafa',
       '--surface3': '#f0f0f0',
       '--border': '#e0e0e0',
-      '--border2': '#cccccc',
+      '--border2': '#8787A2',
       '--text': '#1a1a1a',
       '--muted': '#666666',
-      '--muted2': '#999999',
-      '--accent': '#7c6aff',
-      '--accent-dim': '#9d94ff',
+      '--muted2': '#707088',
+      '--accent': '#6253B5',
+      '--accent-dim': '#7970CC',
       '--red': '#e53935',
       '--purple': '#5e35b1',
       '--orange': '#fb8c00',
@@ -253,6 +253,7 @@ export const THEMES = {
 }
 
 export const ACCENT_COLORS = [
+  { name: 'Moonlight', value: '#9795E8', dim: '#CED3FF' },
   { name: 'Lime', value: '#c8ff57', dim: '#a8d94a' },
   { name: 'Purple', value: '#7c6aff', dim: '#6a5ae8' },
   { name: 'Pink', value: '#ff57c8', dim: '#e04ab3' },
@@ -283,11 +284,12 @@ function isLightColor(hex) {
 
 export function applyTheme(vars, themeName = '') {
   const root = document.documentElement;
+  root.dataset.appearance=themeName;
   // The light-theme styles (index.css) key off data-theme="light": a theme
   // with a light background is one, whoever applies it and with or without
   // its name.
   const light = isLightColor(vars['--bg']);
-  if (light != null) root.dataset.theme = light ? 'light' : (themeName && themeName !== 'light' ? themeName : 'dark');
+  if (light != null) root.dataset.theme = light ? 'light' : (themeName && !['light','system'].includes(themeName) ? themeName : 'dark');
   else if (themeName) root.dataset.theme = themeName;
   for (const [k, v] of Object.entries(vars)) {
     root.style.setProperty(k, v);
@@ -310,3 +312,6 @@ export function getAccentColors(accent) {
   const found = ACCENT_COLORS.find(c => c.value.toLowerCase() === accent.toLowerCase())
   return found ? { accent: found.value, 'accent-dim': found.dim } : null
 }
+
+THEMES.system={name:'System',get vars(){return matchMedia('(prefers-color-scheme: light)').matches?THEMES.light.vars:THEMES.dark.vars}}
+if(typeof window!=='undefined')window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(document.documentElement.dataset.appearance==='system')applyTheme(THEMES.system.vars,'system')})

@@ -37,7 +37,7 @@ function rememberYoutubeUnlike(videoId, unlike, userId = 'guest') {
   try { localStorage.setItem(YOUTUBE_LOCAL_UNLIKES_KEY, JSON.stringify(stored)) } catch {}
 }
 
-// Where a video that isn't downloaded streams from: Lokal's own local
+// Where a video that isn't downloaded streams from: Moonflower's own local
 // address for it (plain HTTP, which the video player handles best), kept
 // once known; lokal-stream:// while there's none, asked again next time
 // (the server may start later).
@@ -64,7 +64,7 @@ async function musicVideoResult(r) {
 
 function buildLastfmAuthUrl(apiKey) {
   const callback = isE()
-    ? 'lokal://lastfm-auth'
+    ? 'moonflower://lastfm-auth'
     : `${window.location.origin}${BASE}/lastfm/callback`
   return `https://www.last.fm/api/auth/?${new URLSearchParams({ api_key: apiKey || '', cb: callback })}`
 }
@@ -107,7 +107,7 @@ let apiKeyPrompt = null
 function askForApiKey() {
   if (!apiKeyPrompt) {
     apiKeyPrompt = (async () => {
-      let message = 'This Lokal server is protected. Enter its API key:'
+      let message = 'This Moonflower server is protected. Enter its API key:'
       for (;;) {
         const key = window.prompt(message)
         if (!key) return false
@@ -490,7 +490,7 @@ export const api = {
   atmosChooseMpv: () => isE() && el().atmosChooseMpv ? el().atmosChooseMpv() : Promise.resolve({ error: 'Desktop only' }),
   atmosOpenFile: (device, mode) => isE() && el().atmosOpenFile ? el().atmosOpenFile(device, mode) : Promise.resolve({ error: 'Desktop only' }),
   atmosPlay: (provider, id, device = '', mode = 'hdmi') => isE() && el().atmosPlay
-    ? el().atmosPlay(provider, id, device, mode) : Promise.resolve({ error: 'Native Atmos HDMI output requires desktop Lokal' }),
+    ? el().atmosPlay(provider, id, device, mode) : Promise.resolve({ error: 'Native Atmos HDMI output requires desktop Moonflower' }),
   atmosStop: () => isE() && el().atmosStop ? el().atmosStop() : Promise.resolve({ ok: true }),
   atmosCommand: command => isE() && el().atmosCommand ? el().atmosCommand(command) : Promise.resolve({ error: 'Unavailable' }),
   onAtmosStatus: callback => isE() && el()?.onAtmosStatus ? el().onAtmosStatus(callback) : () => {},
@@ -614,12 +614,12 @@ export const api = {
   soulseekFinishSearch: (id) => isE() ? el().soulseekFinishSearch(id) : apiFetch(`/download/soulseek/search/${encodeURIComponent(id)}`, { method:'PUT' }),
   soulseekStopSearch: (id) => isE() ? el().soulseekStopSearch(id) : apiFetch(`/download/soulseek/search/${encodeURIComponent(id)}`, { method:'DELETE' }),
   soulseekDownload: (file, opts = {}) => isE() ? el().soulseekDownload(file, opts) : apiFetch('/download/soulseek/download', { method:'POST', body:{ file, ...opts } }),
-  // Settings → Soulseek, built in (desktop app): Lokal runs the Soulseek client itself.
+  // Settings → Soulseek, built in (desktop app): Moonflower runs the Soulseek client itself.
   soulseekClient: () => isE() && el().soulseekClient ? el().soulseekClient() : Promise.resolve(null),
-  soulseekConnect: () => isE() && el().soulseekConnect ? el().soulseekConnect() : Promise.resolve({ error: 'Soulseek needs the Lokal desktop app.' }),
+  soulseekConnect: () => isE() && el().soulseekConnect ? el().soulseekConnect() : Promise.resolve({ error: 'Soulseek needs the Moonflower desktop app.' }),
   soulseekDisconnect: () => isE() && el().soulseekDisconnect ? el().soulseekDisconnect() : Promise.resolve(null),
-  soulseekCheckUpdate: () => isE() && el().soulseekCheckUpdate ? el().soulseekCheckUpdate() : Promise.resolve({ error: 'Soulseek needs the Lokal desktop app.' }),
-  soulseekUpdate: () => isE() && el().soulseekUpdate ? el().soulseekUpdate() : Promise.resolve({ error: 'Soulseek needs the Lokal desktop app.' }),
+  soulseekCheckUpdate: () => isE() && el().soulseekCheckUpdate ? el().soulseekCheckUpdate() : Promise.resolve({ error: 'Soulseek needs the Moonflower desktop app.' }),
+  soulseekUpdate: () => isE() && el().soulseekUpdate ? el().soulseekUpdate() : Promise.resolve({ error: 'Soulseek needs the Moonflower desktop app.' }),
   onSoulseekClient: (fn) => isE() && el().onSoulseekClient ? el().onSoulseekClient((_, status) => fn(status)) : () => {},
   // Audio quality (codec / lossless / spectrum check) and "Get it in lossless".
   qualitySummary: () => isE() ? el().qualitySummary() : apiFetch('/quality/summary'),

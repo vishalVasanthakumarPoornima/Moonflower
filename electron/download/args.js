@@ -104,6 +104,7 @@ function buildArgs({ kind, url, outputDir, settings, ffmpeg, format, archivePath
   const directAudio = !!addonSource && !isYouTube(url) && !isSoundCloud(url)
   const args = [
     ...audioArgs({ ...format, directAudio }),
+    '--no-overwrites',
     ...(directAudio ? [] : ['--embed-thumbnail', '--embed-metadata']),
     // What the video said about itself, before our metadata rewrites, printed
     // just ahead of the path so each file can be matched to its own details.

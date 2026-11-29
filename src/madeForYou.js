@@ -1,5 +1,5 @@
 // Home → Local → "Made for you": up to 24 songs, four from each of Your Mixes,
-// picked once when Lokal starts and kept until the next start (refreshing
+// picked once when Moonflower starts and kept until the next start (refreshing
 // the mixes doesn't reshuffle them).
 
 export const PER_MIX = 4

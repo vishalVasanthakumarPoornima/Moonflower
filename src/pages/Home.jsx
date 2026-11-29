@@ -740,7 +740,8 @@ function HomeContent({ user }) {
   const headlineMessage = t(homeMessages.headline)
   const subheaderMessage = t(homeMessages.subheader)
 
-  return <div className="p-6 space-y-7 w-full max-w-6xl mx-auto pb-10">
+  return <div className="moon-home moon-listening-desk p-6 space-y-7 w-full max-w-6xl mx-auto pb-10">
+    <section className="moon-hero"><div><p className="moon-eyebrow">YOUR LISTENING OBSERVATORY</p><h1>Your music.<br/>A quieter orbit.</h1><p>A listening desk for the records you return to, and the ones waiting to be found.</p><div className="moon-actions"><button onClick={()=>navigate('/library')}>Enter your library <span aria-hidden="true">↗</span></button><button onClick={()=>navigate('/open-music')}>Discover open music</button></div></div><img src="moonflower.png" alt="" width="180" height="180"/></section>
     <div><h1 className="text-2xl font-display text-white">{headlineMessage}</h1><p className="text-sm text-muted mt-1">{t(subheaderMessage)}</p></div>
     <div className="flex gap-1 p-0.5 bg-elevated rounded-lg border border-border w-fit">{[['home', 'Local'], ['discovery', 'Discovery'], ['flow', 'Flow'], ['releases', 'Releases'], ['history', 'History']].map(([id, label]) => <button key={id} onClick={() => goHome(id)} className={`px-4 py-1.5 text-xs font-display uppercase tracking-wider rounded transition-colors ${tab === id ? 'bg-accent text-base' : 'text-muted hover:text-white'}`}>{label}</button>)}</div>
     <SectionSwap id={tab} className="space-y-10">

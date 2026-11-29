@@ -175,7 +175,7 @@ function AddonCard({ addon, onChanged, focused = false }) {
                 onChange={v => update('downloadQuality', v)}
               />}
               {addon.qualityOptions?.length > 0 && <p className="text-[11px] text-muted">
-                Lokal requests the selected tier for playback and downloads. A Dolby tier needs native output and is not a guarantee that every song supports it; unsupported audio will be reported, not silently downgraded.
+                Moonflower requests the selected tier for playback and downloads. A Dolby tier needs native output and is not a guarantee that every song supports it; unsupported audio will be reported, not silently downgraded.
               </p>}
               {(addon.qualityOptions || []).map(quality => (quality.settings || []).map(field => <SettingField key={`${quality.id}:${field.key}`} field={{ ...field, label: `${quality.label}: ${field.label}`, help: field.description, type: field.type === 'boolean' ? 'toggle' : field.type, options: field.options?.map(o => typeof o === 'object' ? o : { value: o, label: o }) }} value={values.qualitySettings?.[quality.id]?.[field.key] ?? field.default} onChange={v => update('qualitySettings', { ...values.qualitySettings, [quality.id]: { ...values.qualitySettings?.[quality.id], [field.key]: v } })} />))}
               <button disabled={busy} onClick={save} className="rounded-lg bg-accent/20 px-3 py-2 text-xs text-accent disabled:opacity-40">{t("Save settings")}</button>
@@ -274,7 +274,7 @@ function RepositoryBrowser({ onChanged }) {
 }
 
 /** The Addons section. */
-export default function AddonsSettings() {
+function LegacyAddonsSettings() {
   const { t } = useTranslation()
   const focusKey = useLocation().state?.addon || null
   // Last visit's list shows at once; the Settings category fades in once
@@ -324,7 +324,7 @@ export default function AddonsSettings() {
       <div className="flex items-start gap-3 rounded-xl border border-yellow-500/20 bg-yellow-500/10 p-3">
         <AlertTriangle size={15} className="mt-0.5 flex-shrink-0 text-yellow-300" />
         <p className="text-[11px] leading-relaxed text-text/80">
-          {t("Addons are made and run by third parties. Lokal doesn't host, check or vouch for any of them, and you're responsible for the ones you add. Only add addons you trust and are allowed to use where you live. An addon URL can contain a personal token: don't share it.")}
+          {t("Addons are made and run by third parties. Moonflower doesn't host, check or vouch for any of them, and you're responsible for the ones you add. Only add addons you trust and are allowed to use where you live. An addon URL can contain a personal token: don't share it.")}
         </p>
       </div>
       <div className="flex gap-2">
@@ -350,3 +350,5 @@ export default function AddonsSettings() {
     </div>
   )
 }
+
+export default function AddonsSettings(){const [items,setItems]=useState([]);usePageReady(true);useEffect(()=>{api.addonsList().then(setItems).catch(()=>{})},[]);return <section className="p-6 border border-border rounded-2xl"><h2 className="text-xl text-white">Sources, without subscriptions</h2><p className="text-sm text-muted my-4">Paid streaming and unreviewed media extensions are inactive in Moonflower. Saved accounts, settings and history are retained. Use Open Music for explicitly licensed free FLAC downloads, or import files you already own.</p><a href="#" onClick={e=>{e.preventDefault();window.dispatchEvent(new CustomEvent('moonflower:open-music'))}} className="text-accent underline">Explore Open Music</a><h3 className="mt-6 text-white">Archived extensions</h3>{items.map(a=><p key={a.key} className="text-muted text-sm mt-3">{a.name} · inactive</p>)}{!items.length&&<p className="text-muted text-sm mt-3">No saved extensions.</p>}</section>}

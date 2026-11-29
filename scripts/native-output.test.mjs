@@ -663,3 +663,13 @@ test('direct PCM transport rejects foreign windows/frames and closes rejected po
   handlers.get('audio-output:connect')({ sender, senderFrame: {}, ports: [port] })
   assert.equal(closed, 2)
 })
+
+test('late output close is refused after the player window is destroyed', () => {
+  const handlers = new Map()
+  const sender = { mainFrame: {}, isDestroyed: () => false }
+  registerNativeOutput({ handle: (channel, fn) => handlers.set(channel, fn), on() {} }, () => ({
+    isDestroyed: () => true,
+    get webContents() { throw new Error('Object has been destroyed') },
+  }))
+  assert.equal(handlers.get('audio-output:close')({ sender, senderFrame: sender.mainFrame }).ok, false)
+})

@@ -64,7 +64,7 @@ export default function OutputPrecisionSettings({ compact = false }) {
           </select>
         </label>
       )}
-      {desktop && capabilities?.supportsExclusive && !compact && <p className="text-xs text-muted">{t("Windows exclusive output is temporarily disabled because it can stutter when Lokal is minimized.")}</p>}
+      {desktop && capabilities?.supportsExclusive && !compact && <p className="text-xs text-muted">{t("Windows exclusive output is temporarily disabled because it can stutter when Moonflower is minimized.")}</p>}
       <p className="text-xs text-muted" aria-live="polite">
         {status.mode === 'switching'
           ? t('Switching output…')

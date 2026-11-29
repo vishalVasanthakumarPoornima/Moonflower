@@ -1,0 +1,4251 @@
+{
+  "version": "14.3.0",
+  "history": "Independent reviewed export; private development history intentionally excluded",
+  "upstream": "https://github.com/lokal-music/desktop",
+  "files": [
+    {
+      "file": ".gitignore",
+      "sha256": "079d3b96808ae7ee9c0db633ee40cc2d4544e45867778a4558da22741d5c106b"
+    },
+    {
+      "file": ".nvmrc",
+      "sha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "sha256": "497ed00f2629b7151fbdbf1f4f8fb1feeeb41b3a1ae38d88d78d6122d3fcd3f3"
+    },
+    {
+      "file": "INSTALL.md",
+      "sha256": "62e38b9a19c86876a6aebf0e7fd7393e03f4abf66e99c5ee97a1e9cdec80a8f6"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "4a15dd57c7d1a600b386fbb75cf130f5c3d84b0584b862b79faad65a874322af"
+    },
+    {
+      "file": "PROVENANCE.md",
+      "sha256": "1a5cf66accbaf36e816592226cbc403d63f804c58f453de831d50820eab8e0ce"
+    },
+    {
+      "file": "README.md",
+      "sha256": "fca272aed51c241fdeae4dd5b4eed266c5eeb886fc35901661010e265a2a3421"
+    },
+    {
+      "file": "SECURITY.md",
+      "sha256": "740551eaa253991aa4511349e23bf9bf58916e784e729a5980ce6fde08e3debe"
+    },
+    {
+      "file": "THIRD_PARTY.md",
+      "sha256": "546758e09fe3ed7e27a9c1c4f7134581711fd1cdd95705fa42b3faf3d59a3eb1"
+    },
+    {
+      "file": "addons/yandex-music.sflx",
+      "sha256": "e461c16093ab14d926ebd73394062e61a2ec258c510e910327832f117686c16b"
+    },
+    {
+      "file": "addons/yandex-music/LICENSE",
+      "sha256": "1a74d78024e9972d0f581a6fee530545da2106101a524d3847d0518c73be4df6"
+    },
+    {
+      "file": "addons/yandex-music/README.md",
+      "sha256": "cc72722a87407feed3277835271126dd2c1d42d4f5a3a045c26e16bbb3a4c815"
+    },
+    {
+      "file": "addons/yandex-music/icon.png",
+      "sha256": "f4e342223062d00b03d387a9fdf7f4dabdb12b858d6586bd12ebe647069db581"
+    },
+    {
+      "file": "addons/yandex-music/index.js",
+      "sha256": "f1e16dbba3fd18986211abf2b68c6cca5251e3fdd1ded483cd0387fcae863f59"
+    },
+    {
+      "file": "addons/yandex-music/manifest.json",
+      "sha256": "37792badb14650b00fb72ae301f3f9cbd12659b1972a0a5c8c5e051bfee61137"
+    },
+    {
+      "file": "docs/PUBLIC_LAUNCH.md",
+      "sha256": "0cc244030e607b8bd875b31e016f1218ee637464ef09c203b47139fa406a6ca8"
+    },
+    {
+      "file": "docs/UPSTREAM_README.md",
+      "sha256": "c47c8e2dc233525b06a67cbf7c1b95bbba4795555173822f819cd790757da0f9"
+    },
+    {
+      "file": "docs/screenshots/accounts.webp",
+      "sha256": "8a66d29437ed5bb5dda66d67f73bc527b92a8136fe30d04311d631d1af9933d3"
+    },
+    {
+      "file": "docs/screenshots/album.webp",
+      "sha256": "9458a21eacf1d90dfa99caa67dafe42ceb2e18793d517b3f0945dbb660fc6d93"
+    },
+    {
+      "file": "docs/screenshots/artist.webp",
+      "sha256": "f2570862c361485381b2378e4d0107f5367ba8e23a55caebf63cc6f87aa52ff2"
+    },
+    {
+      "file": "docs/screenshots/columns.webp",
+      "sha256": "4136c278367ce324b584366ad8d20093657431e9945fc306a9d89da2b066f2bd"
+    },
+    {
+      "file": "docs/screenshots/discovery-lastfm-downloads.png",
+      "sha256": "1f3ce24627767ff4b718874e88dc9abb4cfc7684ffaaa74b63ccadb7f954b1da"
+    },
+    {
+      "file": "docs/screenshots/discovery-provider-toggle.png",
+      "sha256": "24b0d51b7bd5238b77f2b9638478791c838f3a735dcca7a1d211011bad41b22b"
+    },
+    {
+      "file": "docs/screenshots/discovery-youtube-collections.png",
+      "sha256": "281a2b828f826bb88ddb4305b0054153e47c42272af8fada915dd0233a06996b"
+    },
+    {
+      "file": "docs/screenshots/discovery-youtube-mixes-collapsed.png",
+      "sha256": "c9b9e311e78e0211ce3010c17dc70ada465e96a346d6f95bcd05f218d7470379"
+    },
+    {
+      "file": "docs/screenshots/discovery-youtube-mixes.png",
+      "sha256": "6636ffe2e2ee74cb10dfa0892f46cc742b8efc9154db9039788c879b63347155"
+    },
+    {
+      "file": "docs/screenshots/discovery.webp",
+      "sha256": "78c1cd75389663f728434cff00b26487dc0f9b8115558929f60d7fca8b487256"
+    },
+    {
+      "file": "docs/screenshots/downloads.webp",
+      "sha256": "509a793f5de26a550345490fc92ef5b1e6a88b598ea94d61bf093b3946566e19"
+    },
+    {
+      "file": "docs/screenshots/eclipse-fusion.png",
+      "sha256": "b994584c0a56fc678cc505a5b07e019aaecf3b32616b05736a2c46713ecd7903"
+    },
+    {
+      "file": "docs/screenshots/eclipse-theater.png",
+      "sha256": "c008f7b47687479fdd672927023e661483b954f2945892591470744a7e71c50a"
+    },
+    {
+      "file": "docs/screenshots/followed.webp",
+      "sha256": "263ceb6f7b1e70e88aef20a1dab31ada8137274a0cebc11ab22d1160fa585d35"
+    },
+    {
+      "file": "docs/screenshots/fullscreen.webp",
+      "sha256": "a21f2a9ca887a644b41e8011b9d0067737267dd524fb219fa8497febc6a0d9d2"
+    },
+    {
+      "file": "docs/screenshots/home.webp",
+      "sha256": "2d9de615b0e2fce3b252d06f61a38251c3817637f2ab35f265a8650420f1a3e5"
+    },
+    {
+      "file": "docs/screenshots/library.webp",
+      "sha256": "5dc95f057bc277a951fa3de0fbaf902795e88b4d964d54aa889b396ae47282a8"
+    },
+    {
+      "file": "docs/screenshots/link.webp",
+      "sha256": "ce3077a7852b85688993b19f5a2aef36bf5cbbe3456f6d7782177d77e65e7f69"
+    },
+    {
+      "file": "docs/screenshots/lossless-many.webp",
+      "sha256": "f1cf0876ddf66f0a379193e3ea5630c0ec37483b2401607ff15a6347026e821b"
+    },
+    {
+      "file": "docs/screenshots/lossless.webp",
+      "sha256": "8a090899e69918fb4d06b51a6f6077520052455a8e1d94f2710edbb0c10afea6"
+    },
+    {
+      "file": "docs/screenshots/lyrics.webp",
+      "sha256": "3118aaeb0c6e90f1b9820b2584f9cd4e0531ffcff37b9f982edb0631c0a9969a"
+    },
+    {
+      "file": "docs/screenshots/mix-song-downloads.png",
+      "sha256": "1c3c0995cef28b6b6850d9ed7e3d96b39ce84110e7c74f15e099bef81c6031fc"
+    },
+    {
+      "file": "docs/screenshots/mix.webp",
+      "sha256": "056c8633035ee8f8ea1799a99636c3c8f78dc52f79203d7b7e0490028958d793"
+    },
+    {
+      "file": "docs/screenshots/music-video.webp",
+      "sha256": "b59d315601cd1b4b484306c922f08c80b14e16ba366ecff3592f4f8f09506b5c"
+    },
+    {
+      "file": "docs/screenshots/playlist-sort-date.png",
+      "sha256": "6ab0231c6ec8a6bcf3ecd2ea90a2103d5679b9048ae269d0c6f698917fe85474"
+    },
+    {
+      "file": "docs/screenshots/playlist-sort-duration.png",
+      "sha256": "ca63662f6d32585f4f8ea17299742fe0953f3f6842554ba416570b15b003f4b0"
+    },
+    {
+      "file": "docs/screenshots/playlist.webp",
+      "sha256": "5c4baf1a82711145592fa427c5ef0a760c4fc46bbe9d9f3d360144dae5f27959"
+    },
+    {
+      "file": "docs/screenshots/profile.webp",
+      "sha256": "bf01a239d94d35122dcaa0d8e7001e71c5c1c948ccdd198e1b4b9618ab3c1ce8"
+    },
+    {
+      "file": "docs/screenshots/quality.webp",
+      "sha256": "ad6e64b004b21226980aa3c17b3c547ad3c65feabe6125e9bf487b7a81aa4224"
+    },
+    {
+      "file": "docs/screenshots/recap-story.webp",
+      "sha256": "9ef626687e67b3c6fbd758bbe45d93cda193bed3d9a31eb86eb9a26ff04d09fd"
+    },
+    {
+      "file": "docs/screenshots/recap.webp",
+      "sha256": "c3da0bc25f65e1eed2515149dcb40fab99e48dfcb0f39500a33d754b3851b3c7"
+    },
+    {
+      "file": "docs/screenshots/releases.webp",
+      "sha256": "cc911e7964ae2785763da0a7b6d3a5ceccdaf2219d4823e938ffdca088d001c7"
+    },
+    {
+      "file": "docs/screenshots/resolve-ghosts-download-all.png",
+      "sha256": "237fea29617ffdd91f9b6f3025cfb9aa5c87dd7c27fcc0f2cf9346586380b65e"
+    },
+    {
+      "file": "docs/screenshots/search.webp",
+      "sha256": "894c578a51337223a344892325f05937e294c53100111fc147ad413b588bfd3b"
+    },
+    {
+      "file": "docs/screenshots/share.webp",
+      "sha256": "8d1afd60018876657babc89d4557ad633902750fac68c1c21d38228734284829"
+    },
+    {
+      "file": "docs/screenshots/sidebar-details.png",
+      "sha256": "1192b7ad80cfd48d84f26625353bf0f0aa195b3b8ed1fbc31705a1b60ecaa9ef"
+    },
+    {
+      "file": "docs/screenshots/smart.webp",
+      "sha256": "c260948ab86e159536084f61c0237acec5db7cb0484e782e8284a54e51d60cfa"
+    },
+    {
+      "file": "docs/screenshots/soulseek.webp",
+      "sha256": "cf86994e047a0e7cf421f1b21fc8cecdea7c2cdcfecdad68d07caea4a956452f"
+    },
+    {
+      "file": "docs/screenshots/studio.png",
+      "sha256": "28ce39b11ba69e02c6a4c8a96cc32d3ca491159e620318a5984ba0ebf7101d32"
+    },
+    {
+      "file": "docs/screenshots/track-column-picker.png",
+      "sha256": "28868c0d12808618258b27fa2a6b02f01d2edea1cbddbca4b7a1a7423851850a"
+    },
+    {
+      "file": "docs/screenshots/track-columns-compact.png",
+      "sha256": "aab0a19e2bee4cd39dcacfa4835a0ef4d3425b5b803a52c44aca36ba5af52423"
+    },
+    {
+      "file": "docs/screenshots/track-columns-wide.png",
+      "sha256": "8bd12cdc799dbcf31ab8bfb014f7da0a7c18a90685df3a83e91ff11486cdbdee"
+    },
+    {
+      "file": "docs/screenshots/videos.webp",
+      "sha256": "d5d6f7f97d66f9fc3bd3634ab0dc43172519193e909ba928a65f1dc325ba8bcf"
+    },
+    {
+      "file": "docs/third-party-licenses/@bufbuild__protobuf-2.16.0.txt",
+      "sha256": "c04b4216f1cd4c5a4f7fb2f2a1b0ae70d847e9e0cac7c9dee9bf8cc03177c449"
+    },
+    {
+      "file": "docs/third-party-licenses/@img__sharp-libvips-darwin-arm64-1.3.4.txt",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "file": "docs/third-party-licenses/@puppeteer__browsers-3.2.3.txt",
+      "sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca"
+    },
+    {
+      "file": "docs/third-party-licenses/@tokenizer__token-0.3.0.txt",
+      "sha256": "2d92855fe0c91f754a34c19fb9976f1f28f2c6750054c3da64bf419840264997"
+    },
+    {
+      "file": "docs/third-party-licenses/babel-runtime-6.26.0.txt",
+      "sha256": "f533455c5981c9213689ee68bcc54fb717d8396739781b7e30c344e94323d752"
+    },
+    {
+      "file": "docs/third-party-licenses/cookie-signature-1.0.7.txt",
+      "sha256": "0dd4e47333485760cf8c265db5a5e24ae8d7401064c6f2e19793ee81a5bef42f"
+    },
+    {
+      "file": "docs/third-party-licenses/discord-rpc-4.0.1.txt",
+      "sha256": "8da8a6da9b427205773d41ae92b47657c2f587edd91831b50f903db514685fd1"
+    },
+    {
+      "file": "docs/third-party-licenses/emoji-regex-10.6.0.txt",
+      "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+    },
+    {
+      "file": "docs/third-party-licenses/emoji-regex-8.0.0.txt",
+      "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+    },
+    {
+      "file": "docs/third-party-licenses/native-source-availability.json",
+      "sha256": "a3a50b35f23795a03cdb684b9aef32569b4218e191996733153e5820e119566a"
+    },
+    {
+      "file": "docs/third-party-licenses/provenance.json",
+      "sha256": "771ea5a14d665d3b0d37268f32bba9e40bab6e7832ffa4879615b00550fc4860"
+    },
+    {
+      "file": "docs/third-party-licenses/regenerator-runtime-0.11.1.txt",
+      "sha256": "51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd"
+    },
+    {
+      "file": "docs/third-party-licenses/tr46-0.0.3.txt",
+      "sha256": "499d6d466d064e0460427967a344e2a32fcb86ea8c6cd1a285ec4f1fa03fba67"
+    },
+    {
+      "file": "docs/third-party-licenses/type-fest-2.19.0.txt",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "file": "electron/addedDate.js",
+      "sha256": "24f9399f778f7ce0dde89fc44b9cc0658dc8e6303f4d8682fca3e280995b4fd0"
+    },
+    {
+      "file": "electron/artistId.js",
+      "sha256": "51ec93edae7b29278f9828c2aa1d0ccabf18c6885d6984a8ab18e3375c54676b"
+    },
+    {
+      "file": "electron/artistMetadataPreference.js",
+      "sha256": "35516de4b7f8c773916879eb9ea1402c443f79f17c1330298134fdfc8408f143"
+    },
+    {
+      "file": "electron/artistRoles.js",
+      "sha256": "20b8d3a8a394dd15669670fb355a5ecea1990aa0c27208ea323e03e7189f0eec"
+    },
+    {
+      "file": "electron/artistSplit.js",
+      "sha256": "6e98b05574c78cd0c5a67854d9864971a79f43316757847ccf11790a61376959"
+    },
+    {
+      "file": "electron/artwork/artistVisuals.js",
+      "sha256": "d5d2476d5cff3ad5e4ab6c12412b3b7893bd43c864eeca526aa1f22cb2ca57fe"
+    },
+    {
+      "file": "electron/artwork/fullCover.js",
+      "sha256": "cf0c794df082d550769cf8c7936f65bea705d2c041c2d30a7dbd45f6b123afde"
+    },
+    {
+      "file": "electron/artwork/mesh.js",
+      "sha256": "2ef5739cbdce0ddb6559df04dea6ff13a02263863190eb8fabd084e442603270"
+    },
+    {
+      "file": "electron/artwork/motion.js",
+      "sha256": "e322f2ec56cbeb30a817943fc4fc4a568f2188ebdecf7aa71d849102c327d957"
+    },
+    {
+      "file": "electron/artwork/repairDownloads.js",
+      "sha256": "1000d1a4bbf4bb0b8acf78a8a4778ab4d28fda1fa49141d4d342da476ef838b7"
+    },
+    {
+      "file": "electron/artwork/shrinkCovers.js",
+      "sha256": "0ba3a9029e7eaefb9406f87c52406b771bace80d0b01c9982478540829d9aca8"
+    },
+    {
+      "file": "electron/artwork/spotify.js",
+      "sha256": "b5b0aa62717196e77556dc6f8e43dff8f3d139cfccc4a51a7ab3f256ff5e6bcd"
+    },
+    {
+      "file": "electron/artwork/thumb.js",
+      "sha256": "823befb923b58ac53f190cd0d039713b1c0c2adef2bca02fa78fc637a81550a4"
+    },
+    {
+      "file": "electron/artworkDownload.js",
+      "sha256": "487df8df4266eab689c5ad95e008e3bbcf35d2e24e4a1b915f223f1f443cc725"
+    },
+    {
+      "file": "electron/audio/atmos.js",
+      "sha256": "3fd08502f5ddab4bd40584edcc1c29ba45c07dea8d290acaf03890fbcba30f92"
+    },
+    {
+      "file": "electron/audio/flacPlayback.js",
+      "sha256": "48667045943ecaa131b0548e911bf416a6cc6eb3917a2b0eebbf639a8a166670"
+    },
+    {
+      "file": "electron/audio/headphones.js",
+      "sha256": "cd58bac5ca8671776893d2d8aaac80a222dd01a9f0a4349ce85643ce2bf921c5"
+    },
+    {
+      "file": "electron/audio/output.js",
+      "sha256": "20c4b98b24bb9d36ba775dc98562ce77f34873e59d31decf3e044595790fd976"
+    },
+    {
+      "file": "electron/automix/advanced-report.js",
+      "sha256": "3cf4f0676f97a83ad5a3f582e1c50f67c1ef25f03b5b83d095422085d657412d"
+    },
+    {
+      "file": "electron/automix/analysis.js",
+      "sha256": "2259f15260a6ec30aa998d5fdf23b5792eef19ba5d9fa7269d0c84138701d284"
+    },
+    {
+      "file": "electron/automix/auto-prepare.js",
+      "sha256": "563806f535a0e7956640ef4ae167cd49e28934dfa0dd2f2e6c1d99805ca6c9f4"
+    },
+    {
+      "file": "electron/automix/index.js",
+      "sha256": "771304b134f149633d07650146158f08e5cdcb40b1063eaf19d0d0cda9e98fc5"
+    },
+    {
+      "file": "electron/automix/stem-clip.js",
+      "sha256": "85b720d4888acf8876521c9ca5f698a0e52bfc844576fb6c22e01198acaf690c"
+    },
+    {
+      "file": "electron/automix/worker.js",
+      "sha256": "fb5aa1c34e2bb3c1bb1fa8d6f4ec01347dc484d9bdf56a1f447d55185bbec2af"
+    },
+    {
+      "file": "electron/cache.js",
+      "sha256": "8085fd802671808f13677601fa78fb20de4cb9e47bdfd37230ed2c3acd1adcc9"
+    },
+    {
+      "file": "electron/cacheAnalysis.js",
+      "sha256": "93bb6ff8597999db72ec2b992b17d9b06e785900e44a913bb490b5a3da2f7573"
+    },
+    {
+      "file": "electron/cacheCleanup.js",
+      "sha256": "6f211efd4bacc0c091ad55867e2a9970abae74b1416bb1380daef3be94f7f178"
+    },
+    {
+      "file": "electron/cast/appId.js",
+      "sha256": "f4ee6d74a15f47c4f7250c3f5e783cd0b96c4f788ccee0c4856caf6cb86b2cd5"
+    },
+    {
+      "file": "electron/cast/castv2.js",
+      "sha256": "1b7c989ff13a811706884d5ed14a05d4627e4ab78f79967d02b119607e0b79b6"
+    },
+    {
+      "file": "electron/cast/controller.js",
+      "sha256": "65e4e05cb60ccc7b7a217b53d5edfc4d21f77aa24a58c675516b8a1433b3a45e"
+    },
+    {
+      "file": "electron/cast/discovery.js",
+      "sha256": "8a6b82c6daead93b899a23334c337705af667df1f93d7f060aa87614efbb8f41"
+    },
+    {
+      "file": "electron/cast/formats.js",
+      "sha256": "4f8ae69963a6fcce1e89551a5fcd71a83747c4ed77f84b6a450f5ea7ba307059"
+    },
+    {
+      "file": "electron/cast/media.js",
+      "sha256": "99e5f83ada599c7a642a664e281680c04e9ef08b713d008770a13251f7660bd8"
+    },
+    {
+      "file": "electron/cast/mediaServer.js",
+      "sha256": "bc141b7d07c18d3224fe4ed1a1029ffdd878e130acdb1fbea517ddf1959bc902"
+    },
+    {
+      "file": "electron/discord/activity.js",
+      "sha256": "e94e0ddd64be3fbab5c747c9e435aa18fb3e4083736e4d810b6f85ba8c371b01"
+    },
+    {
+      "file": "electron/discoveryArtwork.js",
+      "sha256": "98a3cac1361a5bde555d0f481d92a227c79bb75889ae8729988b5ee4be894d22"
+    },
+    {
+      "file": "electron/discoveryCatalogue.js",
+      "sha256": "27dc826334443f9a859efde4a8f0595faa588bf726ab86376e064bf81654f013"
+    },
+    {
+      "file": "electron/download/args.js",
+      "sha256": "c688c40685f6f0fb6d9c4af47bede54639ce3b71f0c9e0b4b2f1789bda4cdf6a"
+    },
+    {
+      "file": "electron/download/convert.js",
+      "sha256": "952adcefeadee4f6bbdd1ab5607b6f5891675bda62affb85c66b520c67aca6a6"
+    },
+    {
+      "file": "electron/download/coverQuality.js",
+      "sha256": "8cb9de4370636e15ccc01f6f956ad5f9a20f89da5e3d152d0e8b43150ef46b7c"
+    },
+    {
+      "file": "electron/download/linkInfo.js",
+      "sha256": "56852f15187571876255a055efbc77cecfa2b19f41ef8211ac84f1ce23aba981"
+    },
+    {
+      "file": "electron/download/manager.js",
+      "sha256": "2c3b5de3cc24b95764ab18013036a54bb37bc95f94ceae08b119dc466f37f896"
+    },
+    {
+      "file": "electron/download/postprocess.js",
+      "sha256": "d14113a4ea462f22672799accd02f0ffac64d2b5793636df9261e02b45522986"
+    },
+    {
+      "file": "electron/download/redact.js",
+      "sha256": "042f46e4c4dfb5ee0ea32fffa3486a9e0602328ae9ad92772d354dd6e08b6258"
+    },
+    {
+      "file": "electron/download/search.js",
+      "sha256": "5c96db4120a20c8dca8eb8b56c38d9d8b4fc854e68bc6d2529b9758154d5011d"
+    },
+    {
+      "file": "electron/download/slskd.js",
+      "sha256": "9396a7d7fc1121a037596b64b530ea273c2fd7fa9c460ab86067bf17dd3aa117"
+    },
+    {
+      "file": "electron/download/slskdManaged.js",
+      "sha256": "168c625cda3df9fa798fec87b259ac7029a5023af64ee644b777f1e608b8fcf4"
+    },
+    {
+      "file": "electron/download/tagger.js",
+      "sha256": "45f68d3c8460daf907b185e7161366e2961d973e582e5cb4bda9c8415e338fdd"
+    },
+    {
+      "file": "electron/downloadFolder.js",
+      "sha256": "f036a20a048c5dad3cf8122a33b4c1343a1bc0fe0e39223e806bad011f40bb79"
+    },
+    {
+      "file": "electron/eclipse/index.html",
+      "sha256": "2c26aedafd89624fe72d11966be8d0adbe723c6eddf702c7fbec74553837fe5d"
+    },
+    {
+      "file": "electron/eclipse/model.cjs",
+      "sha256": "8e7d69b5e419554a758efee041e6e83765c9468a462b66b8059640830e851713"
+    },
+    {
+      "file": "electron/eclipse/preload.cjs",
+      "sha256": "c22b66400f3976b6205e500cb6f1e9bb8aa3a7a75b9fe109db4e6efcf6a7d8d9"
+    },
+    {
+      "file": "electron/eclipse/renderer.js",
+      "sha256": "cf5746a0e10c57317e7a0df0eaa76255034468549e6a052ed19d750ac5ea35da"
+    },
+    {
+      "file": "electron/eclipse/service.cjs",
+      "sha256": "2706540a4141b10d14639400f4f767980364316dfb786331f828d0a3fc686d7d"
+    },
+    {
+      "file": "electron/eclipse/style.css",
+      "sha256": "51e3d79bdc27d9f9995c137f5b8f110c500715a2da2415162a55d0b263538f40"
+    },
+    {
+      "file": "electron/fileArtwork.js",
+      "sha256": "9ab7691772c88c4360ab571380d9af015573a9708eecdfba8afed75fed0cc708"
+    },
+    {
+      "file": "electron/fileComment.js",
+      "sha256": "16206193ba32589bf74941f72c3ff5b56a359e5ca38364495ed9a1c642260478"
+    },
+    {
+      "file": "electron/fileStamp.js",
+      "sha256": "7e2032fd0a9f1f7dc2c50f9f261b21953c4e28b16a3b7d5601b14886ed600a8f"
+    },
+    {
+      "file": "electron/followedArtistIds.js",
+      "sha256": "a370c209c2819b8e143ffbcfb2f0ca38e0034c97d69b8d3af90521d375f1cfe1"
+    },
+    {
+      "file": "electron/freePolicy.js",
+      "sha256": "c80821edde1db89a4828835d9089305fbcb113cf9ce5f54a23a64c0c7a9c4107"
+    },
+    {
+      "file": "electron/fullscreenSleepBlocker.js",
+      "sha256": "83f6d2a88e22da9619ffbf417b43a770599865e82b06db298e5f469c766241e4"
+    },
+    {
+      "file": "electron/genreList.js",
+      "sha256": "e7914dacbd3e2b29d47831de1c4502ea9353afc89b8387edf8905f586c789834"
+    },
+    {
+      "file": "electron/genreTaxonomy.json",
+      "sha256": "d5277ad1b5d6e93c69b1d00d268f347da96178160e379b881890867cbd200b47"
+    },
+    {
+      "file": "electron/icons/like-filled.png",
+      "sha256": "4ba10384b1f2f7e6e7cee3d4b1316c207738d8fa2faf839627d028ee6a542e22"
+    },
+    {
+      "file": "electron/icons/like.png",
+      "sha256": "157e22d8329481e792375748ffd54886bb16a12e7bf43ac6d19c75f08ad15d77"
+    },
+    {
+      "file": "electron/icons/next.png",
+      "sha256": "4bdfee86d418dae5cc10324159a1ed1b2fe416226a0f05e4f1ac158b48cf2d02"
+    },
+    {
+      "file": "electron/icons/pause.png",
+      "sha256": "2f7009b5235b83bc8e7a1910dd0ad767aff06ab6c3f1d9fe68d378f368ea946a"
+    },
+    {
+      "file": "electron/icons/play.png",
+      "sha256": "755d7dd58234d561b59a4a0eee002eb2b90061cb3983bf60b29666c0776d00aa"
+    },
+    {
+      "file": "electron/icons/prev.png",
+      "sha256": "090ba0c7948b61430b8c474f13897a3ca9d9ee41142502d8b71809b2b157a8de"
+    },
+    {
+      "file": "electron/identity.js",
+      "sha256": "c450067e77b7c9c9b65d10a0361ecb081ff54fa5d15ca6f1d625513722bcf23f"
+    },
+    {
+      "file": "electron/ipc/artistMetadata.js",
+      "sha256": "18471196989f08db10d8cd7989f463dba9f4e44fa7bfe8b481c8059f7f816d0a"
+    },
+    {
+      "file": "electron/ipc/artworkFx.js",
+      "sha256": "7f833416826ff7e2fb5ee3de8dbd4bce409a2b032f3f7fc998347514c7bfa6c2"
+    },
+    {
+      "file": "electron/ipc/automix.js",
+      "sha256": "a378734ef0c148d145222be7d88cfb33d19915296e304fcf5c86ef040959fffe"
+    },
+    {
+      "file": "electron/ipc/cache.js",
+      "sha256": "b195dcb74a69dfa7a661e90eda4cf176c0bd2714da4c042392fdc8d532a3a346"
+    },
+    {
+      "file": "electron/ipc/cast.js",
+      "sha256": "8fef5fcfdec6ee4ac6ea01c72456f8f5ddbf92c2b6b90e7437d3b4e9f8728098"
+    },
+    {
+      "file": "electron/ipc/db.js",
+      "sha256": "6c9305837c745a3c5f76d68c879d4c7d49dcbe148fa011043430d60f5133bb69"
+    },
+    {
+      "file": "electron/ipc/discord.js",
+      "sha256": "3eb43517ce43830e699e17c1358dcf23232e8cc0aa7b1ffe4f882ab895cae2f9"
+    },
+    {
+      "file": "electron/ipc/downloader.js",
+      "sha256": "2aa994c5b88e268444c21a6750fb0e2506f1e7bc326d7806c6d2f4553dbe6355"
+    },
+    {
+      "file": "electron/ipc/flow.js",
+      "sha256": "089824770a4d607ed8a3642c9654169d99de55469500c9c8a5a41f8d987ce057"
+    },
+    {
+      "file": "electron/ipc/followedArtists.js",
+      "sha256": "ff691a0a00e243e5a9bb6c99ceb0f79b9e593187b0c4ffb49c44048c4b83d5ed"
+    },
+    {
+      "file": "electron/ipc/lastfm.js",
+      "sha256": "d89c9295bd6aa8f421f36768bae1bcac8adf43908e39ffb26bb26d1584e09b38"
+    },
+    {
+      "file": "electron/ipc/libraryKeys.js",
+      "sha256": "b55f9d6b9bdfb5432bba4262961c3f7804d7f8c241989e8fb33d81703a2d996a"
+    },
+    {
+      "file": "electron/ipc/listenbrainz.js",
+      "sha256": "c792e5d0cc19373c01c9767ef61829957a30e1e9321d39f29b7276fd3566b2d8"
+    },
+    {
+      "file": "electron/ipc/lyrics.js",
+      "sha256": "7f9c404bf67932e3c1b543a4d24e9e3292bb9959690287d924bebaf3a8a2ba4b"
+    },
+    {
+      "file": "electron/ipc/mergeDuplicates.js",
+      "sha256": "9048fd0f20912df11f84db0ca3cfdb9fe9662d47ce9c70a4cfa327eb1dfc3215"
+    },
+    {
+      "file": "electron/ipc/mixes.js",
+      "sha256": "501b2f9690d028ce8facc00fe85814a30a74757677e42b8420c00676bce3beba"
+    },
+    {
+      "file": "electron/ipc/networkLibrary.js",
+      "sha256": "f2b021a794383c850bfae250aed4bbf60829e616baa0782d5ef496837a891032"
+    },
+    {
+      "file": "electron/ipc/online.js",
+      "sha256": "9f6647bd51b55b3d78b072fdd2127a05bf40667399ae064a2944bb89b6413890"
+    },
+    {
+      "file": "electron/ipc/player.js",
+      "sha256": "8e3ab136896c32170f77a90f68292abd2767ca7371d18a221636e2fc4da44c1c"
+    },
+    {
+      "file": "electron/ipc/playlists.js",
+      "sha256": "f51ea4c1f2f7119db6a802107ad87246adae01121de8311387182cffeee5f04d"
+    },
+    {
+      "file": "electron/ipc/plugins.js",
+      "sha256": "52c27647b900db34c1b3fa040d200267e3a1b7c70386c2fc97dd3869621d1ce9"
+    },
+    {
+      "file": "electron/ipc/quality.js",
+      "sha256": "7eb4e322c600739a4eea181a67d78426cb34158a7cb64fc7def4f81dcd49fbb5"
+    },
+    {
+      "file": "electron/ipc/radio.js",
+      "sha256": "88a9e8864f328e6886c3d0334cc61dbd6b18732858a9a871e7cbb042d8296b26"
+    },
+    {
+      "file": "electron/ipc/recaps.js",
+      "sha256": "b98a17222dd4f767ce3a79e4a8ddbef4fb864a93c7081aab6dbeebee94a7300c"
+    },
+    {
+      "file": "electron/ipc/remote.js",
+      "sha256": "fad031d573af496dabc806902817cf57cfa8f42af435e78187330c9e85b77359"
+    },
+    {
+      "file": "electron/ipc/scanner.js",
+      "sha256": "6f35716efe156c94945e02954d3e91b865e7b346e87c956a7b2caa7c37ddb8c3"
+    },
+    {
+      "file": "electron/ipc/scannerMetadata.js",
+      "sha256": "10eaa8aafc360ac18dd7ad387b420c436397d214666c58226c3e3d85b97013a1"
+    },
+    {
+      "file": "electron/ipc/scannerMetadataThread.js",
+      "sha256": "5c9b8273dd282cb8806c927095d7d66d06d4a9e6ff84e3ce3f8621638c0f3037"
+    },
+    {
+      "file": "electron/ipc/smtc.js",
+      "sha256": "52ac3a4a4c81ae4f285586619d3ae7e5cf3c4d08be81a4ff9189543a83bd8a51"
+    },
+    {
+      "file": "electron/ipc/spotifyLikes.js",
+      "sha256": "a92a25c010b5e490fdedaeabc1b4f53e94a6021de40ca8d9555c1ffd9fceb93a"
+    },
+    {
+      "file": "electron/ipc/spotifyPlaylistCache.js",
+      "sha256": "fbcf8cdf26e607b2fcba4b23e23dd8ca4164d892a6fea7a3d6aa6ded39c988a9"
+    },
+    {
+      "file": "electron/ipc/thumbar.js",
+      "sha256": "0d752e5c770deb830cdf4e99865014bb51b1cc2659383f51057d4187781c8e95"
+    },
+    {
+      "file": "electron/ipc/toolHealthCache.js",
+      "sha256": "4d8b69c3e67971ea9ddccb719f20b6263b7bd6bac3e9d48b866246254805d0ea"
+    },
+    {
+      "file": "electron/ipc/tools.js",
+      "sha256": "02a7f9c510cc36fe1bf8479356513b9306a1b46d4beaea2d7c2eb01d77a7b559"
+    },
+    {
+      "file": "electron/ipc/trackFiles.js",
+      "sha256": "4a7c7884087d0fb180e2bb6a4d309873eac1cd1a64bd418e9dc188967885b1c5"
+    },
+    {
+      "file": "electron/ipc/users.js",
+      "sha256": "3b1a0bcb23e4f7c12f02bc3a3baf2ed6d829b622debf7f691784943ad15697dd"
+    },
+    {
+      "file": "electron/ipc/workshopWallpaper.js",
+      "sha256": "34adc917410782306ec82aede8bba96e580f42b7474ff5dc36e834a857d9708e"
+    },
+    {
+      "file": "electron/ipc/ytCookies.js",
+      "sha256": "00ddd9a0a2da6331793b0e2b67ca5c62827068a6c99878ba9382159ba3f7a0df"
+    },
+    {
+      "file": "electron/lastfmDiscovery.js",
+      "sha256": "df04e2a6ed2df7e849a2c459dc8b852460a1a2cd10f7a5556752005e009d84e2"
+    },
+    {
+      "file": "electron/lastfmScrobbler.js",
+      "sha256": "65f203630cba0b06a05b56bcb69a1dceed58c2b1c046d6464ae2a3f2e771ae93"
+    },
+    {
+      "file": "electron/libraryDevicePreference.js",
+      "sha256": "4a2d69962eea2042802d3ef411f4b296430d35ca67a37c50dcd23a1d9ad3daff"
+    },
+    {
+      "file": "electron/libraryFolder.js",
+      "sha256": "f4992ddbed5d92adac09ff71b797bcf8b4e88364ed14e9eef820b60769fa8fe7"
+    },
+    {
+      "file": "electron/libraryPrune.js",
+      "sha256": "07da6ad573175f163789db1c8331d8c55c01f17f2bbd43c19c00f9ad37c8b067"
+    },
+    {
+      "file": "electron/librarySearch.js",
+      "sha256": "c947eac6097443816c4aa825e0c9f3be8e8d6ab99637cc7bc9f59f6c1f77fbcd"
+    },
+    {
+      "file": "electron/libraryTracks.js",
+      "sha256": "6c51a717c190d2dd8736df04ca988e1619ef201dcddf3a14ca79d1e6071ebdb1"
+    },
+    {
+      "file": "electron/libraryWatcher.js",
+      "sha256": "b7b6f3da51efe37b71c31a633ec79c2c7c122188b36eee733de9f866611e77c5"
+    },
+    {
+      "file": "electron/link/capture.js",
+      "sha256": "f1de8f1afa7afa195affdc768fb7a8dc77a7efc545d95342bc8bb87129fcbc88"
+    },
+    {
+      "file": "electron/link/discovery.js",
+      "sha256": "7d38d27a093e85ff3d0b73c94d529269481d90cd2a3dd2ed65d0c6092071ec9d"
+    },
+    {
+      "file": "electron/link/index.js",
+      "sha256": "a30f0cf6476f2c2b19d301879360c435e21366ccc915d320ed5039c94fcb17ce"
+    },
+    {
+      "file": "electron/link/libraryRefresh.js",
+      "sha256": "c6f860a56613f54551c6f89f67b5051427ce97ed8ad084a5a5b84a0cc3bdede8"
+    },
+    {
+      "file": "electron/link/lyricsExport.js",
+      "sha256": "8d395b59b4a03cbf472f8664cef79a8778a0d741aa2b7cda1cbfefaa62f3957a"
+    },
+    {
+      "file": "electron/link/protocol.js",
+      "sha256": "d86ad37095b48e0cb0cc2b698462204408278f0bf625f218e956e050a0f8ba69"
+    },
+    {
+      "file": "electron/link/reconcile.js",
+      "sha256": "885c1674fa56cfce3c0a47213f35293832d5526cf26bbc542f9790f83ac5f09a"
+    },
+    {
+      "file": "electron/link/store.js",
+      "sha256": "13e56e92c5b9f0418fec1de3b45f9b6e2e49959cddc60f81457e99a6841351ea"
+    },
+    {
+      "file": "electron/listenbrainz.js",
+      "sha256": "2bd94cc2045a6b04cccc6e44db263af4af87f943da5de2c07aa25f073da1b08b"
+    },
+    {
+      "file": "electron/lyrics/analysis.js",
+      "sha256": "abdc7ac9fc55c7c87cf507e1e555b5cf9391db95ed565436bea9e371135d9e46"
+    },
+    {
+      "file": "electron/lyrics/detect.js",
+      "sha256": "32b9b7a7db651aaf7a2bb580280ca15016b77de125f5f23605e2cf41a15a4995"
+    },
+    {
+      "file": "electron/lyrics/embedded.js",
+      "sha256": "64ce59764ba3b8ab88203282f4fb5e7fbcbbc39a15aa16292d35f8bcd9f8f37b"
+    },
+    {
+      "file": "electron/lyrics/fileExport.js",
+      "sha256": "bbbb9397a20e50a678f6aa4f5c31d3b1f590f287fb8c6db5dc558228a9440ff3"
+    },
+    {
+      "file": "electron/lyrics/fileLyrics.js",
+      "sha256": "de082e8e94f4e3c16269becf9b7485082e62612a599ae4f5d9933ef46b8dfab9"
+    },
+    {
+      "file": "electron/lyrics/flacVorbis.js",
+      "sha256": "d40f21179c644f553cb0be16691175536b64aafc95d7b001eb0c34170d466dea"
+    },
+    {
+      "file": "electron/lyrics/http.js",
+      "sha256": "e46db0ac31c899554f7d84798b507f403077ca69b73a8ba87ba94f03c5dc9b39"
+    },
+    {
+      "file": "electron/lyrics/librarySearch.js",
+      "sha256": "ec7c15099189239fb5893a0f49496bef946a659b43ac7d78572e87d1917ffd1b"
+    },
+    {
+      "file": "electron/lyrics/lrc.js",
+      "sha256": "3178ade0e124c672746ac5e7a77c6c6f4ef4da7a7bedfcda256c38a31f230469"
+    },
+    {
+      "file": "electron/lyrics/model.js",
+      "sha256": "eb664c64565bbf79ff4392494742f71c4019915bad9f0e35e761d2658a898e42"
+    },
+    {
+      "file": "electron/lyrics/names.js",
+      "sha256": "6b6de185358af8dfd00a39fba57baa12588172e561d6987157152f9a1af7b336"
+    },
+    {
+      "file": "electron/lyrics/postprocess.js",
+      "sha256": "8956c25816fbf5a1acaa2baf2d37e2a896debb8552dc7002cccbd2ff6b4355fc"
+    },
+    {
+      "file": "electron/lyrics/providers/betterLyrics.js",
+      "sha256": "67e5d80c55d352a8396c2935ad52183be62a2e2bcada31a7082f67aa25e8bbe3"
+    },
+    {
+      "file": "electron/lyrics/providers/bini.js",
+      "sha256": "ff054e38f989381f27be9e258862fb78cff1191d2fad681bfba85237cfb211b0"
+    },
+    {
+      "file": "electron/lyrics/providers/index.js",
+      "sha256": "f454eb93f0ab18f18014ab8ca333d68325edc72ad26ecafa67299754158bf5ad"
+    },
+    {
+      "file": "electron/lyrics/providers/kugou.js",
+      "sha256": "5ac30dc3def6d5b2d9837ff33574baebe95ea041a9b69177e28ca935af5c0378"
+    },
+    {
+      "file": "electron/lyrics/providers/local.js",
+      "sha256": "7d55068c8b6a1cc3c86b9a5da80ea4863aebf19f12e10ba0d0e55b05b903b9c4"
+    },
+    {
+      "file": "electron/lyrics/providers/lrclib.js",
+      "sha256": "7f133052cd11cdcb1d4dfb78d56cbe09b623dadc6fb743a6279932b407688f56"
+    },
+    {
+      "file": "electron/lyrics/providers/lyricsOvh.js",
+      "sha256": "4198867a86ee20ccc80a75e88540a709c083e3ae0670709364208ffa97cbdc1e"
+    },
+    {
+      "file": "electron/lyrics/providers/lyricsPlus.js",
+      "sha256": "e48b8f9b0ba0f44a69bdcfccc9475c7e5712f267d48e4018bece8ce9a425da8e"
+    },
+    {
+      "file": "electron/lyrics/providers/spicyLyrics.js",
+      "sha256": "d2295ec5ad18e4bf18f27b1f8b46bc0bfe9c1ba906089e6eaba9e111150b0628"
+    },
+    {
+      "file": "electron/lyrics/providers/unison.js",
+      "sha256": "12cd1b90ca27afeb0de7c93fa0aff2db880379e26cc6a42a1fb82e97adb2e320"
+    },
+    {
+      "file": "electron/lyrics/repository.js",
+      "sha256": "be3730a39e9fcffd08b4fb03eccb8295b6732df15d53bfb84d62bba1776ab588"
+    },
+    {
+      "file": "electron/lyrics/service.js",
+      "sha256": "d7051b605b8c14c17c26f627b5d0b935c29b4491ed9e3af182457a37e39af59e"
+    },
+    {
+      "file": "electron/lyrics/translate.js",
+      "sha256": "f60482e324513ceb7304f75357ec820c86f16598355736fa5bf442004a7fde6a"
+    },
+    {
+      "file": "electron/lyrics/ttml.js",
+      "sha256": "def6bfdbd98ee2512f61a64744218181bf502c6947c42fda17ef7dedc8d7bd75"
+    },
+    {
+      "file": "electron/lyrics/xml.js",
+      "sha256": "de60327ec2577811a5b8e18945725d44b08c3c7569cd4e097e32f16bf6601f6d"
+    },
+    {
+      "file": "electron/main.js",
+      "sha256": "9acaf149a8e979e191144745bd45bc0221a49b2e2788637e1416f6605abdc753"
+    },
+    {
+      "file": "electron/menuBar/artwork.js",
+      "sha256": "2da884f9b528fafba8167c93743c0a8a06de4232d2a868080e769df82eabb44d"
+    },
+    {
+      "file": "electron/menuBar/controller.js",
+      "sha256": "b53b855fdf7bef9e3b1bb2bb0719bbd5f3fabbc361db77b477c71e9a66208508"
+    },
+    {
+      "file": "electron/menuBar/index.html",
+      "sha256": "f210a73c28eeca0132dfec5b866af151fed97d7a2a0e61046be5a1937819fd52"
+    },
+    {
+      "file": "electron/menuBar/musicTemplate.png",
+      "sha256": "359d09283b8165c7604a5cae8164b8b6ab798854781f75cc4628025ff1e26667"
+    },
+    {
+      "file": "electron/menuBar/musicTemplate.svg",
+      "sha256": "6757999a72e9c2232214b643995acaaead28289ba6f53d49c9a48ee53d49da97"
+    },
+    {
+      "file": "electron/menuBar/musicTemplate@2x.png",
+      "sha256": "000226d7cdea9cbd3921d7d31d99a83fc5a20486e9da0a8dc342afaa5ba3ad18"
+    },
+    {
+      "file": "electron/menuBar/preload.js",
+      "sha256": "52971682f27683048c276407a7f5fca2e7abcfebe76ee7f82e5810adf2ae29f1"
+    },
+    {
+      "file": "electron/menuBar/progress.js",
+      "sha256": "34c3f000c100c93527a71f10f12911e1ddb638a969bf68d6935885d9442b0ff7"
+    },
+    {
+      "file": "electron/menuBar/style.css",
+      "sha256": "80bfc4331963bfda4df6669ff7655bec265867efdb4ddde8f8614c2a97c631f7"
+    },
+    {
+      "file": "electron/menuBar/view.js",
+      "sha256": "999cce41ea9d81f9531b85830367d9919191c639478099d7cf7092c4a68f3c7e"
+    },
+    {
+      "file": "electron/mobileSource.js",
+      "sha256": "c7302550b0ec9dffdb42dd0f219fee019cfd58bd63630f3ed9bf35825472848f"
+    },
+    {
+      "file": "electron/mornye/api.js",
+      "sha256": "e436a640b20bef462d1e7be3f2ef01ae64a7b42adf4e9dc54a4369bdc2102620"
+    },
+    {
+      "file": "electron/mornye/atmos.js",
+      "sha256": "b1808a250f6599500757e8fdd6aec3c2e2a1859b644c2dd5961f21c1e40dfcd3"
+    },
+    {
+      "file": "electron/mornye/authWindow.js",
+      "sha256": "2c06ab805ead052a9293f47c9fa6ae86fe82b983f3e112d3757b284ef5ceda2b"
+    },
+    {
+      "file": "electron/mornye/bootstrap.js",
+      "sha256": "0ee7fc0de9c95384328d69ffa3321fd3ea04ead7851003206eb01c20ab8b7ad9"
+    },
+    {
+      "file": "electron/mornye/crypto.js",
+      "sha256": "17dd88f4bf3e16a9c0e26993f4366ab9951c2d8e065c136cc44cf4da5f44b5a2"
+    },
+    {
+      "file": "electron/mornye/host.js",
+      "sha256": "f1f39ab37ee93922c9211ac02e373d2d270b2bcfc7c94d309481dd852ef8e2b0"
+    },
+    {
+      "file": "electron/mornye/media.js",
+      "sha256": "f65894471f92ac765df4e97ad536b55625f4e1b65691b30a8901748c79da0cf3"
+    },
+    {
+      "file": "electron/mornye/network.js",
+      "sha256": "17e9b0ac78724de42ad9340df8cb7c36b4bdb5cd2796d8a8d410682d3c515e2d"
+    },
+    {
+      "file": "electron/mornye/packages.js",
+      "sha256": "ae6516a4923a16a5336625c2b9d9d3ca33635a8900b81285e04db7502eb83ac5"
+    },
+    {
+      "file": "electron/mornye/playbackQuality.js",
+      "sha256": "021b76af6bf2758bd6662381ed29784320c706abe969836e203fd74979006e96"
+    },
+    {
+      "file": "electron/mornye/progressiveMedia.js",
+      "sha256": "a392a3395113a92c527d4e67306539648f94cfba696ba266e0c1018f7487a1aa"
+    },
+    {
+      "file": "electron/mornye/providerFastPath.js",
+      "sha256": "f24480dc1f666d430c8ef1fff764e567a15e64c1d8b1f04c4f16b573fe8653ef"
+    },
+    {
+      "file": "electron/mornye/runtime.js",
+      "sha256": "bf50c9d13c54b3093f5dfbcafe919fa03693a10954dff405605cf227c238d088"
+    },
+    {
+      "file": "electron/mornye/session.js",
+      "sha256": "feda2c9bada03e79dd4016359ae09e6362bba0a4bd242fba723a9e9473ed236f"
+    },
+    {
+      "file": "electron/mornye/storage.js",
+      "sha256": "e8e515833fe2714d22ffede2851d8ce8c94d0326b68e14c80067dd668745312a"
+    },
+    {
+      "file": "electron/mornye/worker.js",
+      "sha256": "7479644e17001fda1fed51b01f3404f85ebdca6bba226ba98c9fac3742b6547f"
+    },
+    {
+      "file": "electron/mpris.js",
+      "sha256": "544593a0802d7df5d087a578b951572248d30fdd1191d67189933e564bb71178"
+    },
+    {
+      "file": "electron/musicMetadata.js",
+      "sha256": "752d61741f174d0e596ffba0ded82d070174e9cc0443af93068a4d8d3a787a33"
+    },
+    {
+      "file": "electron/network/mdns.js",
+      "sha256": "4262fa11de10c6e89b4dd7c5761380c4e1e582910dcca3e6f5d54bacb27897ae"
+    },
+    {
+      "file": "electron/networkArtwork.js",
+      "sha256": "98baa1c2fb27fb24af2db53883514adf0e73f29000bf521839ed0063c7d8020c"
+    },
+    {
+      "file": "electron/networkShare.js",
+      "sha256": "69a121b71b89f9c715628b3131e75513491d44b4abb47b388c6549ccc02f6e3f"
+    },
+    {
+      "file": "electron/online/addonBrand.js",
+      "sha256": "6fb1200ffee93aa413a381605706cb672c348442ecfc8f0fab08852143cc7855"
+    },
+    {
+      "file": "electron/online/addonDash.js",
+      "sha256": "b11c92667ab377a0b91d80a549360703d5108ee3037772a5090e4c840d9593bd"
+    },
+    {
+      "file": "electron/online/addonHybrid.js",
+      "sha256": "f063b4bf4d73e254323509507ead2e9c284f622f8dfc5adc861f0a8cd52eb11c"
+    },
+    {
+      "file": "electron/online/addonHybridCenc.js",
+      "sha256": "7a42a14df8b8d16a6d8fe5c59e856fbeef87e454e9cd3e2fe5e84407ae88afb5"
+    },
+    {
+      "file": "electron/online/addons.js",
+      "sha256": "8864d05a3b9fdf82f7fb51cbca2ae8b933aebb3646457fc9d5a5404bb9a8b149"
+    },
+    {
+      "file": "electron/online/appleMusic.js",
+      "sha256": "7dc2801eb955fc9773efef5347efe92ddc0f0b58e11a5c420b7b36934096a814"
+    },
+    {
+      "file": "electron/online/browserAuth.js",
+      "sha256": "a8b5ef0ebce3b9787608b0a5cdf59bbb244d518bc03451506a365412eb0cdd3a"
+    },
+    {
+      "file": "electron/online/browserCdp.js",
+      "sha256": "c84decb3a87a3c6f4a6fad596341c1a4060a5f3997daf5f1132801edb2847bc0"
+    },
+    {
+      "file": "electron/online/clipVideo.js",
+      "sha256": "212e06d7a0ad0b345d60a946d22e7bc235ebebaf5863b0afe066ed5491f14547"
+    },
+    {
+      "file": "electron/online/genres.js",
+      "sha256": "3892a1f1be34f8c23ae45013893fe21ba83514fd5d1063140151dbd03796b63b"
+    },
+    {
+      "file": "electron/online/globalCatalogue.js",
+      "sha256": "aeb71f49dea201a8163b9993eab9e384a2a59b1f6ca55cd8cb5642f408ec09e5"
+    },
+    {
+      "file": "electron/online/httpAddonSigning.js",
+      "sha256": "fa8753dce7fad883e31238cc312ab0d7013a613172da5fe8a33cb3597a68f8d4"
+    },
+    {
+      "file": "electron/online/httpSpatial.js",
+      "sha256": "bb3286a405baded13613fdd5fe377caa10d24344280ccd6df690543118e53587"
+    },
+    {
+      "file": "electron/online/jsRuntime.js",
+      "sha256": "5f064003d689b6b195a23b4e9391a821e88359b43fcd4e93f8d5a6c7e7362f3e"
+    },
+    {
+      "file": "electron/online/monochrome.js",
+      "sha256": "dc2ddd30fb1bf78d9c0fd7ffaaff491f1fc97ff1979f1483d80e9495bf0b3df5"
+    },
+    {
+      "file": "electron/online/musicVideo.js",
+      "sha256": "71b8dfb55c09df49a20b46c2024cd75cc1c882b3f97fb6f9d4bdf4f3e0ea45c4"
+    },
+    {
+      "file": "electron/online/musicVideoDownloads.js",
+      "sha256": "8210c68f1b1ce8013034042dc9b95ea0797e70e08e0081ce26ba83e7e3725caa"
+    },
+    {
+      "file": "electron/online/netFetch.js",
+      "sha256": "dad9302e8808db0b73d57e03fd3925ebfec88820e4d5cc220c28bd5b499f29d7"
+    },
+    {
+      "file": "electron/online/poToken.js",
+      "sha256": "a31c0b3e80916b454c3d3fbd22c823a3f983c457ec2d9372b243b1df194b89eb"
+    },
+    {
+      "file": "electron/online/poTokenPreload.js",
+      "sha256": "a6791f02bf9210f4e888648929f6bca28109ab809b2d23ae02f1335432465b5b"
+    },
+    {
+      "file": "electron/online/publicUrl.js",
+      "sha256": "2850efb11fefa56c616bf5f3fe9a4000c2395e2219da760d3445235460a0811a"
+    },
+    {
+      "file": "electron/online/releaseDates.js",
+      "sha256": "12c28e0b01335d78fa49e9e47840ab8e640629ded2caa912a8a7debc5282d16a"
+    },
+    {
+      "file": "electron/online/soundcloud.js",
+      "sha256": "68418c56d2c8541077540e49a1a0f77455f1b3c8483172bd890515a4c97097ed"
+    },
+    {
+      "file": "electron/online/sources.js",
+      "sha256": "66620a67498cd8e650929cf1caf6b6697ba3be106b6f5c44da657b5c4fcf7690"
+    },
+    {
+      "file": "electron/online/spelling.js",
+      "sha256": "cf78e3fdb4f4302352353d890c2afd793cb729542643116c5fd0acf4b31b0279"
+    },
+    {
+      "file": "electron/online/stagedMediaTrim.js",
+      "sha256": "b75fb852366dc463adf889b3a320d8f8cd403a4d8a99672e1003b141ba259154"
+    },
+    {
+      "file": "electron/online/streamQuality.js",
+      "sha256": "6d13d16d967f29749ca77bc671b3b272c9977688837c2d3e909078d7c9fd2d2a"
+    },
+    {
+      "file": "electron/online/videoPreview.js",
+      "sha256": "887f70ada142f9a0c98c16c04c96d4ffb22998dc077be58cdb7a9a36f1730772"
+    },
+    {
+      "file": "electron/online/youtube.js",
+      "sha256": "88eb3a7fe5b16539c29f8a52c1a3a0338b95b39692dbc643246845f42b4c688a"
+    },
+    {
+      "file": "electron/online/youtubeBrowser.js",
+      "sha256": "708a0284670cb0de056a3c2c258900447ab230ef0d0f94d4899973fe2db1bce6"
+    },
+    {
+      "file": "electron/online/youtubeEmbeddedLogin.js",
+      "sha256": "f0b00a07bec2564faeefaa249425c4bb33034e798f6c107305ee5a8b041f75a0"
+    },
+    {
+      "file": "electron/online/youtubeFast.js",
+      "sha256": "74e3d9e0608f24db1bbf966a2eb4cf852258f544eebdf4d4b873d7c2e0eef299"
+    },
+    {
+      "file": "electron/online/youtubePlaylistIdentity.js",
+      "sha256": "34470a6c8296b2df6b74d78b995526e759931e5f5a5f5b5423cc0a0f000c3ffa"
+    },
+    {
+      "file": "electron/online/youtubeSession.js",
+      "sha256": "b2e0047ad9ed25835106b2151c9b1a1a6304bc3263b4d51ee7b05bc9751926ad"
+    },
+    {
+      "file": "electron/online/youtubeWebView2Login.js",
+      "sha256": "c176414f27bc3ed911189983c447a785f567ce2e294e2072a488985464cf2943"
+    },
+    {
+      "file": "electron/openMusic.js",
+      "sha256": "3ba95b1e590797803b3f07a1695492b11e6431fc757892e6969e8c0f28f1ee11"
+    },
+    {
+      "file": "electron/packagedSandbox.js",
+      "sha256": "777609dc6ad3ada0f25c67af88f7da0629507d72f8a1d6432f3c2fab36fc6da1"
+    },
+    {
+      "file": "electron/phoneCopyFilenames.js",
+      "sha256": "15e0962ec82b1c0803c07c56bd281e185b8b153388dd31bfac1d665ae5e18c4f"
+    },
+    {
+      "file": "electron/playlists/audioIdentity.js",
+      "sha256": "f11072b77ba8a4ef418d8e55c35bac7ae0e13538d10aa7f803d743d289d0a816"
+    },
+    {
+      "file": "electron/playlists/deduplicate.js",
+      "sha256": "130c9598add7b3e27e266e6920caac3e36bc971b18badcf54f748ee121251f58"
+    },
+    {
+      "file": "electron/playlists/deezer.js",
+      "sha256": "83cf6b2e6c13c2a41142a3864ab00003b3f91ca4c1c01d2d0f7189f76910c1e4"
+    },
+    {
+      "file": "electron/playlists/durable.js",
+      "sha256": "78e476dd76d5edb2af7ba3ec21255c0bd6df344c24ac4f0c76fa26865b6ac2f5"
+    },
+    {
+      "file": "electron/playlists/exportM3u.js",
+      "sha256": "caa2641b1ac0a82bd62d135aa4919883aeb1fb89c470ef71de7cc738a18c2d9e"
+    },
+    {
+      "file": "electron/playlists/importDuration.js",
+      "sha256": "88dc1c722feb8cfea58ceefd17509dbc02af67ceb79b8fff7c66568460f66ac0"
+    },
+    {
+      "file": "electron/playlists/linkImport.js",
+      "sha256": "3b3992b2b513f7292d321e21fc4199054be4e07f666ad60d4bfe6173bc1c539f"
+    },
+    {
+      "file": "electron/playlists/remoteCover.js",
+      "sha256": "f61c2257b4a8f1fc21ae4db558a1b7d25980c3147687ff8a766fcb5a28484508"
+    },
+    {
+      "file": "electron/playlists/smart.js",
+      "sha256": "2ef4258be194f9cc3efa566c462389cf7cbed9c87342ee4f0e852d02b5bc2229"
+    },
+    {
+      "file": "electron/playlists/sync.js",
+      "sha256": "07a0e97a3b272af098bf21bb75665ea4456df89772573775c56cbfb325b0e43f"
+    },
+    {
+      "file": "electron/playlists/textList.js",
+      "sha256": "add30890a4ecb146d8c0863bffcec263eeebcea67e719b933e33f0c5f9a97b12"
+    },
+    {
+      "file": "electron/preload.js",
+      "sha256": "94a5b64b971b34e1a4541f955cf9257915c0e28238d00abcde15731f3fba7d55"
+    },
+    {
+      "file": "electron/quality/atmos.js",
+      "sha256": "c98e3787d375c2c559e48196af6ef2d57016328dd5f396f14d64b068656976b6"
+    },
+    {
+      "file": "electron/quality/editionDuplicates.js",
+      "sha256": "4d402e31cef9a990a4e8ce7d03aa8e33bd65e73d4c3e1984e9cc6b47ff00e424"
+    },
+    {
+      "file": "electron/quality/index.js",
+      "sha256": "371f80c745ae0a9009a472be46699600bbf005830ecd110261b5bde030229223"
+    },
+    {
+      "file": "electron/quality/stores.js",
+      "sha256": "9908bc564d1f46dd3660f549b452f27a046f3f1f3e495b6aba19d633a46daad1"
+    },
+    {
+      "file": "electron/quality/upgrade.js",
+      "sha256": "87ef64759aea9ba394caa43d9ccb56cfc2bc038ceba49434818d3da1ba3bb36b"
+    },
+    {
+      "file": "electron/qualityServices.js",
+      "sha256": "19ccd7da36fb5f1f05742b6c5bc4793767db253dbb3aafa3acc2ca50d785a208"
+    },
+    {
+      "file": "electron/radio/browser.js",
+      "sha256": "3439a994c2bb1063fa9ba64e9c3f7cf1f601294f3cbd2dd1dddc5e544e340568"
+    },
+    {
+      "file": "electron/radio/catalog.js",
+      "sha256": "edb736979345a15e28f1a70c891be3f05e421f18cc05ec268bcd0ac6687ef6ba"
+    },
+    {
+      "file": "electron/radio/metadata.js",
+      "sha256": "933834c3594902f161617761e4489083a12dc71f5218df5794ae542208ecc58c"
+    },
+    {
+      "file": "electron/radio/nowPlaying.js",
+      "sha256": "d485b05a909c6b5b6cb17af641295fdaf96c40385451cfd5a90141b769c82964"
+    },
+    {
+      "file": "electron/reviewEclipse.js",
+      "sha256": "4d2250609e2c022839ea09a110070d568b225e01bf3acdd77de1508f19fa7d7b"
+    },
+    {
+      "file": "electron/reviewScan.js",
+      "sha256": "8e8a56533f0dcea63b75e51fd78cb4a876acd13bdbf1b785f57fe9ae779fe02c"
+    },
+    {
+      "file": "electron/reviewVisuals.js",
+      "sha256": "aa804515d584e14701bed298eaede216f66cc9f1fa87abd5d7e173179c0b3933"
+    },
+    {
+      "file": "electron/reviewWelcome.js",
+      "sha256": "871d45e532e2ae19d9e56eb83dfa6a4165c02923bc20b7e0224cd3dcd78f42e3"
+    },
+    {
+      "file": "electron/security/secrets.js",
+      "sha256": "a73e4dab556739d7935ad91ac616238fbbacebd808e20e89dc35ae27bd9e1106"
+    },
+    {
+      "file": "electron/startupProfile.js",
+      "sha256": "31f0d9db6ea505cd279197d860c6bedfa71bdba593bffcdb35f3a51a232c2094"
+    },
+    {
+      "file": "electron/storageLocations.js",
+      "sha256": "8b57698f5da160a178082ba371bde2188cce4876ad3355c5f17ffd85ea9c6b12"
+    },
+    {
+      "file": "electron/syltEncoding.js",
+      "sha256": "a285b86f5559fabfe865187f4541f1eb5e2ec98096750ca01ef45f1d864d93cd"
+    },
+    {
+      "file": "electron/theAudioDb.js",
+      "sha256": "4b8626f4cc217bb271ed98809507116f27e016c3817d2dc50ebb333f2d7009aa"
+    },
+    {
+      "file": "electron/trackErrors.js",
+      "sha256": "ec4025954f4707108d27f2a18374efd883d77d5b43fe6d534826f42af8ae80c7"
+    },
+    {
+      "file": "electron/updaterInstall.js",
+      "sha256": "6879af91895266c2291857bee6950e2be15f014861ea9b2a722716ac5bdd464c"
+    },
+    {
+      "file": "index.html",
+      "sha256": "865a254b86468ddae2c3e0616ae6fc82e7b583941561c83ac8e02ab969eca071"
+    },
+    {
+      "file": "native/audio-output/README.md",
+      "sha256": "dafcd5191916d9c6835592b2135d787dca76fc85e2e072c93350bbd1822d713c"
+    },
+    {
+      "file": "native/audio-output/binding.gyp",
+      "sha256": "ddef0e68a59902ff1b77b28b8c34e0a5672639340f2f0dd0cb3f328007577baa"
+    },
+    {
+      "file": "native/audio-output/output.cc",
+      "sha256": "0d47448ec488ca8a06564553796a7d11a28c7bbd3103f745f28b2727fbca2475"
+    },
+    {
+      "file": "native/audio-output/vendor/LICENSE",
+      "sha256": "457f1b500e0adf6bc059edddfa78a2f62012e7c3bb43476c20e0bd23b25ba0eb"
+    },
+    {
+      "file": "native/audio-output/vendor/miniaudio.h",
+      "sha256": "7e4f3f13c8fe66df2080ac3dd12a89193e3c2463cb7f067c798abd7331cd8ee6"
+    },
+    {
+      "file": "native/audio-output/wasapi-exclusive.cc",
+      "sha256": "c9099fc410a14283620f2a8309f74a3d01fc61d4d0f26545b5621d6a752cd4fa"
+    },
+    {
+      "file": "native/audio-output/wasapi-exclusive.h",
+      "sha256": "5ae899e7c9e885d31e28a93c1fd27a5be532ba8d4e0a57f33ba31127a21f537b"
+    },
+    {
+      "file": "native/haptics/feedback.mm",
+      "sha256": "6454aea7cab01448f5110f6f21421d077901cea0a02d116d4455ebfc79a14b01"
+    },
+    {
+      "file": "native/smtc-bridge/Cargo.toml",
+      "sha256": "b22b6aea5e490567b4b630a385e24054c8aece9e7da7e898e2c12e9bb74493ec"
+    },
+    {
+      "file": "native/smtc-bridge/build.rs",
+      "sha256": "fcbd1ff3f627a7553fa1704dc6f558998daff8bc256015c37aace62cc49ce584"
+    },
+    {
+      "file": "native/smtc-bridge/src/lib.rs",
+      "sha256": "748b3d97e4d0835f6a71cd107d9224c5e58845cfc34060f1a2ed2ed8e62f1039"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "bb438ec826861174097f29f595ca40ab56e5b95dff956b4c278869d4dbe84ffa"
+    },
+    {
+      "file": "package.json",
+      "sha256": "7fbf36333066452addb665a7e75d2dbbded6501b112b85206232b8b2fe2c1420"
+    },
+    {
+      "file": "postcss.config.mjs",
+      "sha256": "1582d0ec4a0842b0372235bd6a4dad0f9d3b202c2006c90277fafb4b89ce6d79"
+    },
+    {
+      "file": "public/HammersmithOne-OFL.txt",
+      "sha256": "ec35f707bd2b7bb69d2f732e9a965103b7c5888eca9fab71d4a6a7d64f03856c"
+    },
+    {
+      "file": "public/HammersmithOne-Regular.ttf",
+      "sha256": "6c684c4e9555f423191e2e32b5a0708072a5f230c0626d320ae07e627fa1e8ad"
+    },
+    {
+      "file": "public/arrow-left.png",
+      "sha256": "090ba0c7948b61430b8c474f13897a3ca9d9ee41142502d8b71809b2b157a8de"
+    },
+    {
+      "file": "public/arrow-right.png",
+      "sha256": "4bdfee86d418dae5cc10324159a1ed1b2fe416226a0f05e4f1ac158b48cf2d02"
+    },
+    {
+      "file": "public/branding/Moonflower.icns",
+      "sha256": "7216c2b54390615515347af4388da5669ed38b99b3c800c852effb14eb44c3cf"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_128x128.png",
+      "sha256": "374d9d68e058786951c64afa868f5af165978bc91ca0b5265e11b4dbbce34155"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_128x128@2x.png",
+      "sha256": "8b4358f0ac5bcdfe5a10173a276c78f60d8dabd644882583e0e8383bbe998750"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_16x16.png",
+      "sha256": "34b6d9a935749aaaebc3fb175ad55c645dd473d44c57aa76429a0fef4e240d94"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_16x16@2x.png",
+      "sha256": "b93ed22ad2c373bab1232aef5c6b477702e3bc0e96cda6fc1080e156e8349a9f"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_256x256.png",
+      "sha256": "8b4358f0ac5bcdfe5a10173a276c78f60d8dabd644882583e0e8383bbe998750"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_256x256@2x.png",
+      "sha256": "14d082d5858e7f574ef84707a9317d981d5646ffd8367ee4c65208611cd0c256"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_32x32.png",
+      "sha256": "b93ed22ad2c373bab1232aef5c6b477702e3bc0e96cda6fc1080e156e8349a9f"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_32x32@2x.png",
+      "sha256": "e9c98d63286ad50786eb802181a47510f27cd7624e2f0451e0287f78aaeb7bb4"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_512x512.png",
+      "sha256": "14d082d5858e7f574ef84707a9317d981d5646ffd8367ee4c65208611cd0c256"
+    },
+    {
+      "file": "public/branding/Moonflower.iconset/icon_512x512@2x.png",
+      "sha256": "f822753974a0256ef41408eeb29b000b04770a30d758498c075f7b6c940c547e"
+    },
+    {
+      "file": "public/branding/moonflower-original.svg",
+      "sha256": "74a0518c21899017717f6fb17fb18de2cd58d49277f545867b03803f00ccdd2b"
+    },
+    {
+      "file": "public/branding/moonflower-source.png",
+      "sha256": "94e715de1868cc78b29076b3b0cde711850b893983d2daa750571c4e83423f4a"
+    },
+    {
+      "file": "public/fallback_nopfp.png",
+      "sha256": "85af4d9f2a4090ee5770f89f5cbcf151a06d22dc3b8b86d68161482b20470465"
+    },
+    {
+      "file": "public/heart.png",
+      "sha256": "157e22d8329481e792375748ffd54886bb16a12e7bf43ac6d19c75f08ad15d77"
+    },
+    {
+      "file": "public/icon-192.png",
+      "sha256": "69fbefc2d1e32c6bed0376bfed990d5507b068702e0f5394a50f4e072c2bbb98"
+    },
+    {
+      "file": "public/icon-512.png",
+      "sha256": "14d082d5858e7f574ef84707a9317d981d5646ffd8367ee4c65208611cd0c256"
+    },
+    {
+      "file": "public/lokal-cd-source.webp",
+      "sha256": "1cc34114b178d7983dbfc8d5b4418769f22254237d542c101fa2c7cd74a5c7c3"
+    },
+    {
+      "file": "public/lokal-icon-sticker.png",
+      "sha256": "f8fb0bcf6559c4cc6b38ff0337e1a1319dcb38701327eb421b6e1643a55dbee2"
+    },
+    {
+      "file": "public/lokal-icon.ico",
+      "sha256": "565d128125e40a318f2a83ca14c4a40b8f15641ab52e1328e615705c16fa244c"
+    },
+    {
+      "file": "public/lokal-icon.png",
+      "sha256": "14d082d5858e7f574ef84707a9317d981d5646ffd8367ee4c65208611cd0c256"
+    },
+    {
+      "file": "public/manifest.json",
+      "sha256": "32a0388727f63e68a0ca8f23e69e7f3be939052bf08ae0c7df4215dec86b4f86"
+    },
+    {
+      "file": "public/moonflower.ico",
+      "sha256": "69b4430b9ddfbb8713e3c0aa12fdc17e51e5bd3f1923c6f46b15311c8e5d59ce"
+    },
+    {
+      "file": "public/moonflower.png",
+      "sha256": "14d082d5858e7f574ef84707a9317d981d5646ffd8367ee4c65208611cd0c256"
+    },
+    {
+      "file": "public/pause.png",
+      "sha256": "2f7009b5235b83bc8e7a1910dd0ad767aff06ab6c3f1d9fe68d378f368ea946a"
+    },
+    {
+      "file": "public/play.png",
+      "sha256": "755d7dd58234d561b59a4a0eee002eb2b90061cb3983bf60b29666c0776d00aa"
+    },
+    {
+      "file": "public/remote-manifest.json",
+      "sha256": "dfeda4143a24f9ca28c8cd5a03e1851207f8cecf09f2ef571146bdfbd2773176"
+    },
+    {
+      "file": "public/remote-sw.js",
+      "sha256": "870df4909dda2931ff8d6ad143ae69e8d7811b915444280c2580de74a774888d"
+    },
+    {
+      "file": "public/remote.html",
+      "sha256": "dd0a9acbebbce348a6b0a12149d4c78f11dce816e31bb07efc37f406dbea1b58"
+    },
+    {
+      "file": "public/silence.wav",
+      "sha256": "71d93ef76e5ff6087d522277e83309f1d8d790e9b756324dec73d216ea57cc75"
+    },
+    {
+      "file": "public/sw.js",
+      "sha256": "e7197bba77445e88373907e262c3eff98ce0feb5ae81842ed02897057c294aeb"
+    },
+    {
+      "file": "radios.json",
+      "sha256": "a7ca72f848105649dc08d67946aa70bfdc8f7ed0eefb96b9084d693a2ccc8046"
+    },
+    {
+      "file": "receiver/icon.png",
+      "sha256": "b9afa21189a8b3a0fca5ad83e9fdc026c428164c964ef1464a5019657fbe1c5d"
+    },
+    {
+      "file": "receiver/index.html",
+      "sha256": "1b13244439676935175fd05a429b12df757a9dc09c40859bf90e17a59adf3257"
+    },
+    {
+      "file": "receiver/preview.html",
+      "sha256": "b061877cc1c272a5364059838e914a66f35d13c54754c50a3c35779503eeeca8"
+    },
+    {
+      "file": "receiver/receiver.css",
+      "sha256": "f7b14d1cb5e635f72e0fff49c77b7f0a713682ebfc69df72bb2466cc5bc8b1ae"
+    },
+    {
+      "file": "receiver/receiver.js",
+      "sha256": "b9413e0e93e169b97f725d39bb2138bb19d301bfc548ae196aff04adcce1121f"
+    },
+    {
+      "file": "scripts/added-date.test.mjs",
+      "sha256": "67450eb32424eb3a67175ecba476207ebc2e78b014ad7b737e183801ea8c9de0"
+    },
+    {
+      "file": "scripts/addon-brand.test.mjs",
+      "sha256": "dfef748f1ee7e852d13e78ba7b89e8fd1333272d6f233734a2ba72b695cd3f14"
+    },
+    {
+      "file": "scripts/addon-catalogue.test.mjs",
+      "sha256": "be7b02e41ee64dbd6bd1d7c82374ab2ca6e383da2b888270cb24b0a3f34bda44"
+    },
+    {
+      "file": "scripts/addon-details.test.mjs",
+      "sha256": "b44ba65d29c88d0c03a42790f88bad4366de0e1f2d6710c49680f1dbb7ef1e1a"
+    },
+    {
+      "file": "scripts/addon-verification-playback.test.mjs",
+      "sha256": "945c9c57816bc79fbee401f50612bc5a1fcfd5a2cf38b7d5ad725ffd14d42f39"
+    },
+    {
+      "file": "scripts/addons-settings-install-key.test.mjs",
+      "sha256": "47e2589b0d9554e78aabbae7f9c8aeba5387692cae6331c3ee311321014a2d7b"
+    },
+    {
+      "file": "scripts/alac-codec.test.mjs",
+      "sha256": "0232f67428438c0a598fdb6bcecffc342c5a8706c44e644f07baf7f2fc97c844"
+    },
+    {
+      "file": "scripts/album-full-artwork.test.mjs",
+      "sha256": "d66cc91a2e66b7c65e430c2f2a7d44d080baae13cc7d521cad3726e4598f8d9a"
+    },
+    {
+      "file": "scripts/album-release-refresh.test.mjs",
+      "sha256": "f31f12aca6fc6170dfd5e4381203a193607340912d645b3b4039dda1c62e4bf0"
+    },
+    {
+      "file": "scripts/amazon-independent-artwork.test.mjs",
+      "sha256": "9e8ae095208add06e5e44bece6373158875b9cdbd2629596125895eca30882b7"
+    },
+    {
+      "file": "scripts/artifact-lock.cjs",
+      "sha256": "ed5a9f9ea32bdb76feb8facdff48319b109a5dd1413966a6b8daef4e0a0b4a8e"
+    },
+    {
+      "file": "scripts/artifact-lock.test.cjs",
+      "sha256": "931f84e838485e72e1eaf7d8c10fde52251893d9d70c5572d5a691fb6a81a6d9"
+    },
+    {
+      "file": "scripts/artist-id.test.mjs",
+      "sha256": "c487e264bbe8fbd3a6bcdd18cc0f9dab4168629d2ff9a6a708f02c1caa156baf"
+    },
+    {
+      "file": "scripts/artist-media-file-url.test.mjs",
+      "sha256": "54034f3111368a5ddef7731e9db6eb39a4bb798bbedbd0b988678f1f21c115ac"
+    },
+    {
+      "file": "scripts/artist-metadata-rescan.test.mjs",
+      "sha256": "db6cfbc07c752c102d620f215a77a9c455c163605c3dd87a31e7e81572f2f17e"
+    },
+    {
+      "file": "scripts/artist-plays.test.mjs",
+      "sha256": "85daedc33c114b8887d67bd41099187be186e5a41653cd8d4ce260671c9d800c"
+    },
+    {
+      "file": "scripts/artist-roles.test.mjs",
+      "sha256": "babec3ad23004f5c0f79ae4c7dbe6ebdb2a858605ffed6364d90851f54d0d66e"
+    },
+    {
+      "file": "scripts/artist-search-result-keys.test.mjs",
+      "sha256": "787d8b2ed4b1fff241eeecddc4af78add257dff322ef1e5c10f551a51d9d2fde"
+    },
+    {
+      "file": "scripts/artist-split.test.mjs",
+      "sha256": "33afc1ae37952999b1fb27c59fc23eb3cd53c3e6e57c39d820867a69e0c1dde0"
+    },
+    {
+      "file": "scripts/artist-visuals.test.mjs",
+      "sha256": "f6b0941857f8571c904e4ae1205cc4fb3c13493281923e4f6c894dc39776e249"
+    },
+    {
+      "file": "scripts/artwork-download.test.mjs",
+      "sha256": "572154aa735e1fcd7e673f186167e7ae89fcf62c36315dfbe9b9a49e38c11f97"
+    },
+    {
+      "file": "scripts/artwork-quality.test.mjs",
+      "sha256": "c446cecc1eef1c33f0161b38235d59d94517a7e9769ba02c98129078f4f63510"
+    },
+    {
+      "file": "scripts/artwork-repair.test.mjs",
+      "sha256": "a8a1235cd47bbbe47ae5bdc58115c2f9738f4c92d96ec8c53a2df391904abeb1"
+    },
+    {
+      "file": "scripts/artwork-thumbnails.test.mjs",
+      "sha256": "08677bb3cf1a06f2829b3c80df4b832638784229fb9e4563afac4649bad9c6b9"
+    },
+    {
+      "file": "scripts/assess-quarantined-release.cjs",
+      "sha256": "448b6c898f56094bf1a92dfa7ffd30d141480f860da7544e0542f783a40034ae"
+    },
+    {
+      "file": "scripts/atmos-codec-help.test.mjs",
+      "sha256": "4ac78393ebad59561975a04b974f47c7130a1c4b2d6e4f3f66a4889ba36d728a"
+    },
+    {
+      "file": "scripts/atmos-downloads.test.mjs",
+      "sha256": "ccf6afe8accd8230b033b893d9dbdedf033c8f31797767691fcb33d40aa5d089"
+    },
+    {
+      "file": "scripts/atmos-library-quality.test.mjs",
+      "sha256": "9d3a314eaa5bfb2720d019d42aeb9ceef888b3e60b5869bef8bdf93671866e3c"
+    },
+    {
+      "file": "scripts/atmos-output.test.mjs",
+      "sha256": "42252a55c28f3304d09e13fbc50a581a3c63f1a6db8670cdb6819b986cf249b7"
+    },
+    {
+      "file": "scripts/atmos-stereo-handoff.test.mjs",
+      "sha256": "9bfc32c2def86ec49fcd9d08850b7cb7bd9561525dac482709d41e76ebc1e1a9"
+    },
+    {
+      "file": "scripts/atmos-transfer-progress.test.mjs",
+      "sha256": "0685c468791302bae8864ac0b41d8ac508f18d8fd6b8384cd7d886295dcc47a5"
+    },
+    {
+      "file": "scripts/audio-output.test.mjs",
+      "sha256": "98f14745edfeeadac46c785d62d78eb0403df201724d392a1dd30fab3535140d"
+    },
+    {
+      "file": "scripts/automix-analysis.test.mjs",
+      "sha256": "e734fec0312756fe1006240ccb63c77eb802e7eda17a9f3441d764c4086b1c14"
+    },
+    {
+      "file": "scripts/automix-decode.test.mjs",
+      "sha256": "bc16e7d3b233933ca713103abb5bc2adf65e1efd52993a1fa30a0a40b98f026b"
+    },
+    {
+      "file": "scripts/automix-export-stems.mjs",
+      "sha256": "73b70688671a3d3eadb365d44aea53f27c1b7f1032ca5f3cfbaa7a4a67e1c47b"
+    },
+    {
+      "file": "scripts/automix-file-cache.test.mjs",
+      "sha256": "472debde150fd4b364201937bf608c02324b7dc0692e48f8379834ae2de46ecf"
+    },
+    {
+      "file": "scripts/automix-import-cues.mjs",
+      "sha256": "737f83e5f3c7478292d2180f5f77b28328953eb2f0ac644b24a0a0c0649baf90"
+    },
+    {
+      "file": "scripts/automix-model-cues.test.mjs",
+      "sha256": "e2c9e3b24c6a7988df818be1896c5c8b5373bb0605698d9975bcec43c333e9c3"
+    },
+    {
+      "file": "scripts/automix-plan.test.mjs",
+      "sha256": "a0159982a8a068502f653fef2d06a21eceb0e3b7cb8a4dee718c97337135eac0"
+    },
+    {
+      "file": "scripts/automix-stem-live.test.mjs",
+      "sha256": "171e67c4fc212267c3022dc18fed4e9154630ab5149a2fa7a8a3eb9214fc1fe3"
+    },
+    {
+      "file": "scripts/automix-transition-clip.mjs",
+      "sha256": "c8acd4bf564dd671088f7de5f8845838847f8fc13483561f62e29ba49089c613"
+    },
+    {
+      "file": "scripts/backup-import-replaygain.test.mjs",
+      "sha256": "94559caaaab6ab84c68d4d43716725760560c53edd0320af4a8d436e8b3e3c28"
+    },
+    {
+      "file": "scripts/brand-icons.test.cjs",
+      "sha256": "58b410e44c0a2ee4fb35914bb928e2679ab866c15bc75948d3bb483fc6851c26"
+    },
+    {
+      "file": "scripts/browser-performance-settings.test.mjs",
+      "sha256": "55651e2e7ef2e085122f55473c0aff74ad04fde98f0d04d91206612905ad9e2e"
+    },
+    {
+      "file": "scripts/build-haptics.cjs",
+      "sha256": "fcb349c050aba2db2f87cc7baf4526c4a09d3ec15933fcf4c80731aba091a4bd"
+    },
+    {
+      "file": "scripts/build-webview2-signin.js",
+      "sha256": "504d3974383d84d803dde1564c014856cd1f1fca903bc75cfcdee7ceab7f7da3"
+    },
+    {
+      "file": "scripts/cache-limit.test.mjs",
+      "sha256": "7d0dd73564b002e709a84c66f9b5c070366cec0270bb5b1053e5ea30210d5891"
+    },
+    {
+      "file": "scripts/cast-controller.test.mjs",
+      "sha256": "9f570b3a147e76afcb39681a1db18baf6ef81cb2fb186a5a36758381455da723"
+    },
+    {
+      "file": "scripts/cast-discovery.test.mjs",
+      "sha256": "09df28bf007016586600b0c83eb53b06261b21754ad3ff48748055a9298192c1"
+    },
+    {
+      "file": "scripts/cast-media.test.mjs",
+      "sha256": "0b0d0c77db315f629e7e6256a4f9e4d76e9d1e795ab3a9b490d75b195615c5d4"
+    },
+    {
+      "file": "scripts/cast-protocol.test.mjs",
+      "sha256": "a0e25eeb05fbca1f552dfb913016c0b450b6cd615c83a5901d12bbdcccff6351"
+    },
+    {
+      "file": "scripts/cast-window.test.mjs",
+      "sha256": "319167749cfada175dbab94bcc0db162a620bd0b1606a6f4be196cfc769a3359"
+    },
+    {
+      "file": "scripts/catalogue-quality.test.mjs",
+      "sha256": "d623865ada3ea87a52556de499ba2a7bd92813686384c151139cfb22be5a5403"
+    },
+    {
+      "file": "scripts/check-build-natives.cjs",
+      "sha256": "6b7c5772d685f3819f7182c206bfe1a92d401cf13404d43a2a584c58e014b99e"
+    },
+    {
+      "file": "scripts/check-electron-syntax.cjs",
+      "sha256": "6fe9f16e1f320c2330fe1a04532eb6e63a14ad0f802fc9b9081848c5a9e6392a"
+    },
+    {
+      "file": "scripts/check-linux-sharp-appimage.cjs",
+      "sha256": "fbe5cc68fd59b01448e892afd3f3761c116dd690b7b36072b0429f0b42e66b95"
+    },
+    {
+      "file": "scripts/check-linux-sharp-appimage.test.cjs",
+      "sha256": "c806c907eee434ccc3b349d2fea5610decd6c73cd699a5be0bfeb40f396a5b22"
+    },
+    {
+      "file": "scripts/collect-eclipse-evidence.cjs",
+      "sha256": "f5f0ea87dba6d73538653f24dbfc142e5208dbaecd47156776ea3015758965fd"
+    },
+    {
+      "file": "scripts/collect-moonflower-evidence.cjs",
+      "sha256": "9c9c0d188477161f3390ed40ebaf079b001dd590957afa1d631d5a5fb37ecb6d"
+    },
+    {
+      "file": "scripts/collect-third-party.cjs",
+      "sha256": "1fb817c661cc3c669aad35cc6c9943ac3db1f19cf5fb7d054722304488fb67a1"
+    },
+    {
+      "file": "scripts/cover-flow.test.mjs",
+      "sha256": "92c742e41f013aca3a58fa651aba4ebf3bcd82dfb7e2d302859e530b0e4c6338"
+    },
+    {
+      "file": "scripts/cover-mix.test.mjs",
+      "sha256": "820413fa4a88b8d91bb105f529938f0996f531deea186a09f6d325bb705aa6d5"
+    },
+    {
+      "file": "scripts/crossfade.test.mjs",
+      "sha256": "ce14be00b76865c9208f70d1354c1ce37ec8b14478dd372db5e39239969631cf"
+    },
+    {
+      "file": "scripts/csv-addon-downloads.test.mjs",
+      "sha256": "ceed0378f179f597d0cd39b6df15c3c3a4d031d60e281db0a215dd77ed598259"
+    },
+    {
+      "file": "scripts/csv-playlist-import.test.mjs",
+      "sha256": "7e8dc9ea77d6659515227976ce87d296e485f5549e70de96afea2f7a20d5ceeb"
+    },
+    {
+      "file": "scripts/deezer-playlist.test.mjs",
+      "sha256": "3e561947da05b9e649353ef7bb42c792a97af72b7ff6744c0084e66880aa1d10"
+    },
+    {
+      "file": "scripts/desktop-background-lyrics-port.test.mjs",
+      "sha256": "e06d71e40c7653d624af4db0a91c4b0c58fdb83bda55f34afb70becc1e2e7df2"
+    },
+    {
+      "file": "scripts/desktop-link-playlist-reconcile.test.mjs",
+      "sha256": "47fbbda6f5bc7066b283db4d70c4298dfa72502876b93c33dd8623bcb86dc96b"
+    },
+    {
+      "file": "scripts/dev-app-launch.cjs",
+      "sha256": "572130b50844518c3a5b8c891ef2838cf645778077f3454b9c8b9631439777a0"
+    },
+    {
+      "file": "scripts/dev-app/main.m",
+      "sha256": "69d424a4c567be55dcaed6f90bc4bd86deb6824c19034b5aca121c383b2d2f5b"
+    },
+    {
+      "file": "scripts/dev-isolated.cjs",
+      "sha256": "8fb587b18697f9abec752c2636ce6f8629d1e95f6ca8073e3101d54a18f656ce"
+    },
+    {
+      "file": "scripts/dev-isolated.sb",
+      "sha256": "fa47e906c0117da46e4acc56fcf502f733600b460d28bdce4a3e6d74b83a09ee"
+    },
+    {
+      "file": "scripts/device-local-search.test.mjs",
+      "sha256": "3fcf5008256e3e30302aa3a39b5eefc75ceb8f84470ff03f7cabe12682705f76"
+    },
+    {
+      "file": "scripts/discord-presence.test.mjs",
+      "sha256": "dc9e7dd8ad134c775278a5969ea29e240db96057fb61b3005b8ef45f0c06c85c"
+    },
+    {
+      "file": "scripts/discovery-catalogue.test.mjs",
+      "sha256": "6d232f2fd438b37bcedeaef8882671bc78e8d77c18f78920b2af17e9fa9e19bb"
+    },
+    {
+      "file": "scripts/discovery-media.test.mjs",
+      "sha256": "fef6eebcaf9af7b8b508992490659f4715ba9bef90902bd885d3aa8d5c37a138"
+    },
+    {
+      "file": "scripts/discovery-resolution.test.mjs",
+      "sha256": "941174751cec9b8dfb14b2bdaea4bf7e8d224af6c41b87e716d5b1fb403d2238"
+    },
+    {
+      "file": "scripts/discovery-shelf-customization.test.mjs",
+      "sha256": "d707564936a5a49d6b2a2a16fbb8f9ae6104417717633b9c39839b3c3cf4529a"
+    },
+    {
+      "file": "scripts/discovery-video-ui.test.mjs",
+      "sha256": "c8eb330db39ecdd5b74b8c48fdc46f6076d8577f6bf20235284ab341a0ef2961"
+    },
+    {
+      "file": "scripts/download-adapters.test.mjs",
+      "sha256": "66dd4e42237fc13b9cd1bebd96ba453b2122ef76f5621578732b7ee5c859c034"
+    },
+    {
+      "file": "scripts/download-addon-pacing.test.mjs",
+      "sha256": "a104fe45220c94358924404e0a821e450ea14dc40069a0c92630ba02ba1af631"
+    },
+    {
+      "file": "scripts/download-args.test.mjs",
+      "sha256": "5d6ecb22839de6df167a489e18fc6e65edbc00f6dbefb00a73288f8f69ae142f"
+    },
+    {
+      "file": "scripts/download-cancel.test.mjs",
+      "sha256": "3580fc553d6565dac7fe27cbe26ab330b1b1a78d68ad7c2552245c5a145fd302"
+    },
+    {
+      "file": "scripts/download-cover-quality.test.mjs",
+      "sha256": "7558bdf14847847e463cebdecd262b1cc859004efa0e8a043d376ff8d6c76498"
+    },
+    {
+      "file": "scripts/download-errors.test.mjs",
+      "sha256": "47bb249d60870ea0a490b37fd7d8a41db26d089b1af50e9ac08d854b9c307a48"
+    },
+    {
+      "file": "scripts/download-folder.test.mjs",
+      "sha256": "e7721dba8e2b8f927c5cc5952eb69e9ad28ca47e28cd13fcf22c1852dd934d7f"
+    },
+    {
+      "file": "scripts/download-library-sync.test.mjs",
+      "sha256": "c6c287cf5a159540fff4d2726ff95d960e2dccf00b4c2c32457779f539701f10"
+    },
+    {
+      "file": "scripts/download-upgrade.test.mjs",
+      "sha256": "2b4146cf466fe56dcc75a482696227bd5e9c822a48b665893022251329ff3dd1"
+    },
+    {
+      "file": "scripts/eclipse-window.test.cjs",
+      "sha256": "900f4f397ffb9b40a56791064db145e5bba34a56ead010bfc558968c7660f941"
+    },
+    {
+      "file": "scripts/eclipse.test.cjs",
+      "sha256": "85fcf6117c9af258f2835356e33dfdac420bf8f36185188656d42444a367775f"
+    },
+    {
+      "file": "scripts/electron-net-fetch.test.mjs",
+      "sha256": "5f1ed0f6e617ee34b5f8238b87f76826f6397828a9002bdf21b026b7e09c21ac"
+    },
+    {
+      "file": "scripts/enhanced-lrc-background.test.mjs",
+      "sha256": "b2960efb63ab242d1ee49e718c3a37f477abd086603866ad40a544dee46249aa"
+    },
+    {
+      "file": "scripts/equalizer-port.test.mjs",
+      "sha256": "e5826efa559254098ecb428b96c9c052ab7dfdf75894d04621a44b3be43c5981"
+    },
+    {
+      "file": "scripts/export-public-source.cjs",
+      "sha256": "63621c3e5b62dff3618973d76805c452ef269c9effffaff793e51674079a2872"
+    },
+    {
+      "file": "scripts/external-tools-startup.test.mjs",
+      "sha256": "987e12e135cae1e027a40e8f41da5c44860b56f04501044d50d5e3411812a572"
+    },
+    {
+      "file": "scripts/fakeCastReceiver.mjs",
+      "sha256": "daf1c1dc5e3f3c393b281679e04cff2e0f039b2015af158f95b0ed916a284ec0"
+    },
+    {
+      "file": "scripts/fallback-artwork.test.mjs",
+      "sha256": "736c78073a9f035050b4da9476d4b1925f86243517d28ff86b3e72bba0d1cca1"
+    },
+    {
+      "file": "scripts/file-artwork.test.mjs",
+      "sha256": "b8a27a32c79fe55f49eb181548aa109739d44ffc01f9bdd2d81d4eb0be791e58"
+    },
+    {
+      "file": "scripts/file-tags.test.mjs",
+      "sha256": "97ddeabfa893a4936379dc0a888bfe4e6982fe1f3f9a8c8dc81f016302af3bca"
+    },
+    {
+      "file": "scripts/find-on-sources.test.mjs",
+      "sha256": "3723adff5e7a445dc15057c65fcf4ebd0d4e28a08324d87e5f9054449f2116d8"
+    },
+    {
+      "file": "scripts/flac-playback.test.mjs",
+      "sha256": "8c83160d0ca2aa280b04d0ca8871017f3f9eb71fad2bbde95b49ca20d5c3ff6f"
+    },
+    {
+      "file": "scripts/flow-mood-online.test.mjs",
+      "sha256": "4b722298127c1ee48b60ddc9d75e99079498b4598de4d87cc0da8b48f6c44b04"
+    },
+    {
+      "file": "scripts/flow-online.test.mjs",
+      "sha256": "9e35515964965db5e11c6660985cd1adbcd1fdc396885699cb409c6904e1b811"
+    },
+    {
+      "file": "scripts/flow-playlist-online.test.mjs",
+      "sha256": "ef7eb542c321dd457c3b2602a518b5a92a986709ccef9593965fb604129cbfd1"
+    },
+    {
+      "file": "scripts/flow-session.test.mjs",
+      "sha256": "94208144623922c7a1e4e95d14428bfc486c94a2b4819f664c3b5ee39fcf4a1c"
+    },
+    {
+      "file": "scripts/flow.test.mjs",
+      "sha256": "e9c0e4a6dab417b9408b9132d2d9e39bc6709394554705f264fe0865836eeda7"
+    },
+    {
+      "file": "scripts/followed-artists-filter.test.mjs",
+      "sha256": "099b65f61ac401f7473b299f1419da8b3fce4cb373edac6453cef04b5fbceac7"
+    },
+    {
+      "file": "scripts/followed-artists.test.mjs",
+      "sha256": "38b1cca4a2891d5fba12fe9184014b2785faf6d83267d97d47853e070a20f7e4"
+    },
+    {
+      "file": "scripts/full-resolution-quality-tags.test.mjs",
+      "sha256": "9c027f364270d46e056433c308070e4dc7c4b1779d8f0e478f0f9b4abff4f75f"
+    },
+    {
+      "file": "scripts/fullscreen-appearance.test.mjs",
+      "sha256": "31b53397b36cba4a17a8e0480d9cbaca7133314cd704f3f719299cd8ac5fabee"
+    },
+    {
+      "file": "scripts/fullscreen-lyrics-layout.test.mjs",
+      "sha256": "a5ad8c394feb104640c8148b5dcfd16985ef3e09cde0d2a206804d5514564c64"
+    },
+    {
+      "file": "scripts/fullscreen-sleep.test.mjs",
+      "sha256": "07ca9399fbfd6f6b91a2a0328de101ab1ac5bfcc45b2897c7d118b970e504957"
+    },
+    {
+      "file": "scripts/fullscreen-visualizer-settings.test.mjs",
+      "sha256": "7275d7642a529cc439c1139e043083407f5e730512c998574a18be064f4763ea"
+    },
+    {
+      "file": "scripts/gapless-playback.test.mjs",
+      "sha256": "3ae168735868341b1f3622cf3b4524409d7bf5b8837c47880adeb139f05d6f8e"
+    },
+    {
+      "file": "scripts/generate-appx-assets.cjs",
+      "sha256": "e81d47f868f505e4893b00c5baf10985e6d3ce50f8646ae9b9559d6cfb704f58"
+    },
+    {
+      "file": "scripts/generate-brand-icons.cjs",
+      "sha256": "b3181f9a1c3e4ba75321d3919ab4fe7ce999829a686130e41bc1a4caae0fdd93"
+    },
+    {
+      "file": "scripts/generate-moonflower-icons.cjs",
+      "sha256": "a2544e5f40a1820bc6e34bf03728d7f17350b36e2b56263b294186aa4f4b11bd"
+    },
+    {
+      "file": "scripts/genre-cleanup.test.mjs",
+      "sha256": "87a9a4fe01a609c166699112f2a0fa35b090d503ee0e0f5080d4d5805c10bfb5"
+    },
+    {
+      "file": "scripts/genre-playlist.test.mjs",
+      "sha256": "892dd2ae88ad11bdb9d76abc2ff01869a4b460f6475cff5dda8ae4605c65832e"
+    },
+    {
+      "file": "scripts/ghost-downloads.test.mjs",
+      "sha256": "3bc08c35e4abc6b199e6512fbdb748b7784ae2e12f6323fb05e9ab209ab2f170"
+    },
+    {
+      "file": "scripts/global-catalogue.test.mjs",
+      "sha256": "5dd9c7977eac52ce2a17522f0f47c0fea2a5735608e0c2c54e93ec1a05f82a97"
+    },
+    {
+      "file": "scripts/home-cover-choice.test.mjs",
+      "sha256": "0d0361b2464200d65b253ef992b31da6b4ec6f956631a21466142dc054bc6ef9"
+    },
+    {
+      "file": "scripts/home-greeting.test.mjs",
+      "sha256": "a80fa548ea0c10a5c71ba1587234297eb3b949c11d10160c9549dd8265b5764d"
+    },
+    {
+      "file": "scripts/http-addon-atmos.test.mjs",
+      "sha256": "41fbe6bf083397fa41a3a689999ffa660408d096e99f5b32e5602e8859f07b55"
+    },
+    {
+      "file": "scripts/http-addon-auto-fallback.test.mjs",
+      "sha256": "b86c940ce5d9d2491eb69a740ce4d000fc4bff29fe04870226d7d35cd50248ab"
+    },
+    {
+      "file": "scripts/http-addon-network-timeout.test.mjs",
+      "sha256": "818820b0b08a177bc5b3ec53c38a98bd22e9918b543f7bfa04dc2036e7677dd9"
+    },
+    {
+      "file": "scripts/http-addon-signing.test.mjs",
+      "sha256": "946ba4ff7185a765a69311e18f05ec15f2a1a6532fdbe8a9b2b077ee54fab21a"
+    },
+    {
+      "file": "scripts/image-zoom.test.mjs",
+      "sha256": "e91adbc67ca49c2468b307702e647ad9ea6d481811f4c92b85a2524521af5895"
+    },
+    {
+      "file": "scripts/isolated-media-keys.cjs",
+      "sha256": "8231e29f1f6314584bccbc838abc93c27430fd7d24900aadbe5560071cb85749"
+    },
+    {
+      "file": "scripts/isolated-media-keys.test.mjs",
+      "sha256": "a38fe7f829ec4d7210c088fc438d71453352c0a4a476a9e51c720f66a7819bb9"
+    },
+    {
+      "file": "scripts/issue-387-cross-device-regressions.test.mjs",
+      "sha256": "df7eaa111ea55aceb453b41a18f17cbac0be1cfa63823a44e3b5a52de1290867"
+    },
+    {
+      "file": "scripts/issue-458-regression.test.mjs",
+      "sha256": "62c1a223f32dfd081eacb9e09aaa7db672f67e9e94150ef07c96162e3898b7bf"
+    },
+    {
+      "file": "scripts/issue-660-imported-elrc.test.mjs",
+      "sha256": "f10a66b2c77d277e9a69cf24b6832dd97313934aedbb80544e6e5a03ff70f5cb"
+    },
+    {
+      "file": "scripts/lastfm-discovery.test.mjs",
+      "sha256": "fc6b5afcd198705e2cc0fa95e06b23d792c8718f269fca7c7981085ac03e213d"
+    },
+    {
+      "file": "scripts/lastwave-desktop-port.test.mjs",
+      "sha256": "1810b868ac27fe7822f461ad2f4d9c61dbc092fad0182eae81660258116fc15c"
+    },
+    {
+      "file": "scripts/lastwave-diagnostics.test.mjs",
+      "sha256": "cd869d99b95cb8cb0e53c5c23c03c9326a5730e99d5c2b1291520e06c171f3f8"
+    },
+    {
+      "file": "scripts/lastwave-full-resolution-artwork.test.mjs",
+      "sha256": "79aee33caa9c391d752b60ef32a69d673e2e2fb5bf9c66550c6216dd14bb09ee"
+    },
+    {
+      "file": "scripts/lastwave-hybrid-cenc.test.mjs",
+      "sha256": "39b25e9860bee68e2a6ce4a8266730288ef1a27081106ed9e8da0252d358e609"
+    },
+    {
+      "file": "scripts/launch-isolated.cjs",
+      "sha256": "0f507587ccd03d7bb3e44e4b58f74c8f6846b2a7f9829fe674780a4d283ac3d9"
+    },
+    {
+      "file": "scripts/launch-moonflower.cjs",
+      "sha256": "76367329bfdedc0dc1971bf7420a4566f2be6c7b8fa83d867be9d9c1fc2648b7"
+    },
+    {
+      "file": "scripts/library-device-preference.test.mjs",
+      "sha256": "0924092e672465699184ebd4fb7a98546217071a94248e7138cebd819cf9907b"
+    },
+    {
+      "file": "scripts/library-duplicates.test.mjs",
+      "sha256": "fcb681028044e37a84b844e70b466094ff622ddbf99f25450b4ed68069cb6420"
+    },
+    {
+      "file": "scripts/library-folder-operations.test.mjs",
+      "sha256": "f9a79ae0af4de83c6a53cf77ad7c68e6348d581f2cdd01f8811683ad517829ec"
+    },
+    {
+      "file": "scripts/library-folder-view.test.mjs",
+      "sha256": "c0c7f124ca6e372ea32f55c9a54a630630774cb167648e749e1e6250b9abb1e2"
+    },
+    {
+      "file": "scripts/library-index.test.mjs",
+      "sha256": "b372ba6be769853a079522864b9d4f32a63ea8cb3e988253dd73696849397394"
+    },
+    {
+      "file": "scripts/library-search.test.mjs",
+      "sha256": "01d4e394ef9440e07131999d2275ae9bc42f535d393d1d7d538fe507c05b1bb9"
+    },
+    {
+      "file": "scripts/library-watch.test.mjs",
+      "sha256": "98905d5e609b0396838bc36d8ea27fdd5113135a0dfcb0b983c7a6e2bc6079b1"
+    },
+    {
+      "file": "scripts/link-info.test.mjs",
+      "sha256": "edbd3821636f4e3c8a4f0111da3503c31377b9542eb28908dcc38392c47e96d2"
+    },
+    {
+      "file": "scripts/link-upload-match.test.mjs",
+      "sha256": "89c8b2eb7d4a783eecbf8b6210ee95c0a2ea5923bc9cb65ecd1ec7431b4c2a0c"
+    },
+    {
+      "file": "scripts/loading-toast-persistence.test.mjs",
+      "sha256": "9598cea3b2a5acfcda198a7d762953924e14012d3e6ed45e368d438c0d557da7"
+    },
+    {
+      "file": "scripts/loading-toast-progress.test.mjs",
+      "sha256": "df585b932f57e543d717f37015deda5dcd63bcfd9284c1c66211471dd458328e"
+    },
+    {
+      "file": "scripts/localization-runtime.test.mjs",
+      "sha256": "b8127aac72e1fb408141087cdc2481368cf4a33445053fb4a2434468dec11036"
+    },
+    {
+      "file": "scripts/lossless-replacements.test.mjs",
+      "sha256": "8e53cafdd0b26beebb4f7b27cc2b929bc9d86dff4650bc0059930e83d817919a"
+    },
+    {
+      "file": "scripts/lrc-translation-lines.test.mjs",
+      "sha256": "141e277d7a214a3107fee4da748fe8d8744bb181f6eb7a8aba1a8af328bb29d5"
+    },
+    {
+      "file": "scripts/lrc-voice-prefix.test.mjs",
+      "sha256": "72b414f44b26a365cfd16579cb13959fc3983a352196bcb9ed6efe9e19e55b42"
+    },
+    {
+      "file": "scripts/lyric-break-dots.test.mjs",
+      "sha256": "1cf3c62918fcd58726e55ba8664be1d250aebf20e6058cac0d8bbe3a893f09c5"
+    },
+    {
+      "file": "scripts/lyric-outro-break.test.mjs",
+      "sha256": "ab1a535df1dd465b28195a905423ceb72b8e13b60fcd8dbeed235ae678a46b89"
+    },
+    {
+      "file": "scripts/lyrics-focus-hold.test.mjs",
+      "sha256": "bdd267cc3cfbf1a785eba696564d5fe71bd6e595de73f52fd0e37dd7a21b3cfb"
+    },
+    {
+      "file": "scripts/lyrics-quality.test.mjs",
+      "sha256": "e385587ea001b784e916ae3f5f403dc8f74a98f5a0e2c4c11a66ae93bc611908"
+    },
+    {
+      "file": "scripts/lyrics-search-results.test.mjs",
+      "sha256": "4c1aabde77a887adf8ef3e5729699737284adf11bfebc2c64895b458c37d406d"
+    },
+    {
+      "file": "scripts/lyrics-subline-timing.test.mjs",
+      "sha256": "409d7aac64dc3beebb277966f17c7568f1d189348b1b04132f27bf838bc8f3cd"
+    },
+    {
+      "file": "scripts/made-for-you.test.mjs",
+      "sha256": "76306de898c0d4e1ca5a2a9bcdfc856bc6a1c54098d757dfe56921296284996e"
+    },
+    {
+      "file": "scripts/media-key-identity.cjs",
+      "sha256": "bb60ba314e72690bc661cdeb3fcab50a47054fb2b5bf9ee7809aa837d9adca50"
+    },
+    {
+      "file": "scripts/media-key-integration.cjs",
+      "sha256": "545dbab4c7dab1c13ea062650c986922b454839d38f96701de6a09c71e992a1a"
+    },
+    {
+      "file": "scripts/media-key-probe.cjs",
+      "sha256": "ec9f9db7cdeff0ad3b0d9fe188ebeed8483e1dd2be8edfe07bbd1d26beeb2c99"
+    },
+    {
+      "file": "scripts/menu-bar-integration.cjs",
+      "sha256": "dd3c5e1fb2f1c68b31818325fd5b87cb310e7a5df57ed14fec59abd0b4247344"
+    },
+    {
+      "file": "scripts/menu-bar-presentation.test.mjs",
+      "sha256": "347b436f6ce6e758ffb5a936229cbdf95623f1e2391fd1cfb5c7a799ac7600d6"
+    },
+    {
+      "file": "scripts/menu-bar.test.mjs",
+      "sha256": "fc09b6d2b8798bbfe1b18344cef71a5005223209e1db0db69f91b2173b79d2bb"
+    },
+    {
+      "file": "scripts/merge-latest-mac.mjs",
+      "sha256": "1f53d19c4b0bb0773aa7bae1b6a9930f915e95216f803440819b4be545cb61cf"
+    },
+    {
+      "file": "scripts/merge-latest-mac.test.mjs",
+      "sha256": "8739c78388d0e2b9c1533beb619ee766adac97032f75b53563995248542e1d2c"
+    },
+    {
+      "file": "scripts/mobile-history-artwork.test.mjs",
+      "sha256": "9df55b973b2218ab5043fc61b549660f9406ab52fa671b3b4e037a22ce2e2bdf"
+    },
+    {
+      "file": "scripts/mobile-source.test.mjs",
+      "sha256": "ddc833cfc34cea7f648c546eb73efee89c95c613b2abc9f5df389ecfe760831c"
+    },
+    {
+      "file": "scripts/modal-input.test.cjs",
+      "sha256": "12828113bafa1e23ca5942b22f60b3bd358f9927d415544f442b0250fc6e46af"
+    },
+    {
+      "file": "scripts/monochrome-source.test.mjs",
+      "sha256": "def70f11e3ca26a77af58dc314ec43031eea80196fff4ad01ac3c62e318a98a1"
+    },
+    {
+      "file": "scripts/moonflower-finalization.test.mjs",
+      "sha256": "a8953ebcdd98470863273ea82fa2de1ddd584ad850eecf0a6a8394f35aa52634"
+    },
+    {
+      "file": "scripts/moonflower-haptics.test.cjs",
+      "sha256": "9ec6e61d8a63b0ac5c6702137f3065338c1c36c48a46b134c447443c0adfbc9e"
+    },
+    {
+      "file": "scripts/moonflower.test.mjs",
+      "sha256": "4d689d92043158e95acea49ed77ce49e99735a64c24806148edafeef54e183f3"
+    },
+    {
+      "file": "scripts/mornye-conformance.test.mjs",
+      "sha256": "f2e1d3b04d9e1ab49f791bb032455a7062ddf6dd3a90e79b2a316bec4c7d122c"
+    },
+    {
+      "file": "scripts/mornye-flac-desktop-tags.test.mjs",
+      "sha256": "531c04fe84f17927d2c93f0c6d3e3aa1325095e285773a81be3505d728900af4"
+    },
+    {
+      "file": "scripts/mornye-packages.test.mjs",
+      "sha256": "dc4e3be4a2dcc6120b2d873e5ff0bdae1d0e443d058c4723bdde15079bf61f5a"
+    },
+    {
+      "file": "scripts/mornye-runtime.test.mjs",
+      "sha256": "b5dcad4cf96b54f2e74c6e43188977b8f184a0de55729df88441e049da91fe91"
+    },
+    {
+      "file": "scripts/mornye-stream-download.test.mjs",
+      "sha256": "0b653c80cb27930bfd3d4c8e220dd91cd1b4de7e510f29049fb21e11ed063b9b"
+    },
+    {
+      "file": "scripts/mornye-voice-prefix.test.mjs",
+      "sha256": "ec3c5943e619ae5e31c3015a8a08e4b50f287ddfb38db2a94d1b48758cac1d42"
+    },
+    {
+      "file": "scripts/motion-cover-prefs.test.mjs",
+      "sha256": "f9942eb821d2c1b2c17c91eab467abcce702fa921b60ab3a2e44b529efb1225f"
+    },
+    {
+      "file": "scripts/motion-cover-resolution.test.mjs",
+      "sha256": "c708b7c8b522ec9649c9afed93df6879956e57723b655881b196c7a55d927a07"
+    },
+    {
+      "file": "scripts/mpris-config.test.mjs",
+      "sha256": "b8ec3517213cb771c25c04984125afc9c70483ebef245831c52eee301a6fd402"
+    },
+    {
+      "file": "scripts/music-video-downloads.test.mjs",
+      "sha256": "9ad63365af130ea8743bdf7ea2f068340b646b920a0f2dffe567306f23aa21df"
+    },
+    {
+      "file": "scripts/music-video-integration.test.mjs",
+      "sha256": "a81160b797fb42a0670634e43ecd64e807e9098c19bd9d6a64337060bc7dd5fd"
+    },
+    {
+      "file": "scripts/music-video-playback.test.mjs",
+      "sha256": "a7bd7c5e162a7edbea7adc8996407a26f67361cc669d8c5065998b18d0e677d2"
+    },
+    {
+      "file": "scripts/music-video-queue.test.mjs",
+      "sha256": "9b2178c115083893c68cd27fd1712481b417e50ccc89c54e7f5ebc98212413ea"
+    },
+    {
+      "file": "scripts/music-video.test.mjs",
+      "sha256": "571bdcdf1fdb1b129bf8f3ff5aa29d2a03c4d94e02dfb9a012cd632fe38da248"
+    },
+    {
+      "file": "scripts/native-output-smoke.mjs",
+      "sha256": "3d47eba05aa4574e0ba18a68ca67fa2c49faaf0c3823de3039a6648e1b9a85f3"
+    },
+    {
+      "file": "scripts/native-output.electron.cjs",
+      "sha256": "a1e8ff04653de60cdf3abe831116526ab62b1a4b0ec42cc802f21a923b0d1a05"
+    },
+    {
+      "file": "scripts/native-output.test.mjs",
+      "sha256": "c75b7097e439a022389cef235a5bbd711c5e06409eef9aaf8c84f16b18c198ce"
+    },
+    {
+      "file": "scripts/native-wasapi-smoke.mjs",
+      "sha256": "63d9105f945c932c2485fe514e8217f6c57cc3291a8fabd7fbc18da19215b1b7"
+    },
+    {
+      "file": "scripts/network-artwork.test.mjs",
+      "sha256": "4e5847c4f6c59ffc951febe6d0e074e221d247cbd27b3c96261164ebd0e6c31d"
+    },
+    {
+      "file": "scripts/network-library-scan.test.mjs",
+      "sha256": "b7a4d31656b24a251d817e086aaaeab95ebd0b29e4635f9d61b97d0bc5b96317"
+    },
+    {
+      "file": "scripts/network-share-paths.test.mjs",
+      "sha256": "74e1d93ed9cd246329567bf4e558b8546a215557f2c7d9f05277cc6576aaf445"
+    },
+    {
+      "file": "scripts/online-browse.test.mjs",
+      "sha256": "d84fe6557f87cb62bec655800e9d856c5f89337c3c60b74b9b2c29815248f9e1"
+    },
+    {
+      "file": "scripts/online-cache.test.mjs",
+      "sha256": "77cdcc6007d58b83ad583435b2f8ef07a4765104d58a76d500e16f533d3b17aa"
+    },
+    {
+      "file": "scripts/online-genres.test.mjs",
+      "sha256": "884569854f269f12c7347b52f98ddac7e9d7e505df7c6b67eb471e7089d08fd4"
+    },
+    {
+      "file": "scripts/online-native-dolby.test.mjs",
+      "sha256": "b1cd8f0567acf4d2ea633a9b78916f0fa6ef99c324e9a2278cad7956b2fc6062"
+    },
+    {
+      "file": "scripts/online-sources.test.mjs",
+      "sha256": "569343c93d6b6fe3cf0c1d71a13f2acc96a69046bd4c1756e51a7f9739bbbaa5"
+    },
+    {
+      "file": "scripts/package-moonflower.cjs",
+      "sha256": "dd00dba77ebad0b432accddb2dabaf5fe3867f5ca4bc6835c7a77e0b3e440c4f"
+    },
+    {
+      "file": "scripts/paired-lyrics-export.test.mjs",
+      "sha256": "5245749c8ca39398a1fb3db579bada86d78b8b0ba7426273e6f656edc26b2062"
+    },
+    {
+      "file": "scripts/phase1-characterize.cjs",
+      "sha256": "a32cc7cdd900d544efe2fcd10b9adbf9251cc5809011de5c10dae8c9d75d0b8b"
+    },
+    {
+      "file": "scripts/phase1-fixtures.py",
+      "sha256": "987e410a1e26038e9b1c90344897f349c78e5b948a662d584e9a70ebb11743ab"
+    },
+    {
+      "file": "scripts/phase2-integration.cjs",
+      "sha256": "9670b02b40e4bffa7be3bb732dadd2a55da972ee5fd73ea8c33a7841351139b0"
+    },
+    {
+      "file": "scripts/phase2-renderer-test.mjs",
+      "sha256": "da78bc1c2a7e2f1272ded45506a18deb6b2ba35333b597dd8e0d85b611e61090"
+    },
+    {
+      "file": "scripts/phase3-renderer-test.mjs",
+      "sha256": "4fb01bd34b23bfd74f95628b812bfa7ff71893616e73e74620c3be69f4c2601a"
+    },
+    {
+      "file": "scripts/phase3.test.mjs",
+      "sha256": "53659e9b7c9bd3790f8456d036fcd7e3cad04c2713d017a9547a33c4f0fa7001"
+    },
+    {
+      "file": "scripts/phase4-renderer-test.mjs",
+      "sha256": "c010b06842767615025c7735177a1ca796d043fd975f26b3f982c4b8626c498f"
+    },
+    {
+      "file": "scripts/phase4.test.mjs",
+      "sha256": "d6a9dfbf91dff4e6d2f11c3d316e1ae05028f264d216a84f05b1caf2e2e2aca3"
+    },
+    {
+      "file": "scripts/phase5-renderer-test.mjs",
+      "sha256": "31792ef3f630730f500fc9874977e8be52e171f7d478c1f30847633d46e3e0e8"
+    },
+    {
+      "file": "scripts/phone-copy-integrity.test.mjs",
+      "sha256": "05926245d7154e64695ae0bbfa1a4746275cf145b8d8c9937456d5aa2f4d29d1"
+    },
+    {
+      "file": "scripts/phone-file-legacy-migration.test.mjs",
+      "sha256": "30e45b4a6f8fc1cde9692dd4c5bf84458ce7c7be867ecb991e674cfac4f7deee"
+    },
+    {
+      "file": "scripts/phone-file-naming.test.mjs",
+      "sha256": "47aa03b2966368f991a1f29569e0a5023af38faba1018205b5857e023c91d01f"
+    },
+    {
+      "file": "scripts/play-next-clear.test.mjs",
+      "sha256": "3ea54e063c01eeb75d29ba1482d096aecf94aa64d175170e4631266c6d9d97a7"
+    },
+    {
+      "file": "scripts/playback-lifecycle.test.mjs",
+      "sha256": "f9bea2a455aaea7491a9551a328fa32a1f8b94aeefc72c4e9d3031b87aecf225"
+    },
+    {
+      "file": "scripts/playback-speed.test.mjs",
+      "sha256": "ed9c12ac5212b7d835defcbf99d4ca0f0691429a0fdddfac3589fe88efa07491"
+    },
+    {
+      "file": "scripts/player-audio.test.mjs",
+      "sha256": "53e987caa3771d98c758f738724bfdddceb535cbe1ed063d29cb91299510c28f"
+    },
+    {
+      "file": "scripts/player-queue.test.mjs",
+      "sha256": "dcd139acc5eaff963316823ef4b4a609abda9e96d22a0065decc725e0916b223"
+    },
+    {
+      "file": "scripts/playlist-cover.test.mjs",
+      "sha256": "0761346e71684c224b7a173aa8a821a6f3cd681bd5ef6264fcf5ff5f1d07ddbe"
+    },
+    {
+      "file": "scripts/playlist-deduplicate.test.mjs",
+      "sha256": "aa9b06833bf861471dd31cf40fe100bf7e02f9fb887cfb664600125a6030a2ad"
+    },
+    {
+      "file": "scripts/playlist-link-import.test.mjs",
+      "sha256": "d52a809b0766aadab2ddec0b682b6077f6860648f64503baf729fcb1489fa0ed"
+    },
+    {
+      "file": "scripts/playlist-m3u-export.test.mjs",
+      "sha256": "5160c8c424a373f0d6c6a8ee2ee2c8b9daca8940d55a5916c34cc874ed30b296"
+    },
+    {
+      "file": "scripts/playlist-search.test.mjs",
+      "sha256": "8242cb3f6d85efb74508d490ed92e5531990b21ad0129af73fd1a751f8c21061"
+    },
+    {
+      "file": "scripts/playlist-sorting.test.mjs",
+      "sha256": "218b547d3d0a21bcccd0e9f95d3159e4d0662d6b62208060ef360c51e7620f46"
+    },
+    {
+      "file": "scripts/playlist-sync.test.mjs",
+      "sha256": "4449bb5a7fc501ba2b1c9d40317ff33ff3c08637b2f1bac37107f320f337e1c5"
+    },
+    {
+      "file": "scripts/pr222-regression.test.mjs",
+      "sha256": "effe1f4074713acf5b459a640a8885d8eac8e89b40c1cf740418408a90fe9be8"
+    },
+    {
+      "file": "scripts/prepare-audio.js",
+      "sha256": "8ac98c36050ee049cbf734fc9e5d72dffddb3d29649000401d758ddf9e803ec5"
+    },
+    {
+      "file": "scripts/prepare-dev-app.cjs",
+      "sha256": "c19b56f3204ce59b2d08ff421b3a8c5d5d668dd337abdbf4f58b72bc4fad33f3"
+    },
+    {
+      "file": "scripts/prepare-native.js",
+      "sha256": "075952dfff52e384838a920ffaa1a1d644308352554c1ab2824069bea2c6e29e"
+    },
+    {
+      "file": "scripts/provider-lab.cjs",
+      "sha256": "f6c4f4292ab947849fa89522db9ddacfa1b5b0f43e89838350c9dcdc1e815e2e"
+    },
+    {
+      "file": "scripts/provider-playlist-races.test.mjs",
+      "sha256": "f629818ff380b14c1cc958e457771fe1f74028105fdcec7957304f1751a04c04"
+    },
+    {
+      "file": "scripts/provider-playlist-visibility.test.mjs",
+      "sha256": "e2273516f2258e6ce9dcb144cea4a1528b89603399c66dd71d9f262ff3b8bea2"
+    },
+    {
+      "file": "scripts/provider-progressive-parity.test.mjs",
+      "sha256": "7422a7d556c21585194cac026c605ad62b9e08fa2fadb8fac8e652835390ffde"
+    },
+    {
+      "file": "scripts/quality-bulk-upgrade.test.mjs",
+      "sha256": "00500fdf0f140b0912402c97b49408118ecd8cc95657ef3e230c304e9fcc3af6"
+    },
+    {
+      "file": "scripts/quality-lossless.test.mjs",
+      "sha256": "ad0ee7d3db4dc9da2c80952ea4b218f84999aefd388cd980fe31871618b66b7e"
+    },
+    {
+      "file": "scripts/queue-prefetch.test.mjs",
+      "sha256": "073414f3bf2e53b8ba7fcc2bc3ebd89ee6f71d1121c47792071f6b07404a27dc"
+    },
+    {
+      "file": "scripts/queue-storage.test.mjs",
+      "sha256": "7bbf959f429e4748561e6d757ca011abc239dedaec2defaf22631f64cb5a6d86"
+    },
+    {
+      "file": "scripts/radio-album-navigation.test.mjs",
+      "sha256": "f66ea097f9e74c3265509ae5fe7b66adecd4d2bd3d8b75877a36fcac3730e79f"
+    },
+    {
+      "file": "scripts/radio-browser.test.mjs",
+      "sha256": "33d2ce1d3e8a1fce9977b083477780d2bb851475327c8f9357ba43d77f9439fc"
+    },
+    {
+      "file": "scripts/radio-cover.test.mjs",
+      "sha256": "b98044255bcb1f228a428787f2b2b13fdd419dbdab7408e1db0fb7523424bd05"
+    },
+    {
+      "file": "scripts/radio-default-catalog.test.mjs",
+      "sha256": "af8a4da1ad3e876d4ef82b3cc2929b619bca4e7d2b0584f779e700e1238af78c"
+    },
+    {
+      "file": "scripts/radio-metadata.test.mjs",
+      "sha256": "1880fad35eacf10a2f151f96dd145c72c73dc3fa6583c8bfc33e0bc63b986177"
+    },
+    {
+      "file": "scripts/radio-progressive.test.mjs",
+      "sha256": "d34d539ee25d66b7bb96896a7f977f83d73e042ee13364fde480289d30cea7f8"
+    },
+    {
+      "file": "scripts/radio-song.test.mjs",
+      "sha256": "d598d4c59a53969dfcaa81d30668e873c2f9c95562af5adc5719a7ff12cf1d30"
+    },
+    {
+      "file": "scripts/radio-stream-metadata.test.mjs",
+      "sha256": "4cd2e31f03e5d6cfe6d145b4f8034ca98153525896317eac6229fbb7b81e00da"
+    },
+    {
+      "file": "scripts/react-compiler.test.mjs",
+      "sha256": "0e7aeea083d65253a8e87a83bdf556acb066581146ef41389376e13abc9d5380"
+    },
+    {
+      "file": "scripts/recap-sources.test.mjs",
+      "sha256": "78ad817a0ae116bec832b385ce1837765bb274176272f9761d1582e45de0e898"
+    },
+    {
+      "file": "scripts/recommendation-downloads.test.mjs",
+      "sha256": "18a0f2ad258b912a2f928805df9ce78cedd7090f19d66eb0d6fa9baa3f5b9e7e"
+    },
+    {
+      "file": "scripts/recommendation-playback.test.mjs",
+      "sha256": "69c83c917203f59865a8ae3333d50e35572c62a0f87c3853f90040b13cb99924"
+    },
+    {
+      "file": "scripts/recommendation-session.test.mjs",
+      "sha256": "d9375e899da1405e6aabe1766a5ccd2356385dfda10955c2db5941e742ff3d79"
+    },
+    {
+      "file": "scripts/recommendations.test.mjs",
+      "sha256": "d81066e4cb06623a6b9415acc5bb5f1cf02b4e14c4bd17b6ea3c0e46a950fd86"
+    },
+    {
+      "file": "scripts/release-types.test.mjs",
+      "sha256": "04f9b1a8044b092b699c2a99614ee3b994abd8392a659d3ae917e3eff9f492c5"
+    },
+    {
+      "file": "scripts/releases.test.mjs",
+      "sha256": "c3eb32db31cbd2f27496169f1781a2123d14a7b28b0fbc5feb8ba76c59c43d1b"
+    },
+    {
+      "file": "scripts/replaygain.test.mjs",
+      "sha256": "2c740ccbaf14be6364712c4279b15324b941691ad6faee93354bc647fcf23d4c"
+    },
+    {
+      "file": "scripts/repository-rename.test.mjs",
+      "sha256": "2edad2ea5afc5772dcbd783e1379eb2a93c4498c7426c528821a33ecb2b342c9"
+    },
+    {
+      "file": "scripts/review-fixes.test.mjs",
+      "sha256": "0c93494b9f732a02df7c14eea5603cf0c707f3f91e40babf8672570c1f4cc5f8"
+    },
+    {
+      "file": "scripts/scan-benchmark.cjs",
+      "sha256": "5c4e3630eec6477a6f17e5cc4c9f5ca7f91646f7715c550aa6b7acc8687e747f"
+    },
+    {
+      "file": "scripts/scan-profile.cjs",
+      "sha256": "5461a8f1c181763d60bd24a6b8df5ce613c213f38b94141059cbf0b28d4daca4"
+    },
+    {
+      "file": "scripts/scanner-metadata.test.mjs",
+      "sha256": "e4e8045f4043c9b5a97b0d968da2d107bc468ab0223c60d1407d03c029e4f357"
+    },
+    {
+      "file": "scripts/search-source-scope.test.mjs",
+      "sha256": "ca06fa02954dcf66829477d13e779610f337f91922a28125ed0bfeb1496fbd81"
+    },
+    {
+      "file": "scripts/search-spelling.test.mjs",
+      "sha256": "9eff0612e9172a9cc949d751a12d0e253f55ab050f4e8e8284378f3c441cce2c"
+    },
+    {
+      "file": "scripts/secret-settings.test.mjs",
+      "sha256": "36ee37df9ecb64e26a8ed8b57ee3c9f3422751b79b476a88513fc420cb7bc12c"
+    },
+    {
+      "file": "scripts/security-final.test.mjs",
+      "sha256": "796ae781290d96bfe431ec5a64cfbd78a54411280d1f595cbfe5ddf052194de4"
+    },
+    {
+      "file": "scripts/side-card-layout.test.mjs",
+      "sha256": "a9368b8c1eb60da5993be85d94dfc68b27f742f738499954290fd8c62dafd4bc"
+    },
+    {
+      "file": "scripts/sidebar-artwork-quality.test.mjs",
+      "sha256": "260e9449676bd6433312108364f0b0c0ec38413501b089f2ee1e9137c43be119"
+    },
+    {
+      "file": "scripts/sidebar-lyrics-subline-notice.test.mjs",
+      "sha256": "c475ea2f0d904af82cab44a6c9f1e29bc14364bed6bf428b2a8c0ad72fac78e8"
+    },
+    {
+      "file": "scripts/similar-duplicate-ghosts.test.mjs",
+      "sha256": "1f3ef1461b6943eabde32f039ef3ea7e08f7a7ac218dbd9b9380f89921367a6c"
+    },
+    {
+      "file": "scripts/soulseek-builtin.test.mjs",
+      "sha256": "f34ef82acfd3ee6bc44acd9965da2ab55309fb8ef05e265961c0ecdaf33a02cb"
+    },
+    {
+      "file": "scripts/soundcloud-hls.test.mjs",
+      "sha256": "578acd00dfd7ea1924c29958f2cd1f135b197ea679886af773dc064c518c5f43"
+    },
+    {
+      "file": "scripts/spicy-lyrics.test.mjs",
+      "sha256": "0ebc635058f114c5098e7664acfb960da94dddbd1af8aac1505d93fdfad64143"
+    },
+    {
+      "file": "scripts/spotify-discovery.test.mjs",
+      "sha256": "16fc13135ebedb058009c5984d8b3b4f52f3de9f6fce11cdc1d9be020c99f39a"
+    },
+    {
+      "file": "scripts/spotify-library-playlists.test.mjs",
+      "sha256": "6e7bda2e619f8738f919641edc880a606866fa6cb409498d8d6394adfb5529dd"
+    },
+    {
+      "file": "scripts/spotify-like-batch.test.mjs",
+      "sha256": "f1826644def2083357702e006c709301b7909fb013970f800a527ad3e5f81b5a"
+    },
+    {
+      "file": "scripts/spotify-likes.test.mjs",
+      "sha256": "75237f3fcc8c637a31e31058d93efa4931d184da8c4bc7429ca18c641ceb9f5d"
+    },
+    {
+      "file": "scripts/spotify-playlist-cache.test.mjs",
+      "sha256": "4479297d7005a5cbf67887b31d870b76c9b10bb618fd3e1978a808b2feeede5c"
+    },
+    {
+      "file": "scripts/staged-media-cache-trim.test.mjs",
+      "sha256": "cd13b1aa1e8b2c813ed0d202d9efab166b73dc1891597440a907d8e4dfa0a553"
+    },
+    {
+      "file": "scripts/state-persistence.test.mjs",
+      "sha256": "9506548d4bc0d52d33ba7601a5e577b7fac70abcfdcc85a42ddd7f7284534471"
+    },
+    {
+      "file": "scripts/storage-locations.test.mjs",
+      "sha256": "600e44c7c9742792179818676676f5fac2f3cdebb9b2ab31d75f6ff8890cd1a4"
+    },
+    {
+      "file": "scripts/stream-buffer-progress.test.mjs",
+      "sha256": "94075ec02dc458ac1d5210c80fa7cef6d8530ca3539c0de0e879c7cfbd2de18e"
+    },
+    {
+      "file": "scripts/stream-cancel.test.mjs",
+      "sha256": "3e33e6422810dd2b59a0dc9d3053559b0239e7cb1e1e563e4bfa689d6331ec82"
+    },
+    {
+      "file": "scripts/stream-startup-progress.test.mjs",
+      "sha256": "95a7dcbb7486392b5ee36feb851ff6f13217653196ceec996d228fbf0fc9ebb4"
+    },
+    {
+      "file": "scripts/text-list-import.test.mjs",
+      "sha256": "f3e49626feeae0d3d3388e837893ca2b4e05d91d9e002c7e677489bc731f8b2b"
+    },
+    {
+      "file": "scripts/tidal-atmos-metadata.test.mjs",
+      "sha256": "84d5762362d3a8dc2f35eb1e2689c10f2c6ef218445497c8b39143b5e67ee7f6"
+    },
+    {
+      "file": "scripts/track-columns.test.mjs",
+      "sha256": "25c1d61cdeedd838325f9909805b6ae26d4b7e5680205fec9f8dd78403f57b89"
+    },
+    {
+      "file": "scripts/track-drag-renderer-test.mjs",
+      "sha256": "6be0008dc62ec9ac0b544d1781256d272707e5791abe6577c8ad4c8ab103e690"
+    },
+    {
+      "file": "scripts/track-drag.test.mjs",
+      "sha256": "a960d6f6b56da572a42b9588ae3b314a53d086a700c66968e78dd4b88795be3f"
+    },
+    {
+      "file": "scripts/track-typing.test.mjs",
+      "sha256": "fd707a2834086146f1b24c1b1b987ee01e80cf4ee8891a046ece0982b6aa1bf4"
+    },
+    {
+      "file": "scripts/tracklist-song-links.test.mjs",
+      "sha256": "59d46002bb3939a413319d4aff063d78429029cee353fa072cabccfd4dcefd75"
+    },
+    {
+      "file": "scripts/unicode-lyrics-search.test.mjs",
+      "sha256": "55c0797352aff37932b60ea119915e2ffa614922dd090b1adcf2d7ff6680dec2"
+    },
+    {
+      "file": "scripts/updater-install.test.mjs",
+      "sha256": "17fbf4f7f06ca779a4b24e147ad6f44afcb63a03593fb6612656ff371307c5af"
+    },
+    {
+      "file": "scripts/verify-eclipse-boots.cjs",
+      "sha256": "936458e10b53786b15d88cead78c7b5ea85576667fc81e50dc1cd44217bebfd9"
+    },
+    {
+      "file": "scripts/verify-moonflower-boots.cjs",
+      "sha256": "c559bbfffc0b6e547def0ec4c6436cc9269f93e9550afbb17256bd75b827e62e"
+    },
+    {
+      "file": "scripts/verify-moonflower-image.cjs",
+      "sha256": "a02b5140c95f95999b30ea8f5292a050693c942675d3999691813ed6c35bc32b"
+    },
+    {
+      "file": "scripts/verify-public-persistence.cjs",
+      "sha256": "c246990231ec505d3188187783b32e8982267761df256c98c0e4dc4be63ac95a"
+    },
+    {
+      "file": "scripts/video-preview.test.mjs",
+      "sha256": "2550c3dfb35b964612415b2b00374511d7e8edfe0f0c48c74044cc9a62a38940"
+    },
+    {
+      "file": "scripts/video-section-dedupe.test.mjs",
+      "sha256": "d0a021a60ab19d5fbb7dcac9250fc510d54e0f5a1a1de1e4a26ded24440d733b"
+    },
+    {
+      "file": "scripts/visualizer-analyser-startup.test.mjs",
+      "sha256": "a8ef2ac9b84e46ef94a85a46cfaf04a0aae488b2415e1183ecc47ddb351e8385"
+    },
+    {
+      "file": "scripts/vite-isolated.mjs",
+      "sha256": "b011631aeb64c485ff4d88aa61b04939a58b5781b1ac4447b16d54bdafb9a319"
+    },
+    {
+      "file": "scripts/volume-wheel.test.mjs",
+      "sha256": "9b01e74065f5ab7dfa803fa49fc02eee05d8c34f1ce4041c97a0b9246d90e082"
+    },
+    {
+      "file": "scripts/webview2-signin.test.mjs",
+      "sha256": "e32e84ee9a7bd03f40f7e4b2d5ae4df121507c2a01942633526b084556eee6b2"
+    },
+    {
+      "file": "scripts/workshop-wallpaper.test.cjs",
+      "sha256": "d74a4d644df59be4f0487d171cdc8dffd0883cbd8057df249665f62f4c33b7eb"
+    },
+    {
+      "file": "scripts/yandex-music-package.test.mjs",
+      "sha256": "adba3af75e8676073ed5f90af37bef9a7b7c619ecb5587adfcbad041953ea71a"
+    },
+    {
+      "file": "scripts/youtube-account.test.mjs",
+      "sha256": "a6361e022094246e15b5d81c6c4a178adf28fd88f6f848624b3cdefabf44129a"
+    },
+    {
+      "file": "scripts/youtube-browser.test.mjs",
+      "sha256": "ac6bd752d399611c26c334cdf55a73747a4c1af5d3ff734e400a7a9edf911ab0"
+    },
+    {
+      "file": "scripts/youtube-embedded-login.test.mjs",
+      "sha256": "cd9455e4df1df0e41596aa02291e3137a6dd39a50f838c790bf937f583b11c72"
+    },
+    {
+      "file": "scripts/youtube-fast.test.mjs",
+      "sha256": "61a1cfb0929a6bee94dfa5bc4d44afe330c03c9884044de480bde3d859a9b493"
+    },
+    {
+      "file": "scripts/youtube-library-playlists.test.mjs",
+      "sha256": "7f3b3e3e4889894c9f0f1b575f51afab7217823deaf2918875dd668d27520fb2"
+    },
+    {
+      "file": "scripts/youtube-login-smoke.mjs",
+      "sha256": "1b1fb0a294c7b97ee7f61ef82fad45d5cf3ad691ea35ab1cc30e6da2e497dc0e"
+    },
+    {
+      "file": "scripts/youtube-login.electron.cjs",
+      "sha256": "69d21838880066bfb9aed6f5a8a8da28e439074a68c2d4c49af1087a6f853a7e"
+    },
+    {
+      "file": "scripts/youtube-mixes.test.mjs",
+      "sha256": "b1dab22811fbfd83acc57803a8d741328dce0820f191e07b289c6c43da67ab8b"
+    },
+    {
+      "file": "scripts/youtube-playlist-session-stability.test.mjs",
+      "sha256": "712c8828b8ac732f0ff19c0a7fe2b2cd1eb1c7bdb13e4485164dd95002dcba63"
+    },
+    {
+      "file": "scripts/youtube-session.test.mjs",
+      "sha256": "120bb8be80f6c7d045ad747dc9a1dedb3d7cd74766fb6738f3d3995d76f55a18"
+    },
+    {
+      "file": "scripts/youtube-stream.test.mjs",
+      "sha256": "ab0c2ffd97ff0bfab8826b48407ae5951c78757786e58e8fed7d4d0758326cef"
+    },
+    {
+      "file": "server/apiKey.js",
+      "sha256": "0a42ec947a57ffd120b44eb9fba3994ae59621a1c3e65469c7aee8961c46ffd3"
+    },
+    {
+      "file": "server/index.js",
+      "sha256": "d7bae3cbc3d7166757d253bf3d905d4a7dcfb1bd0b3bcb55348aa31e31684a5f"
+    },
+    {
+      "file": "server/linkUpload.js",
+      "sha256": "dd75c52b3638f7d2c3478321770ff5cf063e36bb0bcd803655af0661d5a4160b"
+    },
+    {
+      "file": "server/linkUploadMatch.js",
+      "sha256": "e00bf654065d17b8afbf905a5c870460c4ee551b368514b1691ba64ca99566cb"
+    },
+    {
+      "file": "server/phoneFileMatch.js",
+      "sha256": "bdd7ff52d609dd6003b65f2447177215eaaa6e905217dbd069bae692f1bcaa2d"
+    },
+    {
+      "file": "server/phoneFileMetadata.js",
+      "sha256": "d0fe99aa8344df9aaa5ccefddfe8b91c5f124df47d71efa14927891540ffe5db"
+    },
+    {
+      "file": "server/phoneFileNaming.js",
+      "sha256": "f460f20f193788b55f0d16046a25b4f5e0bea2e9ee0219efe077e5c86d7667a9"
+    },
+    {
+      "file": "server/routes/albums.js",
+      "sha256": "050d498fdec737cae2a20efa14ab132aecc38426807b4b49ac372a18acd455b8"
+    },
+    {
+      "file": "server/routes/artists.js",
+      "sha256": "bbc33b86ca357182ec241d56d4c4d6281e69b4314c6fe65d784f8f403598d854"
+    },
+    {
+      "file": "server/routes/artworkFx.js",
+      "sha256": "70f5f15fcad6391ead200a7a2b62b2790f43a07a8b3b29017da77e11e23f6fb4"
+    },
+    {
+      "file": "server/routes/download.js",
+      "sha256": "8e420198962e98f72fe445fa6815fa8acae1b3a1d86785407871c9eebe619a03"
+    },
+    {
+      "file": "server/routes/lastfm.js",
+      "sha256": "405021babc98479c8248bde48be0d33d9fe6f8bf6117e142f9aa2634985cb56e"
+    },
+    {
+      "file": "server/routes/listenbrainz.js",
+      "sha256": "4fd17c8c5fa6d323437c0af5a6e83aea43d890f47ec091bf3cc6dc9ceb89b90a"
+    },
+    {
+      "file": "server/routes/lyrics.js",
+      "sha256": "b21411f00be9843634eeed53b6fc6484007c76d2c0ef8b13914b8602c0c5f1ff"
+    },
+    {
+      "file": "server/routes/mixes.js",
+      "sha256": "060433575c045c194b480feee28152de57c8f534d4af4c27d2926a5f28a3b821"
+    },
+    {
+      "file": "server/routes/online.js",
+      "sha256": "6ddb27c037085aa155f8a3cdf4d30f3ac6d42d0f534a94f3b4ab1bfb7f669124"
+    },
+    {
+      "file": "server/routes/playlists.js",
+      "sha256": "185a6f381deb589c0a912051f382ffa335a59c922d266855ef1e801a6775372d"
+    },
+    {
+      "file": "server/routes/plugins.js",
+      "sha256": "d902d97c5627543a742ede8c8e64a5ad1ab76bbda80bd94402ba8e46800349d0"
+    },
+    {
+      "file": "server/routes/quality.js",
+      "sha256": "8f10ee11ced0da66de8a7ac13478f43d4fbfada8e2c25dfa17e7e52f29e427ec"
+    },
+    {
+      "file": "server/routes/radio.js",
+      "sha256": "1c4e43790c670103713915bf6c00dcca77677a0c4b210e1c14a3935ea2b9687a"
+    },
+    {
+      "file": "server/routes/recaps.js",
+      "sha256": "44851591a63661e02052ac308162d47269fa3f208f99938d2e417aec19e2529f"
+    },
+    {
+      "file": "server/routes/remote.js",
+      "sha256": "e25336000c9332212be7b185974a62fcfdac7d3b5e49f88f524357c25a0ee31c"
+    },
+    {
+      "file": "server/routes/settings.js",
+      "sha256": "00856f4c301e8eab74a962ec1d0d92ac7e40014a4e410ebc7ee88611f5990f1b"
+    },
+    {
+      "file": "server/routes/tracks.js",
+      "sha256": "3923d2c7a8b2c2c48e52c460e1af258309c287bbd2a2e7a137ab434b0b5daf9a"
+    },
+    {
+      "file": "server/routes/users.js",
+      "sha256": "51b3a4003d32b151d961a595c6fddd2905481772259303a70425407d1ed61c4c"
+    },
+    {
+      "file": "server/start.js",
+      "sha256": "f1ecd3a260049d1b38001522a47c32c0a5610034ef014255b37d7bbd1f326a95"
+    },
+    {
+      "file": "src/App.jsx",
+      "sha256": "a404ee65598d524bf92e69fce61b98747be261ad1e04b0c4c725857ea89b409d"
+    },
+    {
+      "file": "src/RenderErrorBoundary.jsx",
+      "sha256": "22cacb9bb13810b317ecc981037dc0ba4a03b645f9fbbe8d2a9f9ca144baa8a2"
+    },
+    {
+      "file": "src/accentAppIcon.js",
+      "sha256": "5ed6f6d884dbade0d0fcff50f337c9da520a524275b361b89049833cc97eaa41"
+    },
+    {
+      "file": "src/albumReleaseTypes.js",
+      "sha256": "a2a15cdbb8cfa889c35ee50997bca73a17605497f8609c43a8e13812e306e362"
+    },
+    {
+      "file": "src/api.js",
+      "sha256": "463655cca8a755eb3a6a7be94546521333aff14a5e63b819f9cbbdba0c7e4233"
+    },
+    {
+      "file": "src/appTabs.js",
+      "sha256": "f6b82c928887d796fe81b8929de47079dc6a97ba5100e90b513960e56247961e"
+    },
+    {
+      "file": "src/appearanceFlags.js",
+      "sha256": "049c08e62f24ae19fa0b769baaa1ee111d0fe3905797ca9bc724e8a9931ba4fc"
+    },
+    {
+      "file": "src/artistId.js",
+      "sha256": "b29cbf3487555288a056c5e2cc1c5dd4ea12f455342b2ff70f8ffd1c73785a33"
+    },
+    {
+      "file": "src/artistLink.js",
+      "sha256": "7cb8067a480cbdb37bcd172cbc499fe3d9a164504f37cf2d6f91d92ea44460ee"
+    },
+    {
+      "file": "src/artistMediaFileURL.mjs",
+      "sha256": "ec69d9cfdb21eec83e2741cde4d77e6d181208b56e4b332e326401ce5c95f413"
+    },
+    {
+      "file": "src/artistNames.js",
+      "sha256": "4e83ef4514a6dff115b7636a58399030e181a53fd6855b3794b4c397e4cb8db5"
+    },
+    {
+      "file": "src/artistSources.js",
+      "sha256": "33b02c4c03a81af531c7a2d484122a47dfd78f39c11143325f15f78cb002754f"
+    },
+    {
+      "file": "src/artistVisuals.js",
+      "sha256": "14f7efd55b85226a2ec24b5f133ee34414b05a0003b1996b9e16fc61a242bb53"
+    },
+    {
+      "file": "src/artworkQuality.mjs",
+      "sha256": "c4e8f7ff9defba6963fd7c1cb5209162f49eebb7d717fe35bb5b11da7d5c3da8"
+    },
+    {
+      "file": "src/atmosDownloads.js",
+      "sha256": "d7a04509c0d6b74ca6e89544c2546f55459b453575668edc8101dd801ee41db2"
+    },
+    {
+      "file": "src/audio/addonPlaybackOutputKey.mjs",
+      "sha256": "497a499508c63e1f50e2c6c7561f8632226266286798605694ec9214b63fb421"
+    },
+    {
+      "file": "src/audio/atmosHandoff.mjs",
+      "sha256": "934024972729a51f30c91089eee8f7b6b315f262aa1781e6aa66f14dd6e838c7"
+    },
+    {
+      "file": "src/audio/autoeqCatalog.json",
+      "sha256": "3720152f0ec9c5874fe6493caceefe5b6465a76112b77bbf3a67be52fd6e83c9"
+    },
+    {
+      "file": "src/audio/automix.js",
+      "sha256": "f48bbe315ed8463d0d7e32c51bc9de77932f8c5d1d708aa20f0ff9d87b4a8bad"
+    },
+    {
+      "file": "src/audio/crossfade.js",
+      "sha256": "d7149aff170164d43b78655f56a971381592675b10b58e0092f8dd75450a9bbb"
+    },
+    {
+      "file": "src/audio/equalizerConfig.mjs",
+      "sha256": "e5cff4f7de4ccebd4429424b9e4961762097494cc38f9b7aabd4aa42646b0b0d"
+    },
+    {
+      "file": "src/audio/equalizerGraph.mjs",
+      "sha256": "a05499f19fc13780d000d67ee25a11b0c2334b222558353df4381d0e412d8662"
+    },
+    {
+      "file": "src/audio/equalizerResponse.mjs",
+      "sha256": "c5ca8cea92bac667bdd4f4e2a473bda70887d1939aed1f25c97a178ca0e6e0a1"
+    },
+    {
+      "file": "src/audio/gapless.js",
+      "sha256": "6ae94b3ee5c666cbd4fdc4e6f93d8e71492d998a586b7294103e9bd2cc510c79"
+    },
+    {
+      "file": "src/audio/nativeOutput.js",
+      "sha256": "e19ad431c8275cd1e2f6131f8e36a82c72476e86a2c97f9cb5c5382a3ad26f8d"
+    },
+    {
+      "file": "src/audio/pcm-worklet.js",
+      "sha256": "9c3fb97f146e2b3f0d4fa7d015a8660cadc8d290d9a9490594cb0278c4625da5"
+    },
+    {
+      "file": "src/audio/replayGain.mjs",
+      "sha256": "8697efeddacbcf960272bd33bf15421afd7ece0b686fe48a18ab5bb36f311ac6"
+    },
+    {
+      "file": "src/audio/stemPlayback.js",
+      "sha256": "774a165df7855646fd8de76a94597e4806e3bec0e2f9e3a79fb77d1d540a9450"
+    },
+    {
+      "file": "src/audioOutput.js",
+      "sha256": "3e4fc514394111a5b61932151256269a3e9cd10c99981dd24d7b24cc480d1a5f"
+    },
+    {
+      "file": "src/browserPerformanceSettings.mjs",
+      "sha256": "6819e408a2c2f6b32f51c70a1439fcc1d231fbe2e06774ec05c347f088042f97"
+    },
+    {
+      "file": "src/cast/castStore.js",
+      "sha256": "672fb36eefcdd059f77413add5256b33e1663173dab20ae59ea0bff89aac81bb"
+    },
+    {
+      "file": "src/cast/castWindow.js",
+      "sha256": "4e737e0f5a6d43f9353c10d2116211771a309168a90db54c9797977552bcee49"
+    },
+    {
+      "file": "src/cast/useCastPlayback.js",
+      "sha256": "f154203b0e6e5bd3e04c3bca6a9c7875b6e4deb3f974abff63f9883d62cff005"
+    },
+    {
+      "file": "src/catalogueQuality.js",
+      "sha256": "b4c5047d809c6e7717d39ad560fb575143b6476812eac8f32e354a595ce2560d"
+    },
+    {
+      "file": "src/clipVideo.js",
+      "sha256": "db37d669a111b5d6598a1e5ab78385f9188fcfe51ebcb4374a9d7790ed5844c8"
+    },
+    {
+      "file": "src/components/AddToPlaylistModal.jsx",
+      "sha256": "1fb2392b5bd1aa7973bcfd106b8035cfd91521a7e924e8c30e5581ec4080cc50"
+    },
+    {
+      "file": "src/components/AddTracksToPlaylistModal.jsx",
+      "sha256": "a4eb48fb8e77190ee99ae8f1ec02995580204fba41fac1e094c34eb663d8a8c1"
+    },
+    {
+      "file": "src/components/AddonCollections.jsx",
+      "sha256": "7d8f43295f7f4074f6e3fde84dd20331c08513b849f07822c5de1365796e9829"
+    },
+    {
+      "file": "src/components/AddonSetupNotice.jsx",
+      "sha256": "cbdafe8c8e5dbc7fb43c7a6a27991c735e5cbb0ba2f6ebac08d67aba05c2ac76"
+    },
+    {
+      "file": "src/components/AddonsSettings.jsx",
+      "sha256": "226eb2d7b8394ceec2d07f662d1b65841e34e4574d3f81fbd5cca562cd957618"
+    },
+    {
+      "file": "src/components/AlbumsModal.jsx",
+      "sha256": "76c8c6e4f5e4dda94f09bb89407e354275d922b6d474764d812dc0c3be09ee91"
+    },
+    {
+      "file": "src/components/AnimatedNumber.jsx",
+      "sha256": "35510d74c7184f55c52d410a132215c0efb583e7e5849e6d21d787a959f1f15e"
+    },
+    {
+      "file": "src/components/App.jsx",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "src/components/AppTabsSettings.jsx",
+      "sha256": "db9fb99f48dc6c9639386806b6e50f593a214992f7830d95edf4e7160649b2f9"
+    },
+    {
+      "file": "src/components/ArtistEditorialMedia.jsx",
+      "sha256": "df2c7400a58baece46b14fcb3f28645ade725248475ba40c3c1b13203f47c092"
+    },
+    {
+      "file": "src/components/ArtistManageModal.jsx",
+      "sha256": "5997dc9dbd4ca14d364087fd98445d4130cf42bc94262b200fff005e337d1621"
+    },
+    {
+      "file": "src/components/ArtistNames.jsx",
+      "sha256": "3af218125c88d71a7c251e85e3ec382ef4fe87f431eff6ac92d7dfc5da9748de"
+    },
+    {
+      "file": "src/components/ArtistRefreshAllModal.jsx",
+      "sha256": "20c94bb244c3cb41c6029a061454e630338f6e5cd472e85d7653a820cc0f9a2f"
+    },
+    {
+      "file": "src/components/ArtworkBackdrop.jsx",
+      "sha256": "ef7a6dd4e456e5167843b32ab40ea24ed0e621c2c6b127fc75021712f9068783"
+    },
+    {
+      "file": "src/components/AtmosPlayButton.jsx",
+      "sha256": "2a99a8972252804fe41da9c4f564850de1cda89c6cbce26f00d8d11fab923101"
+    },
+    {
+      "file": "src/components/AtmosTransport.jsx",
+      "sha256": "31f598a492892eda865661c20e0d1a12ed51eee83f599a401238e5915b0a3844"
+    },
+    {
+      "file": "src/components/AudioOutputPicker.jsx",
+      "sha256": "bad6d03ccaa94bf4f4a3ca0503806bcebd76bd002eaca72777cd0d10d684190c"
+    },
+    {
+      "file": "src/components/AudioPipelineModal.jsx",
+      "sha256": "1da4af51e2f15a2fa1f1edd9621afdcf820106e6b769dd3a3c763b59d2945f44"
+    },
+    {
+      "file": "src/components/AuthModal.jsx",
+      "sha256": "af6d1178c936a24368985edd5244dca36795463f12f91b3cf95a2c2c9c427bba"
+    },
+    {
+      "file": "src/components/AutoHeight.jsx",
+      "sha256": "b9d34562629e4d856d98e7a9e9d62ea0bd45f9798c69bbdb3c429561a02fb7df"
+    },
+    {
+      "file": "src/components/BatchEditModal.jsx",
+      "sha256": "70b06c237a4f0c9fee718aa5a4256ef6e2e99ebf74bec0897b5801d25bfb4eae"
+    },
+    {
+      "file": "src/components/BulkLosslessModal.jsx",
+      "sha256": "477d6671f91dc83fe9f6cb7edc1c455af1cfae8713690f4f73165682e2655703"
+    },
+    {
+      "file": "src/components/CastButton.jsx",
+      "sha256": "3b07e350d0bf159fd2cbaa62f6f4e240d89c3e904e9d027f85ce1fa7c490b6c8"
+    },
+    {
+      "file": "src/components/ClassicMadeForYou.jsx",
+      "sha256": "83b4f7f1aab354614495a1422f72548c8db183ce635b59e1ad6e07f29c85331f"
+    },
+    {
+      "file": "src/components/ContextMenu.jsx",
+      "sha256": "3287751ef8af6f4bccbf4a354b27139c9d5f43a3e284de226f3df0c70cdb2903"
+    },
+    {
+      "file": "src/components/CoverFlow.jsx",
+      "sha256": "fe16c4c6470e68602896cdc091b5581e2e5f27f1afc708d06fae3d93bd44c1b5"
+    },
+    {
+      "file": "src/components/CoverPlay.jsx",
+      "sha256": "3c00a0442a4c3a5cfe2fae47175351833cab67f5b9b30cff3ab966c2e3ff25a2"
+    },
+    {
+      "file": "src/components/CreatePlaylistModal.jsx",
+      "sha256": "82fa806638ef0f91ca347dc8d914d18c63691b5427e5607dca9a1592544a1bf3"
+    },
+    {
+      "file": "src/components/DeleteTracksDialog.jsx",
+      "sha256": "29166aab448346afb643b5e5104aa345246245bfe881e369ebc0e0ad940b411d"
+    },
+    {
+      "file": "src/components/DiscoveryImage.jsx",
+      "sha256": "c191fd735b8d269ce381edeb4f3f9bebb022efcf503e3093af860d85fd6d08bc"
+    },
+    {
+      "file": "src/components/DiscoveryShelfEditor.jsx",
+      "sha256": "cd80dae2c423c9dd500e5e62ab63719f88feb88255f6116a78662f17e885e204"
+    },
+    {
+      "file": "src/components/DownloadManager.jsx",
+      "sha256": "a04dae5593fb76e042c8a68d75ac8fcbaab23ee3cef0afc2913848939fbc31cd"
+    },
+    {
+      "file": "src/components/DownloadNotices.jsx",
+      "sha256": "b82e5150fe300f19b8a4f0d2c0b924cfd535819a11b3634ad8381da64135a844"
+    },
+    {
+      "file": "src/components/EclipseEntry.jsx",
+      "sha256": "13973ac26e028b567381e78c33a85cbaea0b2ef950004ccf364a48ac574765e5"
+    },
+    {
+      "file": "src/components/EclipseSettings.jsx",
+      "sha256": "69b06b4ad18a5ca7f49e49ed2bf0b6bccaa48c70696f8a711f6bd78695d36a27"
+    },
+    {
+      "file": "src/components/EqualizerModal.jsx",
+      "sha256": "31f4690855369d3883a1843019cd2972764329127838a5c061665c923c98ddf8"
+    },
+    {
+      "file": "src/components/FadeImg.jsx",
+      "sha256": "ad73e53ec71b5bb5b895b10183382649ba4ebebaae447f1514e6e01e6aee3377"
+    },
+    {
+      "file": "src/components/FlowPanel.jsx",
+      "sha256": "257ddb385ae8454452ef01d75953cc2df24a8848980a67edddcfb32d5d3f7949"
+    },
+    {
+      "file": "src/components/FollowArtistButton.jsx",
+      "sha256": "27537757a6a8ed556bf27f1af07fd87163c554fe62b9a5f31c09b7835d16be6a"
+    },
+    {
+      "file": "src/components/FollowedArtistsModal.jsx",
+      "sha256": "9f89fa93a1c2d07b12db41b9fc95273043432a526b2469a644aef536118071de"
+    },
+    {
+      "file": "src/components/FullscreenPlayer.jsx",
+      "sha256": "1e85c9baf0d42e6d515a6b64ea08e2656d6ef5c7b4480949674e38eba0e97116"
+    },
+    {
+      "file": "src/components/FullscreenTurntable.jsx",
+      "sha256": "d24a165df08fa956b506051150fbdc52b06006bc174220f06ecf5e867fc13a09"
+    },
+    {
+      "file": "src/components/FullscreenVisualizer.jsx",
+      "sha256": "02bd6413141b9d792c47c7aa5b2ec575ce957fab0a8d4e84a3e38c6a2cb565fb"
+    },
+    {
+      "file": "src/components/GenreChips.jsx",
+      "sha256": "3f982de5dbb526a410cc59a242f6a5868e2beee298b68a688478ea2f7c38890d"
+    },
+    {
+      "file": "src/components/GenrePopover.jsx",
+      "sha256": "e648ab90a901e59c901e106005e38ddb2a728b94579140ee126be57efcd7d872"
+    },
+    {
+      "file": "src/components/GenreValueInput.jsx",
+      "sha256": "a5816db0c70e9dd45e7fb7e9ac4a1f0b85cb44056d904a35e390296b147692bb"
+    },
+    {
+      "file": "src/components/GhostSongsModal.jsx",
+      "sha256": "8c821b7a5ed2193ecbf91bcf43461252322b8eeabc32566cd33ca716a756289b"
+    },
+    {
+      "file": "src/components/GlobalCatalogueResults.jsx",
+      "sha256": "e8d88c0193d55cc9841db56278eafc22e98ee856d7645e9d212306e4bb34e9e0"
+    },
+    {
+      "file": "src/components/HeaderSearch.jsx",
+      "sha256": "1410cde9254b43e30e8d79780ba604a2810cd43efa9805964cb4b71e7a603617"
+    },
+    {
+      "file": "src/components/HoverScrollTitle.jsx",
+      "sha256": "aa116157c75e94e28ed51f94b9ac40cdef1e7d11ddb7aa4ebc42736f790ee640"
+    },
+    {
+      "file": "src/components/ImageZoom.jsx",
+      "sha256": "a23a464bfd2d8dfd0611017be6f2765a3330b51007f1c4b8c97b55a6623c6afb"
+    },
+    {
+      "file": "src/components/ImportPlaylistModal.jsx",
+      "sha256": "8140c6d22ed73c02e5cd9487657ccb44de75858cec49bfdfa799044b3dae9c76"
+    },
+    {
+      "file": "src/components/LibraryFolderBrowser.jsx",
+      "sha256": "aa63e35c769df4209091cebcded03033d685b9ec02d4e734cb646c3328f38e2c"
+    },
+    {
+      "file": "src/components/LikeBurst.jsx",
+      "sha256": "b6f7125a6408ddbe564c82894085a57fa6fe01d2ce846ddea840d83fb2293ae8"
+    },
+    {
+      "file": "src/components/LinkDownload.jsx",
+      "sha256": "75ca5901d7998f9bfd452608c2aedb8a4f0106bf0f9580cb5a6163ca9fecdbe1"
+    },
+    {
+      "file": "src/components/LinkedDevicesPanel.jsx",
+      "sha256": "13c9dbff350572ba6d174acfc1d2e97740a68909e4bea38d2550bca01e80fc31"
+    },
+    {
+      "file": "src/components/LosslessModal.jsx",
+      "sha256": "b6932172556a22b09b7d87f4e3354d04a2bd027a9d8b28db7a0bcc060432f4ca"
+    },
+    {
+      "file": "src/components/LyricBreakDots.jsx",
+      "sha256": "85aded8bbdfbbd366a9bd2a4003e6261934cbbb3b43f6c035c9a3f6646b869be"
+    },
+    {
+      "file": "src/components/LyricSubtitles.jsx",
+      "sha256": "6b2331a50c75f011d05d77bb11ad537c3daebdd724840fc6fc36bbf2e809fea6"
+    },
+    {
+      "file": "src/components/LyricsFullscreen.jsx",
+      "sha256": "4a77ad4de45139cdb84df553755850ba78bc5533137802398c07d92df44d601a"
+    },
+    {
+      "file": "src/components/LyricsPanel.jsx",
+      "sha256": "5b19dfb4aa88889f026c3e53e33456ba5e0696542dbab5ac1e52594c844e62ee"
+    },
+    {
+      "file": "src/components/LyricsSearchDrawer.jsx",
+      "sha256": "f73493c14008c0d43eb116a4f6b77f1d6ed25f514e218bba5a7acae309208f4c"
+    },
+    {
+      "file": "src/components/LyricsSearchResult.jsx",
+      "sha256": "e5908392715d5427aa3eb71ce00a4c6e6548cd693f136dbdae02e3cd5dae3dd1"
+    },
+    {
+      "file": "src/components/LyricsSidePanel.jsx",
+      "sha256": "75454d64287e17f54b97a28c335d1cfeca66a7ff501166bece6118fcc8440bd7"
+    },
+    {
+      "file": "src/components/LyricsSourcesSettings.jsx",
+      "sha256": "14cf56612b3b8f4bb785a951e122090fa523d2a77a7a3180f90790abd5f386a1"
+    },
+    {
+      "file": "src/components/MadeForYou.jsx",
+      "sha256": "b4caacad6592fe2ae19b79c333adcf5dce08e108e1fde07ea2e5cae3462d8b1d"
+    },
+    {
+      "file": "src/components/MarqueeText.jsx",
+      "sha256": "6651cdd31a9a5acd8cd90fce913aad341b7ef997668fdc1a132dd5f4e7e0248d"
+    },
+    {
+      "file": "src/components/MiniPlayer.jsx",
+      "sha256": "d190d254257b78d32ec8a92cedf5b08a93965656aa6f80cd1d11127da3a0afa6"
+    },
+    {
+      "file": "src/components/MixCovers.jsx",
+      "sha256": "93ea32286bb73e93cff1b20f05ec566166af22c500b11246346ff9dff8fafd4b"
+    },
+    {
+      "file": "src/components/MixingMark.jsx",
+      "sha256": "6e49ed74acf03fdd2dd8b53a16ba2d152a2827daf52a3187c07f01df2db44c76"
+    },
+    {
+      "file": "src/components/Modal.jsx",
+      "sha256": "0bdd1157ea3f80746676d374878b112060e1ec23d1bd67505995c7bf3108d3fd"
+    },
+    {
+      "file": "src/components/MoonPreferences.jsx",
+      "sha256": "496b50ffb27b9aed7cef2cabc5e1f178a8c2f8873f7e42134f6d523da853b48e"
+    },
+    {
+      "file": "src/components/MoonflowerWelcome.jsx",
+      "sha256": "ef1cc435e2e7b41245da387868c4e2bac550e1fff099456f5c9b3bf0d187d9f5"
+    },
+    {
+      "file": "src/components/MotionCover.jsx",
+      "sha256": "9c346932f03b4581698f30d579a57e164f3c865c282d012f97d170372de4becb"
+    },
+    {
+      "file": "src/components/MusicVideoPlayer.jsx",
+      "sha256": "894039727ba8b617ba71bf81b9e05e7b4a85a92b0835d56a842013dcb1e7e2a4"
+    },
+    {
+      "file": "src/components/NetworkShareSettings.jsx",
+      "sha256": "1aef6812221b8a5569dc981e5508da5e123c6ffebb1a337cb6f86dcbd0413ad1"
+    },
+    {
+      "file": "src/components/Onboarding.jsx",
+      "sha256": "60ed41934df0a436900bf7e97e5ea100f22cab78e9d1b9529ad52abd44dce82f"
+    },
+    {
+      "file": "src/components/OnlineArtist.jsx",
+      "sha256": "32c839451a8ab07abe98a5e05ea1469acf501597fcef54e88210bdf68b29ce49"
+    },
+    {
+      "file": "src/components/OnlineCollections.jsx",
+      "sha256": "2363bcbc3a0cde92db0daf5ec2300c8fb3d21285a8d4573d2318cebb8c2be4c1"
+    },
+    {
+      "file": "src/components/OnlineLyricsSearch.jsx",
+      "sha256": "d38726c5d4805256aaa28652ebd3bae604151a497f263271a3f5fb40ce01bed3"
+    },
+    {
+      "file": "src/components/OnlineResults.jsx",
+      "sha256": "f8da4c1533b30108882a6b72993362a15d3cac30bfac5158f4a956a59a81c7bd"
+    },
+    {
+      "file": "src/components/OnlineSongList.jsx",
+      "sha256": "2baa4fcec8eda66883941c94c92a29336c75094f7b02b91c869e8961463a10c5"
+    },
+    {
+      "file": "src/components/OrbitNav.jsx",
+      "sha256": "b1d1ea41dce22399e820442254ab569c0e3f28b2c29be14e7c9482b1c415647c"
+    },
+    {
+      "file": "src/components/OutputPrecisionSettings.jsx",
+      "sha256": "7e0f15e82e6f3e9d91ce26530ec43d7065fd276709dcd122ddaf5bb53ffe6797"
+    },
+    {
+      "file": "src/components/PhoneRemoteButton.jsx",
+      "sha256": "5fb09dacbadc8a1a8f5a2a870d68e41cc79c37ab4477049af9c16c101b090ea4"
+    },
+    {
+      "file": "src/components/PlaybackSourceSettings.jsx",
+      "sha256": "133d61beaed3169c66436b9bd191967a0c5b7cfc0d69cce9a5534b0e7e1d45cd"
+    },
+    {
+      "file": "src/components/PlayerBar.jsx",
+      "sha256": "caff80dab60e566673960540fab505a171e14f49f0178aba44d9b8a051588fe6"
+    },
+    {
+      "file": "src/components/PlaylistCover.jsx",
+      "sha256": "728bdc256583b910ee411cfdf64303716bca6c32169e1911a56da31f9cdb82c1"
+    },
+    {
+      "file": "src/components/PlaylistSyncButton.jsx",
+      "sha256": "548bfb8bed8940c8f544ade33d373cd3f51da39fc9c0bc165248a501cf9790df"
+    },
+    {
+      "file": "src/components/PostOnboardingTour.jsx",
+      "sha256": "6fd8a61a6672dae67835566e1060ca5e41db0bcccbdae262b63d6eef71531b4f"
+    },
+    {
+      "file": "src/components/ProfileModal.jsx",
+      "sha256": "48db03954c2725b450f55c1c5647e1d82d38d74d9d7a01e0b8f99748ff6dfdcd"
+    },
+    {
+      "file": "src/components/ProviderConnections.jsx",
+      "sha256": "60be62f5458a764d189576c860e8873ba034f83416dab03b5f3e3be0a5f0bebb"
+    },
+    {
+      "file": "src/components/QualityImage.jsx",
+      "sha256": "ab3ce509f19e5e76c589f707d4eb7bb8605456a9cedc6484561895f18fadea4d"
+    },
+    {
+      "file": "src/components/QueuePanel.jsx",
+      "sha256": "b5b74da6814f49d4d11abceb1010c6a1a34dab83a5308938c1e3873085a3d767"
+    },
+    {
+      "file": "src/components/RadioCatalogSetup.jsx",
+      "sha256": "915289d73e510bd600f83bb1f80beda3de0e972d1606fcd2f7b76bb03285333c"
+    },
+    {
+      "file": "src/components/RecapStories.jsx",
+      "sha256": "1e022c682ec4facaf689dd0dbc789f05d54359f7bdcaf1f110cae66d53b1979a"
+    },
+    {
+      "file": "src/components/RecapStory.jsx",
+      "sha256": "7f98080a0c2ead222f58e80136d05c3eb413203327fd42d67f4f3c706839d7eb"
+    },
+    {
+      "file": "src/components/RefreshButton.jsx",
+      "sha256": "6c2d8bfb536dd1132bb89375b6680667a6466cb2b02f450bb34431bbefbbacab"
+    },
+    {
+      "file": "src/components/ReleaseRefreshBanner.jsx",
+      "sha256": "b5309f4d156fa388e72d59eb23b6f7989f97c9e5f15b0c4b11b58acfc5b648b7"
+    },
+    {
+      "file": "src/components/ReleaseTypeFilter.jsx",
+      "sha256": "71478c94fa221adc7f40e38cda544b54c35c4c462a2ca11495e64d9178d4f6b9"
+    },
+    {
+      "file": "src/components/ReleasesPanel.jsx",
+      "sha256": "e974b3f6f43a97b1519287ae96763caae9247a3922188bdcd4eb0cfe21beed3b"
+    },
+    {
+      "file": "src/components/RightSidebar.jsx",
+      "sha256": "4c3b088729e76af8da48fe8b81dd29ad4c3d34f395a07b5e033b76959eea0442"
+    },
+    {
+      "file": "src/components/SaveToLibraryButton.jsx",
+      "sha256": "159dce6540b976872c49117bbd5d2255d470eae5e6f121fe62984fdd02e1d896"
+    },
+    {
+      "file": "src/components/ScanActivity.jsx",
+      "sha256": "aa9d74021514586c0454dccaa6a47cd97fa26de3d93430209403f9545f346ff4"
+    },
+    {
+      "file": "src/components/ScanBanner.jsx",
+      "sha256": "ffe1dec73b8b11f79888f6d64dcdf33299da5347560608b487acb2049f83b79f"
+    },
+    {
+      "file": "src/components/ScrobblerSignIn.jsx",
+      "sha256": "4a15da2b447b76a5877ef4c2532c3ecf490cc96b6a7af821faec45ff18d4337e"
+    },
+    {
+      "file": "src/components/SearchArtistPortrait.jsx",
+      "sha256": "e32b956eb1de903bef71313de58a0c5a0f9b5e1c6428cfa3ed7672c7ac164dac"
+    },
+    {
+      "file": "src/components/SectionSwap.jsx",
+      "sha256": "bd2529ff1b7f4c671685f3629a44396055835fa701f806d395bf3d11d32b10a9"
+    },
+    {
+      "file": "src/components/SelectionBar.jsx",
+      "sha256": "a22f4755da92a660f77b756e2be0d28c10728501aef068964c9d88b42c23798c"
+    },
+    {
+      "file": "src/components/ShareCardModal.jsx",
+      "sha256": "708c8cc94b2b070b5df224c628388ca01a2388d4cd8eff580540f9595b753a3b"
+    },
+    {
+      "file": "src/components/SideVisualLyrics.jsx",
+      "sha256": "33bce33ea2e5374b7301bc2eddf41dbe0c030fa0b4cd333fd2bb47af90d81519"
+    },
+    {
+      "file": "src/components/Sidebar.jsx",
+      "sha256": "a77300749388a98effbcc3ec002184743eaa147b78a2800091ec5d54930aa71b"
+    },
+    {
+      "file": "src/components/SmartPlaylistModal.jsx",
+      "sha256": "d53fb871710c3613f5cc2eb60152e96ada5e4109291a6eaed4b766e27e446ba9"
+    },
+    {
+      "file": "src/components/SoulseekSearch.jsx",
+      "sha256": "df867ce9c02f41c74fb3e7a38bacd3040946966e616d3272e2273ca9012f3d2f"
+    },
+    {
+      "file": "src/components/SoulseekSignIn.jsx",
+      "sha256": "fc45c7b39d3d2db52d18a000e818529758318846e129f591848f0cf641eb0775"
+    },
+    {
+      "file": "src/components/SourceIcon.jsx",
+      "sha256": "e0132ed23a34064a3c531902f45443f3e0c37550606aaf78d2cafc38357731f8"
+    },
+    {
+      "file": "src/components/SplitWordsSettings.jsx",
+      "sha256": "0cbce427ac72a421514d0ba13903f3d573472ce32fb91c8af4116a135fe23f3c"
+    },
+    {
+      "file": "src/components/StationList.jsx",
+      "sha256": "908a400d1287356ee2c8bafc284653f7a80a02a08e50508a08207f99710d2eab"
+    },
+    {
+      "file": "src/components/StreamArtwork.jsx",
+      "sha256": "37d8805795eb14b88c809a4737e68596e6e3ecabda7f149af1b76b286e4a4040"
+    },
+    {
+      "file": "src/components/StreamLoadingToast.jsx",
+      "sha256": "f4e6c3bb00c0a3b3c587caef5567d06c3fc9030aab4163561f222c0bb45627c8"
+    },
+    {
+      "file": "src/components/ThreeDotsMenu.jsx",
+      "sha256": "e36fee571fbb0495c69978c6877c88bcd03fa84fd7d2c4433e129d8668ea007d"
+    },
+    {
+      "file": "src/components/TitleBar.jsx",
+      "sha256": "2669a5c6b3f7782c4e6f81cd056e603ac361d9c71c7eef4d3789d74ecceb19d9"
+    },
+    {
+      "file": "src/components/Toaster.jsx",
+      "sha256": "741cf4cf09fcec2a06e1ba4772130c8a9cd196522daf7f1d4f65497fdfc8ee33"
+    },
+    {
+      "file": "src/components/TrackArtistLinks.jsx",
+      "sha256": "03e350016738de31413ef634ce1be7ff2f5ec408a12847c4c59b85fec58fa090"
+    },
+    {
+      "file": "src/components/TrackColumnPicker.jsx",
+      "sha256": "14350da48a25cbd80cfe164104e89c71b2ad237a908495f7b33b974855c61e5a"
+    },
+    {
+      "file": "src/components/TrackEditModal.jsx",
+      "sha256": "b0afa2036cf758e3abaa5c27e5502cf808a67dc49a150125e4c73da8bc13d0ce"
+    },
+    {
+      "file": "src/components/TrackList.jsx",
+      "sha256": "df509cae9646bd6374018c4fa7f0bfe6ad63591b9fec15bac1f24d943c296e67"
+    },
+    {
+      "file": "src/components/UnfollowedArtists.jsx",
+      "sha256": "2b6b548724a5bee6c97247f8ec3a910c16b5ac00ecfccfc507fdad38aadf4ca2"
+    },
+    {
+      "file": "src/components/VideoOffsetControl.jsx",
+      "sha256": "1b4b6d25c82109bd3059ba69e21c56185804728399914accd52e6260ede5a93a"
+    },
+    {
+      "file": "src/components/Waveform.jsx",
+      "sha256": "f71c95b68bd0eee00b3d50f09414e4c1e3f4548aadbb1e4a1126ea2396bd0949"
+    },
+    {
+      "file": "src/components/WorkspaceHeading.jsx",
+      "sha256": "f7a4a02cfd5bd23d2f4bcbcba500151e5e14ea5176ac0877db4ef2ac3da9fa10"
+    },
+    {
+      "file": "src/components/useGhostDownloadSources.jsx",
+      "sha256": "22043d3b03e28f7659c952e5a9c845c0bd32f6f0b758b3fbc286d09402b341d7"
+    },
+    {
+      "file": "src/components/useGhostDurationConfirmation.jsx",
+      "sha256": "2017436d8ffe4b2d6e1494ce9b5a6bb4b00872328f466823202d567b969a299d"
+    },
+    {
+      "file": "src/coverFlight.js",
+      "sha256": "b90ac87fefc2cabc54fd3a0940a74dcc50020b598975ac4a3490b2f77afad9cf"
+    },
+    {
+      "file": "src/coverFlowGeometry.mjs",
+      "sha256": "be4aa84e537976eed40db8e379ba3e891df43ec54a94fde862251e76a12985c4"
+    },
+    {
+      "file": "src/coverMix.js",
+      "sha256": "3ad484f31e38383d7778456be6a0aedc5bb199aa1372712011406ee24ceaf6e4"
+    },
+    {
+      "file": "src/discord.js",
+      "sha256": "ac8c5803be5bf6acb2273b32a324f637043d14296a7f9c5f68cdd052bfd44155"
+    },
+    {
+      "file": "src/discoveryArtists.js",
+      "sha256": "35d28bf766558cd9dec8f2dc1106403876fed0d3ea7ccbfea1ebb96864669d8f"
+    },
+    {
+      "file": "src/discoveryCatalogue.js",
+      "sha256": "af76f69ec53533a7ae2100164ed3fa715aa947fddad7ce05f03baecb463452a8"
+    },
+    {
+      "file": "src/discoveryShelfLayout.mjs",
+      "sha256": "df4422077a5a943913771e8326079ce5d43b95d148073b0274a86628c43ace4f"
+    },
+    {
+      "file": "src/downloadCancellation.js",
+      "sha256": "8652fd5ac7cf235f52b1e826d14c96fa3b6fa9b39556e155de316d04eceaaad9"
+    },
+    {
+      "file": "src/downloadErrors.js",
+      "sha256": "c09170f15a682beaf06a568d6cb7a49c19c4095ca4375aef287333cd5dee00b2"
+    },
+    {
+      "file": "src/downloadLinks.js",
+      "sha256": "f5a468d7728e9ab74b29b73f8f75adf03a02c516050deb00cfce1d7137efa1b3"
+    },
+    {
+      "file": "src/eclipse/controller.js",
+      "sha256": "23b326003c2c5435ab506c1713781e32376749f2668f899debf03542f0aa5dd9"
+    },
+    {
+      "file": "src/eclipse/preferences.js",
+      "sha256": "f113ac289653d2889db0552984dfc960d0ac3d85ca47c6cf2eced64c6b69c07a"
+    },
+    {
+      "file": "src/findOnSources.js",
+      "sha256": "83d86ee40fe9761a72cdb748e7572e954ef667ce60172bfcf4a9eecd7717368e"
+    },
+    {
+      "file": "src/flow/engine.js",
+      "sha256": "bc0645420d6b3b66b4b5c76fcd015cd221f5ccfa8af1f08ffc525555dd782501"
+    },
+    {
+      "file": "src/flow/moodFit.js",
+      "sha256": "71f58e48b618007213b57b09283fa965ec10487af9794c7f4d33694184d321e3"
+    },
+    {
+      "file": "src/flow/moodIcons.js",
+      "sha256": "d7c60db8bc07d91521a02e417f585efaa8a60b5de23f25d903070e4c5a2bfb77"
+    },
+    {
+      "file": "src/flow/online.js",
+      "sha256": "4bbc868db6e0d9bbfcd821e5a0061036159c550f2ad08f97768ef5822218dd7c"
+    },
+    {
+      "file": "src/flow/playlist.js",
+      "sha256": "ae8ef265cea19abb372530cde04646207f2de59072428d07961ad2d249e41521"
+    },
+    {
+      "file": "src/flow/session.js",
+      "sha256": "ec5756a41a0569151eacc0f395e0c96bdd34be10f361664fd2615e1b3d7aa162"
+    },
+    {
+      "file": "src/fullscreenLyricsLayout.mjs",
+      "sha256": "8693b5ab71dd69efc7045085d7524e1109dd86f0b81e2813a861fafe003ed4d4"
+    },
+    {
+      "file": "src/genres.js",
+      "sha256": "ebb9462b5ff9022e245d40c0ea068658073b37e9fee60e6626a7d4bb7935b861"
+    },
+    {
+      "file": "src/ghostDownloads.js",
+      "sha256": "5bff96719fccb0ddfb1882ca52b9b9c0eccc1dbfeedf0f5329a18c2c428d7602"
+    },
+    {
+      "file": "src/globalArtistNavigation.mjs",
+      "sha256": "952c86af4f218adeadccb1e00a052207cb3a9ca69b82da28487895056285119b"
+    },
+    {
+      "file": "src/homeGreeting.mjs",
+      "sha256": "67cea47c0251629ccf305c1048008e5c254dec33f5327bea0e3f99d9de52c1ee"
+    },
+    {
+      "file": "src/i18n.jsx",
+      "sha256": "5a7e4dc3d76c5cebc35ccc8f98255ba8cb2b5411ca5305ded385e204e8cdaf23"
+    },
+    {
+      "file": "src/index.css",
+      "sha256": "fc052a61b6050e77c9cc9332e499e921a62759911c0eb3b7c3c15af1fa35051b"
+    },
+    {
+      "file": "src/libraryHelpers.js",
+      "sha256": "f67b60a909af8d3b94b06aee7f42c777162ad2a2d7ff625c822fc8d9b46d6a34"
+    },
+    {
+      "file": "src/libraryIndex.js",
+      "sha256": "952dcadf5104a5703fa7ba76721e70cad3f7e6e09e2d3ce930f2082c5e29e7a7"
+    },
+    {
+      "file": "src/libraryJobs.js",
+      "sha256": "21f48f25fa3646db088fa2a8791803e496ec978fbf1e2b786e12be8f5b4206b4"
+    },
+    {
+      "file": "src/liveSeek.js",
+      "sha256": "eaacfbf1c14e81b9fd30640977c2d1a1715123280e2e5c9b1b82c2adabd41f5f"
+    },
+    {
+      "file": "src/loadingToastState.mjs",
+      "sha256": "015e16a666578da1d180b3663a1412b19abf8dd589db8194a0d5a26639aa7dc0"
+    },
+    {
+      "file": "src/localPrefsBackup.js",
+      "sha256": "884e5cf2e6f6e2789366beca28550f23e52d68e58cb53483608aa4be1ee2f5ba"
+    },
+    {
+      "file": "src/losslessReplacements.js",
+      "sha256": "2f05fa8ec5db2fa6c4e56196e0484d031d634de0969b67e08b7233e34ecf7cc6"
+    },
+    {
+      "file": "src/lyricLine.js",
+      "sha256": "bb5fbdacc2551009e36d877fec620eff9ebbd176f378889194e0be336b2352f3"
+    },
+    {
+      "file": "src/lyrics/breakDots.js",
+      "sha256": "96903d45d4df402f9bee8e9e93e53620f0287b42fa159d4abea584bc6ce0baf6"
+    },
+    {
+      "file": "src/lyrics/lyricsCache.js",
+      "sha256": "85a902997d1a20dbafc02a3f24b14a301bc924bbaaba03d47f96a9f7c54f5327"
+    },
+    {
+      "file": "src/lyrics/sublineNotice.mjs",
+      "sha256": "f49c0bd08e417a43ca2f8cc978941d9d2f5ecf553480f75b5a9d66203eaec188"
+    },
+    {
+      "file": "src/lyrics/sublineTiming.mjs",
+      "sha256": "57451e0b195b3ffaf5ce41ef16bf004372e019d0b9b27c99b124465361b4490b"
+    },
+    {
+      "file": "src/lyrics/supportingVocals.mjs",
+      "sha256": "518cd5d43d1799038f0a7ae101ec48856f298b2f52276cb8cd018e5ea5526ffe"
+    },
+    {
+      "file": "src/lyrics/timing.js",
+      "sha256": "2496a70661748d82496aeb1db8f94c2f61fe7c7a5e084fbf1b3a627a2fd77821"
+    },
+    {
+      "file": "src/lyrics/useLyricSubline.js",
+      "sha256": "4f939c185eaa879684052c11256cbb5ce5969b621d6dd683a2cc84e422d793d8"
+    },
+    {
+      "file": "src/lyricsSearchSnippet.mjs",
+      "sha256": "a46b84d8f361ae6c62e291b68bc0d4a2f89f47ac2eeb6836d873f8a5641032c4"
+    },
+    {
+      "file": "src/madeForYou.js",
+      "sha256": "75cc03b9c368bc038617f3d8f78d73c0f1d79ffda52527640e3a498d08e4d498"
+    },
+    {
+      "file": "src/main.jsx",
+      "sha256": "010dcfb5481e7ac0667952fbbe33b75c1b723725bcf3a4faf56a8708593f1537"
+    },
+    {
+      "file": "src/menuBarState.js",
+      "sha256": "31df6fa0281b702477b9ff8afbafd8ec507a59964e0cdd54f10d8221da072771"
+    },
+    {
+      "file": "src/motionCoverPrefs.js",
+      "sha256": "6dbb13cf5c1e91a4cd06000c20b80cd5daf2f58e0ab1cc2c975d05fa56416d8b"
+    },
+    {
+      "file": "src/musicVideo.js",
+      "sha256": "063988ad6bc1eb5e066503fe38ee9700f7da24fe9f63c22b2f515a768c325aac"
+    },
+    {
+      "file": "src/musicVideoPlayback.js",
+      "sha256": "7f390e1b641fed620fbdf583dc233b546792ecb03e430249b2a9b136492f4d68"
+    },
+    {
+      "file": "src/newReleases.js",
+      "sha256": "66d3af0b6c99ac449322873adafb2495a7929eef4efd3ac79e8b83c64b764562"
+    },
+    {
+      "file": "src/onlineActions.js",
+      "sha256": "6d6fa3f2d612e510d03a0479e8225cd797af528c21f34f90514f70cfa1bd4c2c"
+    },
+    {
+      "file": "src/onlineAddonHealth.mjs",
+      "sha256": "bb4c198bd25cd5e62095c097131acb64366fa602e733d37b8e4741ab3c6b07a8"
+    },
+    {
+      "file": "src/onlineBrowse.js",
+      "sha256": "51fddf8bc638875fc2e50b278bb0af0daa4fe93fd94519e0937a5f126624b208"
+    },
+    {
+      "file": "src/onlineTracks.js",
+      "sha256": "85ae56db6cb57a9a4c341024e3b3a3a6b3ae0047dc37c5072afeb5887987696f"
+    },
+    {
+      "file": "src/package.json",
+      "sha256": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a"
+    },
+    {
+      "file": "src/pageBreakpoints.js",
+      "sha256": "5cabd6ee5590b6c1f96aaf76abe8ebed52bfdf65a1d9c28fff5f8a3e1710b9c5"
+    },
+    {
+      "file": "src/pageCache.js",
+      "sha256": "945dae6dec931eb2ece511a4b6506cd43c74299be4d12e608070ff978cb9e9b8"
+    },
+    {
+      "file": "src/pageWidth.js",
+      "sha256": "9201f403029febee09c1b3e26ef4f4f7608ad51cb49b5c8b10de27047186cc73"
+    },
+    {
+      "file": "src/pages/Albums.jsx",
+      "sha256": "d2c5c1d16d2abd4c06bb1a4e0ef5ad0f0c4c72e5b3c6efa907d58ca5cdb1c21c"
+    },
+    {
+      "file": "src/pages/Artist.jsx",
+      "sha256": "533290f9cc7a654d24c4f91d94d345ab867d7b4ee169e8bdbd7822364555c179"
+    },
+    {
+      "file": "src/pages/Artists.jsx",
+      "sha256": "527c5d69145238c91baa2f43f86efcaeb427713a84f2db41ded74acfd7d4327f"
+    },
+    {
+      "file": "src/pages/CacheAnalysis.jsx",
+      "sha256": "cf5aad24aa0da46e1f1c84abf90876a98f5d15396bdf21df440a1bb7b81d2909"
+    },
+    {
+      "file": "src/pages/Genres.jsx",
+      "sha256": "f85ff9f6e73d49d7d7079dfe785222354c20b2bb9acd37b7dcd515266529c5c9"
+    },
+    {
+      "file": "src/pages/Home.jsx",
+      "sha256": "d84be727fd5d002b038b17bc1f6f4e2a9e913a0252ffd224ad910d4867dceaca"
+    },
+    {
+      "file": "src/pages/Library.jsx",
+      "sha256": "fb99c18092ff1d3f672d02e130a76b06304e9e5a8c37f18082639406a13d2093"
+    },
+    {
+      "file": "src/pages/OnlineAlbum.jsx",
+      "sha256": "c38884088dd921e36f76448c37caf07ffadcbe2e2efafe443722e87bc4872795"
+    },
+    {
+      "file": "src/pages/OpenMusic.jsx",
+      "sha256": "6222f0309040f4877bb45ea698703963b53bba42db82062340f2f2bacfe78b68"
+    },
+    {
+      "file": "src/pages/Playlist.jsx",
+      "sha256": "a405a4affada7156bc04248b3e361d1daceb9bec5476cd296e76cbae8c569525"
+    },
+    {
+      "file": "src/pages/Profile.jsx",
+      "sha256": "aa052823300828078ec494b05ee556aeabc8f7520d1ad87978e4855d1ab3029e"
+    },
+    {
+      "file": "src/pages/Quality.jsx",
+      "sha256": "dc95e72d0795fd6c361ff3110b341cbb8e7c769ac76eb31ce2d4b66b4e42cd60"
+    },
+    {
+      "file": "src/pages/Radio.jsx",
+      "sha256": "ac8ec8d50b34f9adb2d997562a27c7e11e5683754ba0582d6cd3f1a3f246c6eb"
+    },
+    {
+      "file": "src/pages/Recap.jsx",
+      "sha256": "6b41f578f0079234564d43563d5f5fd1437e8712b1ee412f55fde56a841b4d61"
+    },
+    {
+      "file": "src/pages/Search.jsx",
+      "sha256": "7332e89b55c9c5414659106513f30b56fd36722f71e81fb011e5ebbaefb4f19d"
+    },
+    {
+      "file": "src/pages/Settings.jsx",
+      "sha256": "c8c996ae79c0880ba8f37ca54f39508af405c0d63dde256cb6776f1ea2916a0a"
+    },
+    {
+      "file": "src/pages/SpotifyPlaylist.jsx",
+      "sha256": "68fcffb8d82bd0f4604d8ecaf41d67c5b675910e8f53baaf532d8343fa8e42a3"
+    },
+    {
+      "file": "src/pages/Stations.jsx",
+      "sha256": "507533d388d4933da11ef648498bd6a0c1f43aa9250b10717e1e5f84926b739c"
+    },
+    {
+      "file": "src/pages/Videos.jsx",
+      "sha256": "8991d44fb2a2cc79e6d46fb90e3ff8ee7bbea5e24dc4d403fa107d68e0b2b5aa"
+    },
+    {
+      "file": "src/panelWidths.jsx",
+      "sha256": "e9c345e0fd44adf886daa1689d519ca84658e0703f59f80b526503e60937e945"
+    },
+    {
+      "file": "src/performanceMode.js",
+      "sha256": "fe9f79eb7e0ba68f6bdc5912c400458fb0f22f3cba9f228d9ebc33094910f6ca"
+    },
+    {
+      "file": "src/playbackContext.js",
+      "sha256": "308556ca545a88797401f6049711efcf618a4b5a58ea3ef19907b07abee9d182"
+    },
+    {
+      "file": "src/playbackLog.js",
+      "sha256": "aa4d72841ddd99a1b23efdcb206e266fde04f88fa9ec41bd6e60a6d97d48784a"
+    },
+    {
+      "file": "src/playbackSources.js",
+      "sha256": "f699852db5bb82f71ab66b0b114e460f5bd7a542291b1f1db8a5df158f17aa74"
+    },
+    {
+      "file": "src/playbackSpeed.mjs",
+      "sha256": "d9d891b4532b6b7b2db5d6532dacc8b435220ebd203b04720561031854718d9c"
+    },
+    {
+      "file": "src/playerArtworkResolution.mjs",
+      "sha256": "e413c9fb03c318b2062ec4e565566ff2bdf759e256584148f70e9ad0c73cb761"
+    },
+    {
+      "file": "src/playerAudio.js",
+      "sha256": "601d4644735199c2f2d1ff9698ed7d6accf07d00481a906ed3597266906493e9"
+    },
+    {
+      "file": "src/playlistImport.js",
+      "sha256": "f1ebf3aba2332e4837c4ca7d2c101e6aa333c36bfa3368637f500763c3790a5e"
+    },
+    {
+      "file": "src/playlistSearch.js",
+      "sha256": "4be974efddff73c3c32ebefc70d794ba18cf4c63990f2ecef1338e8fdd2dd4e3"
+    },
+    {
+      "file": "src/playlistSorting.js",
+      "sha256": "97cdfd1c1035b788f1fb6f3e4519102f74ad5bff74919aa8af9a6efa0d23483e"
+    },
+    {
+      "file": "src/playlistSync.js",
+      "sha256": "3c91b44dde5b26d6b4dad7830a1355267acf915f610cc6de942b8da5a4325399"
+    },
+    {
+      "file": "src/plural.js",
+      "sha256": "37ec4da264cec4046008ea82f735d41f6ac8386bd4c005b4bbc3928b736c608c"
+    },
+    {
+      "file": "src/providerPlaylistVisibility.js",
+      "sha256": "a31f5641dfbb6a0a45bbbf8e89c98b663d3f3629c3f24a6340a33a3b1eb3f181"
+    },
+    {
+      "file": "src/quality.js",
+      "sha256": "c7e1e66b258386bf30fad4ae46d4f362256f67a22df55b34a7f3440f5eb211a0"
+    },
+    {
+      "file": "src/qualityBulk.js",
+      "sha256": "eb3ab9806307ef5ec06aca4372be4f269c2c2de389467bba9c1217d298496e29"
+    },
+    {
+      "file": "src/qualityQA.js",
+      "sha256": "3d546ca165ef4b25138619f15eea89556358175f61c3542571d782dafb4afc28"
+    },
+    {
+      "file": "src/queuePrefetch.js",
+      "sha256": "aafebec25efc12ccfc6782caec368dbf1f4ea877342c27458d99f0d0caa28b8a"
+    },
+    {
+      "file": "src/queueStorage.js",
+      "sha256": "4dd46244c80cc34382fabb9a6b25bddb3e91fa54df2e585ecf2eff49e5bccdec"
+    },
+    {
+      "file": "src/radio/radioNowPlaying.js",
+      "sha256": "5022d94932fed257eb1c0f41564b7d04ede36febde478e886d417d1b8d364ea1"
+    },
+    {
+      "file": "src/radio/radioSession.js",
+      "sha256": "163af44be85384ee3f01b5112616a3e3b2a07fd220e6192adc8a54e0422574e1"
+    },
+    {
+      "file": "src/radio/stationAlbum.js",
+      "sha256": "dfc5e39df912c5d48108ca9d988466f527c2fd052199143ff7766fc565285187"
+    },
+    {
+      "file": "src/radio/stationColumns.js",
+      "sha256": "5e67e1bc3c564112927e68278d979c69c66e303681e397c0f2bbf38ebdc0914f"
+    },
+    {
+      "file": "src/radio/stationSong.js",
+      "sha256": "6fb875400c82079c7a06ad10dfa6f6df89033d2c7e27948aebbfa810c579acd2"
+    },
+    {
+      "file": "src/radio/stations.js",
+      "sha256": "be660becd1018b0c20cb345a0e88c86101962b1d5f2c793cef75eb1480bf8437"
+    },
+    {
+      "file": "src/radio/streamMetadata.mjs",
+      "sha256": "110f19e04b06cfbc6130e49a16d588799c2b876e7c019da3e02857c086777fa8"
+    },
+    {
+      "file": "src/radioActions.js",
+      "sha256": "15ce5aec0210f18ea8252271c3723df4b398a5ad91f2c8b80da1a07ba3801d44"
+    },
+    {
+      "file": "src/recapPeriods.js",
+      "sha256": "ed34ec3ada48f53ad2ec557465b14ca02734259755f1e668325818a425b3e137"
+    },
+    {
+      "file": "src/recapText.js",
+      "sha256": "9b5e8e7ff3050e4e94c48c95587a4e2a3587fe32640dfa5eff49bf878e31b72e"
+    },
+    {
+      "file": "src/recommendationPlayback.js",
+      "sha256": "48e848601a7484c40981d5fee62ed37aa624ed919566106ed650d0d519671d12"
+    },
+    {
+      "file": "src/recommendationSession.js",
+      "sha256": "369f225c5123bd40b071e223e0858db18ea31b94c960ed9bcc63f6c187b0c411"
+    },
+    {
+      "file": "src/recommendations.js",
+      "sha256": "ad62792d20c2b65bfa50e502b14e15c11f9ef7edc2c72f4d77c2add2edfcc3c7"
+    },
+    {
+      "file": "src/recordingMatch.mjs",
+      "sha256": "bacc3a8b0f35bef6be3bca2248d8637be723c27d3b2be82cbfd6d4d857fdecbc"
+    },
+    {
+      "file": "src/releaseActions.jsx",
+      "sha256": "9795dbec6ac5feb2f0df9aee822afedad8cdea56c8ce5100c839b642d3bcc2dc"
+    },
+    {
+      "file": "src/releaseTypes.js",
+      "sha256": "0afa7a161edd18ce0a944e11576606e7c2f9f731fd32f79d2150eff51bab6bd9"
+    },
+    {
+      "file": "src/resolutionLabel.mjs",
+      "sha256": "a936462f73fbc3334b2d63ec621fc0dd771fda559694e630e49cbc6025b87a0d"
+    },
+    {
+      "file": "src/resolutionTagPreferences.js",
+      "sha256": "0b019f8e06463fd87ed354f9f095dcc40e1638c66c7cfdfdd50266a8dbaea41d"
+    },
+    {
+      "file": "src/seamlessLoop.js",
+      "sha256": "7e93de53de3e6912e7908ed576cd46ebab7d6f938eb832add826dd088e7b3c57"
+    },
+    {
+      "file": "src/searchHistory.js",
+      "sha256": "2fbe7b8e2ee284b6c94fda47791466634494dba372b79ae0412b308510d97eba"
+    },
+    {
+      "file": "src/searchResultCategory.mjs",
+      "sha256": "b6b0c97272cf1486abafcdfd1d7cdf03dda50786e70a222a570b15b2f0f42bb4"
+    },
+    {
+      "file": "src/searchScope.mjs",
+      "sha256": "bf25290306aba6a357462f5b2543df0a6fd2db78d07c10c89205448392155091"
+    },
+    {
+      "file": "src/selection.js",
+      "sha256": "de3945861adb9cb316beac00c640322424326ffaec98461f082440c6cd313c3c"
+    },
+    {
+      "file": "src/shareCard.js",
+      "sha256": "e38e57c5b0a77e60d17dae2f73ef75a55036fe93b31b99d97ce9f6db2e4ea61d"
+    },
+    {
+      "file": "src/sideCardView.js",
+      "sha256": "3b8dda265cc7e020a03199a148b36aa1830faf8f219228716aec7acd6db44201"
+    },
+    {
+      "file": "src/sidebarNav.js",
+      "sha256": "bc0cb3c293ede9d3733a4de8ff1556b76608368e6da7626a923e7c5f22090660"
+    },
+    {
+      "file": "src/smartPlaylists.js",
+      "sha256": "0654e9f7bbde5616bea300a6a726adcb0c4412cfb18e0d4afaa7d5f7423c608d"
+    },
+    {
+      "file": "src/spotifyLikeBatch.js",
+      "sha256": "8b0d572bfd8673c2a2989f8ded6a979bce7dcffae21a115d62ae4a59e809a948"
+    },
+    {
+      "file": "src/spotifyLikes.js",
+      "sha256": "1849fe34f15a0efe606f3aafbfc8b05710a1ff34749c5ae19d80a0af58b8b244"
+    },
+    {
+      "file": "src/statePersistence.mjs",
+      "sha256": "a0acf7ad3ac742dbfdb4e266231e59bc8d1ea453fc37c61d66ec74c7669542bc"
+    },
+    {
+      "file": "src/store/downloads.js",
+      "sha256": "6575963c7f9c487f1b424beb257c6d392a864bc8a138e3d7f1286f5ae8cbd12f"
+    },
+    {
+      "file": "src/store/openTransfers.js",
+      "sha256": "cd9aebae63fb7a1a8bd09cf9f0cde93c1a6c1c32c47c12bfb765c61ddce81491"
+    },
+    {
+      "file": "src/store/player.js",
+      "sha256": "821b689f0120401c28580196c931d2b2a50c37ab2e07a1d3d971bbcb198598ae"
+    },
+    {
+      "file": "src/store/playlistSort.js",
+      "sha256": "2897bf6ee14d91c791f761f67fb5d779e4e579f162c11464914253b7d7c8d971"
+    },
+    {
+      "file": "src/store/radio.js",
+      "sha256": "bb6a1085cb07cc9692b8fec260a724b3b34d3ffe76c666ccf10209ee461f4840"
+    },
+    {
+      "file": "src/store/releaseRefresh.js",
+      "sha256": "ea21f52d857ef5c7f933ad556659800a3e798c68791db72574eb2a3e3b0c2711"
+    },
+    {
+      "file": "src/store/search.js",
+      "sha256": "3183d8a747aab0f9b2171f7c4aaad03c97a9c1653c0d64e8c1137831b96a844c"
+    },
+    {
+      "file": "src/store/stationColumns.js",
+      "sha256": "34cfe9899c9783a061765df1db16b49e13c4216734fd69002fc64d655cc39f9d"
+    },
+    {
+      "file": "src/store/stationFavorites.js",
+      "sha256": "a4457988eabdb58456c2111ebbd9e86d7513e0e594abf5a8d0deb7be723dd544"
+    },
+    {
+      "file": "src/store/trackColumns.js",
+      "sha256": "d7f109465b0c7d49f45e3dbf6a9dbe8bd6ca99a4f5bbe2c0260c73177d9adeaa"
+    },
+    {
+      "file": "src/streamBufferProgress.mjs",
+      "sha256": "3f99f634cfd5c6f3f7ab3b7ee65bd49a556662c2858df906cd3c9a3748c374db"
+    },
+    {
+      "file": "src/streamStartupProgress.mjs",
+      "sha256": "436af24cbdab8c3171f4723bf144262013c21fab8323ba25cd0dc3a3872c429e"
+    },
+    {
+      "file": "src/theme.js",
+      "sha256": "ed68444bea0176d749e75bfeb249697b40f5ab811b609c855f753ee3fc0e0291"
+    },
+    {
+      "file": "src/themeHooks.js",
+      "sha256": "27b785059c789cdc78aa9e40e6c3f23b62707682d719b18628ea286bb874674c"
+    },
+    {
+      "file": "src/trackActions.js",
+      "sha256": "b50bd10a1ce95e0684e96a5871396870f9a59b34d490adafccd103c9406ba3d3"
+    },
+    {
+      "file": "src/trackColumns.js",
+      "sha256": "c90e7f1e13411c86f5282beb723c9a8a8fa8ea0ade51b03d31df05219ba563cf"
+    },
+    {
+      "file": "src/trackDrag.js",
+      "sha256": "cfdb5923ad5ab3c657094ffc7d95f22f9ca3c719f5b2e4ad0f4f4e7c9ca29c8d"
+    },
+    {
+      "file": "src/trackJump.js",
+      "sha256": "df251fdfcd3de654e03fcedd0ff275f3993ba03606710e32b289c78e19f2a326"
+    },
+    {
+      "file": "src/trackTyping.js",
+      "sha256": "df532d9618ebc323b67319fb29ddc2214a19baf201ac4801170501791cb440db"
+    },
+    {
+      "file": "src/tv/TvController.jsx",
+      "sha256": "23f33b27eb5bb674948a172e5cd6b145aa86a4c4650e61b93b8d1804fdc5292d"
+    },
+    {
+      "file": "src/tv/TvModeSettings.jsx",
+      "sha256": "7f5ea6798952e22a58af0316214a32b1969cbd966e958e4eb5f78cc98c8b8232"
+    },
+    {
+      "file": "src/tv/tv.css",
+      "sha256": "2d00f883ad6b303547ce95a3ff9b15cd1a2807caf7d374dcd850a02f999759a9"
+    },
+    {
+      "file": "src/tv/tvStore.js",
+      "sha256": "90a6431fcec724ac96052d527dc886db4f5bc1cd36d46f014cb47a7ce5c6ed1f"
+    },
+    {
+      "file": "src/useKeyboardShortcuts.js",
+      "sha256": "6f5afb74865a170ab42ee621f4c9d34989bbb57bfaa078abbb32dda5bc22d281"
+    },
+    {
+      "file": "src/videoActions.js",
+      "sha256": "44a463ddf18807de48ed761b3a0e3f49dc49d111d907235800b5459840419bad"
+    },
+    {
+      "file": "src/videoIndex.js",
+      "sha256": "043811b0f510722f34dbdf37f09ba292ed13cd867f8d4cb0a4f626d3bae4302f"
+    },
+    {
+      "file": "src/videoPreview.js",
+      "sha256": "dc827841b503c9a96e59a98651dcc1a10203fab27294f33b1407cf99797db0c4"
+    },
+    {
+      "file": "src/visualizers/Anomaly.jsx",
+      "sha256": "f2d195959e25ce2eba0780281bfef5510c14ffa76a59b56f8f7e12168b17a062"
+    },
+    {
+      "file": "src/visualizers/Lightning.jsx",
+      "sha256": "047d88a4ce1134080f613c47532046a06adb1b9f65d439bdb8cb9face8564d86"
+    },
+    {
+      "file": "src/visualizers/MilkDrop.jsx",
+      "sha256": "3fdd6a57a76298fa5ca555d05ef3c61d5a9ceb9e5fd1ce801fdf0d62d3534bc5"
+    },
+    {
+      "file": "src/visualizers/Spectrum.jsx",
+      "sha256": "216a345e4aac6df2602e253163763422726e38038acfea478230320581df77c5"
+    },
+    {
+      "file": "src/visualizers/Waves.jsx",
+      "sha256": "2faa5690cbcd0227eb76d81c51152032b338ec5b4be1cf71a785d2cb92dcca6c"
+    },
+    {
+      "file": "src/visualizers/audio.js",
+      "sha256": "c2c5b6ef1de6c6532be632aa44694d95813c1c379d96698f77df7b4fef0ec2a2"
+    },
+    {
+      "file": "src/visualizers/milkDropPresets.mjs",
+      "sha256": "fdb3a9c14bd0ecd4e343b15d282e0734ce90c584899855a03e6c68c55fd02848"
+    },
+    {
+      "file": "src/volumeWheel.js",
+      "sha256": "898870bf516c38cd315290f80e907f20cc4299aab8e178b703668c637f5f4635"
+    },
+    {
+      "file": "src/windowVisibility.js",
+      "sha256": "03bf20ab6e2bc11dacb548e15f5990761b6673e53ed29c03a39c3304705e4f9d"
+    },
+    {
+      "file": "src/youtubeAccountStatus.js",
+      "sha256": "0d4a1051bd894c5cc4c4bc3185a52eff4b825b14a5c4e8c30c989dccf7827bc8"
+    },
+    {
+      "file": "tailwind.config.mjs",
+      "sha256": "9634d66c8fbd754a260e2d1d42b06345b4338dc6cc3f9a8563476ea7651be91e"
+    },
+    {
+      "file": "vite.config.mjs",
+      "sha256": "fef30bf3a5dcad59c5f247e12c1d2eacd71c49fded36c49ab03677efa34b89b5"
+    }
+  ]
+}

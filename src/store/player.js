@@ -1,10 +1,18 @@
 import { create } from 'zustand'
+import { retireAudioSource, isAudioEventForTrack } from '../playerAudio.js'
 import { packQueue, unpackQueue, QUEUE_KEYS } from '../queueStorage.js'
 import { isPlayable } from '../onlineTracks.js'
 import { songKey } from '../recommendations.js'
 import { CROSSFADE_DEFAULTS } from '../audio/crossfade.js'
 import { normalizeReplayGainMode } from '../audio/replayGain.mjs'
 import { isStationTrack } from '../radio/stations.js'
+
+// Manual/ended transport changes retire decoder operations synchronously.
+// Crossfade's internal handoff intentionally does not use this helper.
+function transportChange(state) {
+  for (const ref of [state.audioRef, state.cfAudioRef]) retireAudioSource(ref?.current)
+  return { transportRevision: (state.transportRevision || 0) + 1, progress: 0, duration: 0 }
+}
 
 // Only used by toggleMiniPlayer's setWindowSize/setAlwaysOnTop fallback path
 // below (when window.electron.setMiniMode isn't available), to remember the
@@ -274,6 +282,7 @@ export const usePlayerStore = create((set, get) => ({
 
   ...(savedQueueState || {}),
   playbackGeneration: 0,
+  transportRevision: 0,
   queueResetRevision: 0,
 
   setAudioRef: (ref) => set({ audioRef: ref }),
@@ -425,7 +434,7 @@ export const usePlayerStore = create((set, get) => ({
     }
     
     set(s => ({ 
-      currentTrack: playableTrack, 
+      currentTrack: playableTrack, ...transportChange(get()), 
       playbackGeneration: (s.playbackGeneration || 0) + 1,
       queue: q, 
       queueIndex: idx, 
@@ -452,7 +461,7 @@ export const usePlayerStore = create((set, get) => ({
       queue: sanitizedTracks, 
       playbackGeneration: (s.playbackGeneration || 0) + 1,
       queueIndex: safeIndex, 
-      currentTrack: startTrack, 
+      currentTrack: startTrack, ...transportChange(get()), 
       isPlaying: true,
       playbackContext: context || null,
       playHistory: startTrack ? [startTrack.id] : [],
@@ -466,7 +475,8 @@ export const usePlayerStore = create((set, get) => ({
     const { audioRef, cfAudioRef, activeAudioElement, isPlaying } = get()
     const activeRef = activeAudioElement === 'primary' ? audioRef : cfAudioRef
     if (!activeRef?.current) return
-    isPlaying ? activeRef.current.pause() : activeRef.current.play()
+    if (isPlaying) activeRef.current.pause()
+    else if (isAudioEventForTrack(activeRef.current, get().currentTrack?.id)) activeRef.current.play()?.catch(() => {})
     set({ isPlaying: !isPlaying })
   },
 
@@ -481,7 +491,7 @@ export const usePlayerStore = create((set, get) => ({
         const newHistory = [...playHistory, nextTrack.id]
         set({ 
           shuffleIndex: nextIdx,
-          currentTrack: nextTrack,
+          currentTrack: nextTrack, ...transportChange(get()),
           queueIndex: queue.findIndex(t => t.id === nextTrack.id),
           isPlaying: true,
           playHistory: newHistory,
@@ -496,7 +506,7 @@ export const usePlayerStore = create((set, get) => ({
         set({
           shuffleQueue: newShuffleQueue,
           shuffleIndex: 0,
-          currentTrack: nextTrack,
+          currentTrack: nextTrack, ...transportChange(get()),
           queueIndex: queue.findIndex(t => t.id === nextTrack.id),
           isPlaying: true,
           playHistory: [nextTrack.id],
@@ -517,7 +527,7 @@ export const usePlayerStore = create((set, get) => ({
     const newHistory = [...playHistory, nextTrack.id]
     set({ 
       queueIndex: idx, 
-      currentTrack: nextTrack, 
+      currentTrack: nextTrack, ...transportChange(get()), 
       isPlaying: true,
       playHistory: newHistory,
       futureHistory: []
@@ -539,7 +549,7 @@ export const usePlayerStore = create((set, get) => ({
         const newHistory = [...playHistory, nextTrack.id]
         set({ 
           shuffleIndex: nextIdx,
-          currentTrack: nextTrack,
+          currentTrack: nextTrack, ...transportChange(get()),
           queueIndex: queue.findIndex(t => t.id === nextTrack.id),
           isPlaying: true,
           playHistory: newHistory,
@@ -554,7 +564,7 @@ export const usePlayerStore = create((set, get) => ({
         set({
           shuffleQueue: newShuffleQueue,
           shuffleIndex: 0,
-          currentTrack: nextTrack,
+          currentTrack: nextTrack, ...transportChange(get()),
           queueIndex: queue.findIndex(t => t.id === nextTrack.id),
           isPlaying: true,
           playHistory: [nextTrack.id],
@@ -574,7 +584,7 @@ export const usePlayerStore = create((set, get) => ({
     const newHistory = [...playHistory, nextTrack.id]
     set({ 
       queueIndex: idx, 
-      currentTrack: nextTrack, 
+      currentTrack: nextTrack, ...transportChange(get()), 
       isPlaying: true,
       playHistory: newHistory,
       futureHistory: []
@@ -592,7 +602,7 @@ export const usePlayerStore = create((set, get) => ({
 
     if (progress > 3 && !live && outputRoute) { outputRoute.seek(0); set({ progress: 0 }); return }
     if (progress > 3 && !live && activeRef?.current) {
-      activeRef.current.currentTime = 0
+      get().setProgressWithAudioUpdate(0)
       return
     }
     
@@ -624,7 +634,7 @@ export const usePlayerStore = create((set, get) => ({
         if (shuffle) {
           set({ 
             shuffleIndex: prevIndex,
-            currentTrack: prevTrack,
+            currentTrack: prevTrack, ...transportChange(get()),
             queueIndex: queue.findIndex(t => t.id === prevTrack.id),
             isPlaying: true,
             playHistory: newHistory,
@@ -633,7 +643,7 @@ export const usePlayerStore = create((set, get) => ({
         } else {
           set({ 
             queueIndex: prevIndex, 
-            currentTrack: prevTrack, 
+            currentTrack: prevTrack, ...transportChange(get()), 
             isPlaying: true,
             playHistory: newHistory,
             futureHistory: newFuture
@@ -645,7 +655,7 @@ export const usePlayerStore = create((set, get) => ({
     if (queueIndex > 0) {
       const prevTrack = queue[queueIndex - 1]
       const newHistory = [...playHistory, prevTrack.id]
-      set({ queueIndex: queueIndex - 1, currentTrack: prevTrack, isPlaying: true, playHistory: newHistory })
+      set({ queueIndex: queueIndex - 1, currentTrack: prevTrack, ...transportChange(get()), isPlaying: true, playHistory: newHistory })
     }
   },
 
@@ -959,12 +969,13 @@ export const usePlayerStore = create((set, get) => ({
   setProgressWithAudioUpdate: (v) => {
     if (isStationTrack(get().currentTrack)) return // live radio: nothing to seek
     if (outputRoute) { outputRoute.seek(v); set({ progress: v }); return }
-    const { audioRef, cfAudioRef, activeAudioElement } = get()
-    const activeRef = activeAudioElement === 'primary' ? audioRef : cfAudioRef
-    if (activeRef?.current) {
-      activeRef.current.currentTime = v
-    }
-    set({ progress: v })
+    if (!Number.isFinite(v)) return
+    const { audioRef, cfAudioRef, activeAudioElement, currentTrack } = get()
+    const element = (activeAudioElement === 'primary' ? audioRef : cfAudioRef)?.current
+    if (!element || !isAudioEventForTrack(element, currentTrack?.id) || element.readyState === 0) return
+    const position = Math.max(0, Math.min(Number.isFinite(element.duration) ? element.duration : v, v))
+    try { element.currentTime = position } catch { return }
+    set({ progress: position })
   },
   setDuration: (v) => set({ duration: v }),
   // While casting the slider is the TV's volume, and this computer's own is

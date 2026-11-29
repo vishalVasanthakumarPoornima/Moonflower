@@ -13,7 +13,7 @@ const MB = 1024 * 1024
 function storage(t, limitMb) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lokal-cache-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  t.mock.method(db, 'getStorageDir', () => root)
+  t.mock.method(require('../electron/storageLocations'), 'cacheDirectoryRoot', () => root)
   t.mock.method(db, 'getDB', () => ({ prepare: () => ({ get: () => (limitMb ? { value: String(limitMb) } : undefined) }) }))
   const put = (dir, name, mb, ageMinutes) => {
     fs.mkdirSync(path.join(root, dir), { recursive: true })
@@ -56,6 +56,6 @@ test('Clear Cache empties both caches but not a file being written', t => {
   put('playback-cache', 'b.m4a', 1, 1)
   const partial = put('playback-cache', 'c.part.flac', 1, 1)
   assert.equal(cache.clear(), 2)
-  assert.deepEqual(cache.usage(), { motion: 0, playback: 0 })
+  assert.deepEqual(cache.usage(), { motion: 0, playback: 0, musicVideo: 0, addonAudio: 0, cast: 0 })
   assert.ok(fs.existsSync(partial))
 })

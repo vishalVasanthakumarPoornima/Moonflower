@@ -7,9 +7,8 @@
 // - While the box is focused, past searches drop down under it: all of them
 //   when it's empty, then only the closest matches as letters are typed.
 // - A pasted link is offered for download on the Search page; Enter starts it.
-// - Typing anywhere in the app (outside a text field, with nothing like the
-//   fullscreen player or a dialog on top) starts a search; "/" or Ctrl/Cmd+K
-//   just focus the box.
+// - Global search opens intentionally through the box, "/", or Ctrl/Cmd+K.
+//   Ordinary typing is reserved for navigation in the displayed track list.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -118,9 +117,9 @@ export default function HeaderSearch() {
     if (loc.pathname !== '/search') nav('/search')
   }, [nav, loc.pathname])
 
-  // Typing anywhere starts a search.
+  // Global search opens only through an intentional shortcut or its interface.
   useEffect(() => {
-    /** Global keydown: start a search from anywhere, or focus the box for "/" and Ctrl/Cmd+K. */
+    /** Dedicated global-search shortcuts; never consume ordinary typing. */
     const onKey = (e) => {
       if (e.defaultPrevented || e.isComposing) return
       const altGraph = e.getModifierState?.('AltGraph')
@@ -132,15 +131,11 @@ export default function HeaderSearch() {
         return
       }
       if ((e.ctrlKey || e.metaKey || e.altKey) && !altGraph) return
-      if (e.key.length !== 1 || /\s/.test(e.key)) return
+      if (e.key !== '/') return
       if (isTextField(e.target) || isTextField(document.activeElement)) return
       if (!appInFront()) return
       e.preventDefault()
       openSearchPage()
-      if (e.key === '/') { requestFocus(); return }
-      const { query: current, setQuery: set } = useSearchStore.getState()
-      // On the Search page it adds to what's there; elsewhere it's a new search.
-      set((loc.pathname === '/search' ? current : '') + e.key)
       requestFocus()
     }
     window.addEventListener('keydown', onKey)

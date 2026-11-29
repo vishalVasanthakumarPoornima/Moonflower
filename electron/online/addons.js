@@ -1,3 +1,5 @@
+const { isSecretKey } = require('../security/secrets')
+const SECRET_PLACEHOLDER = '••••••••'
 // Addons: online sources the user adds by pasting a manifest URL, using the
 // same HTTP protocol as Eclipse Music addons (eclipsemusic.app/docs), itself
 // modelled on Stremio's. Lokal ships none and hosts nothing: it only talks
@@ -144,12 +146,11 @@ async function getJson(url, { timeoutMs, fetchImpl = fetch, addonIntent = null, 
     let json = null
     try { json = JSON.parse(text) } catch {}
     if (!res.ok) {
-      // Say that the addon refused, and how: its own words plus the status.
-      const said = String(json?.error || json?.message || '').slice(0, 200)
+      // Keep status/actionable context, never echo an arbitrary body containing credentials.
       const why = res.status === 401 || res.status === 403
         ? 'refused the request (its access may be restricted, or the link / token may no longer be valid)'
         : res.status === 429 ? 'is limiting requests right now' : `answered with an error`
-      const e = new Error(`The addon ${why}${said ? `: "${said}"` : ''} (HTTP ${res.status}).`)
+      const e = new Error(`The addon ${why} (HTTP ${res.status}).`)
       e.status = res.status
       throw e
     }
@@ -170,7 +171,7 @@ function readAll(db) {
     const raw = db.prepare('SELECT value FROM settings WHERE key = ?').get(SETTINGS_KEY)?.value
     const list = JSON.parse(raw || '[]')
     return Array.isArray(list) ? list.filter(a => a && a.key && a.baseUrl && a.manifest) : []
-  } catch { return [] }
+  } catch (error) { if (/vault|decrypt|credential/i.test(error.message)) throw error; return [] }
 }
 
 function writeAll(db, list) {
@@ -204,8 +205,8 @@ function publicView(addon) {
     // An addon without an icon gets its service's (or its initial): addonBrand.js.
     icon: /^https:\/\//.test(String(m.icon || '')) ? m.icon : require('./addonBrand').addonIcon({ name: m.name, id: m.id, host: (() => { try { return new URL(addon.baseUrl).host } catch { return '' } })() }),
     resources: m.resources,
-    settingsSchema: Array.isArray(m.settings) ? m.settings : [],
-    settings: effectiveSettings(addon),
+    settingsSchema: Array.isArray(m.settings) ? m.settings.map(field => field.secret || field.type === 'password' || isSecretKey(field.key) ? {...field,secret:true,default:undefined} : field) : [],
+    settings: Object.fromEntries(Object.entries(effectiveSettings(addon)).map(([key,value]) => [key, isSecretKey(key) || (m.settings || []).some(field=>field.key===key && (field.secret || field.type==='password')) ? SECRET_PLACEHOLDER : value])),
     hasSigningKey: !!addon.signingKey,
     enabled: addon.enabled !== false,
     host: (() => { try { return new URL(addon.baseUrl).host } catch { return '' } })(),
@@ -284,6 +285,7 @@ const refreshing = new Set()
  * Failures are quiet: the saved manifest stays.
  */
 async function refreshManifests(db, { fetchImpl, maxAgeMs = MANIFEST_MAX_AGE_MS } = {}) {
+  if(require('../freePolicy').active())return
   const due = readAll(db).filter(a => !refreshing.has(a.key) && !(Date.now() - (a.manifestAt || 0) < maxAgeMs))
   await Promise.all(due.map(async addon => {
     refreshing.add(addon.key)
@@ -314,7 +316,7 @@ function setSettings(db, key, values = {}, { signingKey } = {}) {
     if (a.key !== key) return a
     const allowed = new Set((a.manifest.settings || []).map(f => f?.key).filter(Boolean))
     const next = {}
-    for (const [k, v] of Object.entries(values || {})) if (allowed.has(k)) next[k] = typeof v === 'boolean' || typeof v === 'number' ? v : String(v ?? '').slice(0, 500)
+    for (const [k, v] of Object.entries(values || {})) if (allowed.has(k)) next[k] = v === SECRET_PLACEHOLDER ? (a.settings?.[k] ?? '') : typeof v === 'boolean' || typeof v === 'number' ? v : String(v ?? '').slice(0, 500)
     return { ...a, settings: next, signingKey: signingKey === undefined ? a.signingKey || '' : signingKey }
   }))
   return { ok: true }
@@ -557,6 +559,7 @@ function streamFormat(json, url) {
 
 /** The audio URL for an addon track (from its /stream), cached until it expires. */
 async function resolveStream(db, key, id, { fetchImpl, force = false, download = false, timeoutMs = TIMEOUT_MS.stream, onDiagnostic } = {}) {
+  require('../freePolicy').assertMedia()
   const addon = findByKey(db, key)
   if (!addon || addon.enabled === false) throw new Error('This addon is not installed or is turned off.')
   // Playback and download use separate intent-scoped caches.
@@ -614,6 +617,10 @@ async function resolveStream(db, key, id, { fetchImpl, force = false, download =
     }).filter(Boolean).filter(value => !ADAPTIVE.test(value))
     const explicit = progressive.find(value => /\.(?:flac|mp3|m4a|mp4|ogg|opus|wav|aac|webm)(?:[?#]|$)/i.test(value))
     const manifest = explicit || json.hybrid ? null : extractManifest(json, addon.baseUrl)
+    if (!json.hybrid && !manifest && json.encrypted === true) throw new Error('This addon returned encrypted media without a supported authorized transport.')
+    if (!explicit && !json.hybrid && !manifest && (needsManifest(json.manifest) || candidates.some(value => ADAPTIVE.test(value)))) {
+      throw new Error('This addon returned unsupported or malformed DASH/HLS media.')
+    }
     report(onDiagnostic, 'stream-payload', {
       nestedData: !!raw.data, nestedStream: !!raw.stream || !!raw.data?.stream,
       candidateUrls: candidates.length, progressiveUrls: progressive.length,

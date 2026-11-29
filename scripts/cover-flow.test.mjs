@@ -125,8 +125,8 @@ test('Cover Flow is 45% larger and opens centered, without starting Flow', () =>
 })
 
 test('Cover Flow artwork cannot be dragged as an image file', () => {
-  assert.ok(flow.includes('src={thumbnail} draggable={false} loading="eager" decoding="async"'))
-  assert.ok(flow.includes('src={full} draggable={false} loading="eager" decoding="async"'))
+  assert.ok(/src=\{thumbnail\} draggable=\{false\} loading="eager"\s+decoding="async"/.test(flow))
+  assert.ok(/src=\{decoded\} draggable=\{false\}\s+loading="eager" decoding="async"/.test(flow))
   assert.ok(flow.includes('onDragStart={e => e.preventDefault()}'), 'suppress browser drag image preview')
   assert.ok(flow.includes('onPointerDown={down} onPointerMove={move} onPointerUp={up}'), 'keep gesture-controlled movement')
 })
@@ -301,17 +301,15 @@ test('mouse drag release has no velocity cliff or abrupt low-speed mode switch',
   assert.ok(!flow.includes("type: 'spring'"), 'no spring takeover on release')
 })
 
-test('fast multi-cover animation does not mount/decode full-resolution art on every index', () => {
-  assert.ok(flow.includes('const FlowCover = React.memo('), 'reuse cover subtrees across selection changes')
-  assert.ok(flow.includes('const geometry = useTransform([position, spreadValue]'), 'calculate perspective geometry once per frame')
-  assert.ok(flow.includes('useTransform(geometry, g => g.pivot'), 'derive the pivot from cached geometry')
-  assert.ok(flow.includes('useTransform(geometry, g => g.opacity'), 'derive opacity from cached geometry')
-  assert.ok(flow.includes('highRes={settled && index === activeIndex}'), 'full resolution only at rest')
-  assert.ok(flow.includes('setSettled(false)'), 'drag and coast disable full-resolution extraction')
-  assert.ok(flow.includes('onComplete: () => setSettled(true)'), 'full resolution resumes after the animation')
-  assert.ok(flow.includes('const image = new Image()'), 'decode full artwork off DOM')
-  assert.ok(flow.includes('if (live) setDecoded(full)'), 'only display the decoded full cover')
-  assert.ok(flow.includes('src={thumbnail}'), 'small artwork stays visible underneath full art')
+test('multi-cover artwork reuses bounded decoded results rather than starting duplicate loads', () => {
+  assert.ok(flow.includes('const FlowCover = React.memo('))
+  assert.ok(flow.includes('const geometry = useTransform([position, spreadValue]'))
+  assert.ok(flow.includes('if (fullArtworkCache.has(key)) return fullArtworkCache.get(key)'))
+  assert.ok(flow.includes('const MAX_CACHED_ARTWORK = 80'))
+  assert.ok(flow.includes('fullArtworkCache.delete(fullArtworkCache.keys().next().value)'))
+  assert.ok(flow.includes('batches.slice(cursor, cursor + 2)'), 'bounded two-request background batches')
+  assert.ok(flow.includes('if (active) setDecoded(src)'), 'unmounted artwork cannot publish a result')
+  assert.ok(flow.includes('src={thumbnail}'), 'thumbnail remains underneath decoded artwork')
 })
 
 test('fast-flip window avoids repeated React and image work without a reflection', () => {
@@ -321,8 +319,8 @@ test('fast-flip window avoids repeated React and image work without a reflection
   assert.ok(flow.includes('onSelect={handleSelect} onPlay={handlePlay} onContextMenu={handleMenu}'), 'stable callbacks keep React.memo effective')
   assert.ok(!flow.includes('WebkitBoxReflect'), 'fast covers never create a mirrored layer')
   assert.ok(!flow.includes('scaleY(-1)'), 'no duplicate image used to draw mirrored artwork')
-  assert.ok(flow.includes("window.requestIdleCallback?.(warmNext)"), 'prefetch decoding runs in idle time')
-  assert.ok(flow.includes('await image.decode?.()'), 'warm thumbnails asynchronously')
+  assert.ok(flow.includes("window.requestIdleCallback(warm)"), 'prefetch decoding runs in idle time')
+  assert.ok(flow.includes('await image.decode()'), 'warm thumbnails asynchronously')
   assert.ok(flow.includes("willChange: reduced ? 'auto' : 'transform'"), 'promote moving covers')
   assert.deepEqual(flowVisibleRange(8, 24), {start: 1, end: 16})
 })

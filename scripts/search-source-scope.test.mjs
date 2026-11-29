@@ -104,8 +104,8 @@ test('the desktop has one artist/album presentation and one responsive category 
   assert.match(store, /resultCategory: readCategory\(\)/)
   assert.match(results, /mergeSearchArtists\(localArtists/)
   assert.match(results, /mergeSearchAlbums\(localAlbums/)
-  assert.match(results, /showAlbums && \(enableOnline \|\| albums\.length > 0\)/)
-  assert.match(results, /showArtists && \(enableOnline \|\| artists\.length > 0\)/)
+  assert.match(results, /showAlbums && albums\.length > 0/)
+  assert.match(results, /showArtists && artists\.length > 0/)
   assert.match(results, /enableOnline && showSongs/)
   assert.match(page, /showOnline && showSongs && <OnlineResults/)
   assert.doesNotMatch(page, /\{showLibrary && artists\.length > 0/)
@@ -130,14 +130,11 @@ test('in-flight searches invalidate synchronously on source change', () => {
 })
 
 
-test('online categories each show a consistent heading and catalogue-specific subtitle', () => {
+test('catalogue groups expose explicit accessible song, album and artist labels', () => {
   const results = readFileSync(new URL('../src/components/GlobalCatalogueResults.jsx', import.meta.url), 'utf8')
-  assert.match(results, /Online ' \+ categoryName/)
-  assert.match(results, /catalogueName = catalogue === 'spotify' \? 'Spotify' : 'Apple Music'/)
-  assert.match(results, /catalogue · plays through your configured sources/)
-  assert.match(results, /heading\('Songs', 'songs'\)/)
-  assert.match(results, /heading\('Albums', 'albums'\)/)
-  assert.match(results, /heading\('Artists', 'artists'\)/)
+  assert.match(results, /aria-label="Online songs"/)
+  assert.match(results, /enableOnline \? 'Online albums' : 'Albums'/)
+  assert.match(results, /enableOnline \? 'Online artists' : 'Artists'/)
   assert.doesNotMatch(results, />Global<\/h2>/)
 })
 

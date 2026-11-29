@@ -22,6 +22,7 @@ test("a streamed addon song keeps what the addon said (and a later save without 
   const db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE tracks (id TEXT PRIMARY KEY, file_path TEXT, file_hash TEXT, title TEXT, artist TEXT, album TEXT, album_artist TEXT, duration REAL,
     source_url TEXT, artwork_url TEXT, last_modified INTEGER, year INTEGER, track_num INTEGER, genre TEXT, bitrate INTEGER, play_count INTEGER DEFAULT 0)`)
+  db.pragma = sql => db.prepare('PRAGMA '+sql).all()
   db.transaction = fn => fn
   const item = { provider: 'a-0123456789', id: '5345863', title: 'In the Stone (Album Version)', artist: 'Earth, Wind & Fire', album: 'I Am', year: 1979, track_num: 1, isrc: 'USSM19802930', quality: 'FLAC 16/44.1' }
   const [row] = saveOnlineTracks(db, [item])

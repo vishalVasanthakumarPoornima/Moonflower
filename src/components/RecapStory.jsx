@@ -307,7 +307,7 @@ function StoryViewer({ onClose, recap, period, onSavePlaylist, playlistStatus })
           </div>
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 truncate text-[10px] font-display uppercase tracking-[0.24em] text-white/50">
-              {t('Lokal recap')} · {period?.label || ''}
+              {t('Moonflower recap')} · {period?.label || ''}
             </p>
             {slide.duration > 0 && (
               <StoryButton onClick={() => setPaused(value => !value)} label={t(paused ? 'Resume' : 'Pause')}>

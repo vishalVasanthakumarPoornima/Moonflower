@@ -1,0 +1,14 @@
+(version 1)
+(allow default)
+; Development-only outer sandbox: never grant writes outside this checkout's
+; dedicated sandbox. Application source files remain unchanged.
+(deny file-write*)
+(allow file-write* (subpath (param "SANDBOX")) (literal "/dev/null"))
+; Imported test music is read-only, including upstream date-added stamping.
+(deny file-write* (subpath (param "MUSIC")))
+(deny file-read* (subpath "/Users") (subpath "/Volumes"))
+(allow file-read* (subpath (param "PROJECT")) (subpath (param "SANDBOX")))
+(allow file-read-metadata)
+(deny network*)
+(allow network-inbound (local ip "localhost:19421"))
+(allow network-outbound (remote ip "localhost:5173") (remote ip "localhost:19421"))

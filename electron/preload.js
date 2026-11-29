@@ -10,7 +10,14 @@ window.addEventListener('message', event => {
 })
 
 contextBridge.exposeInMainWorld('electron', {
-  isElectron: true,
+  eclipseOpen:options=>invoke('eclipse:open',options), eclipseClose:()=>invoke('eclipse:close'), eclipseEnvironment:()=>invoke('eclipse:environment'), eclipseFrame:frame=>ipcRenderer.send('eclipse:frame',frame), onEclipse:(name,fn)=>['closed','command','visibility','power'].includes(name)?on('eclipse:'+name,(_,value)=>fn(value)):()=>{},
+  isElectron: true,reviewMode:process.env.MOONFLOWER_PACKAGE_SANDBOX==='1',
+  hapticsStatus:()=>invoke('haptics:status'),hapticsEnable:v=>invoke('haptics:enable',v),hapticsSelection:()=>invoke('haptics:selection'),exportDiagnostics:()=>invoke('diagnostics:export'),
+  scanStatus:()=>invoke('scanner:status'),
+  cancelScan:()=>invoke('scanner:cancel'),
+  platform:process.platform,
+  openMusicInspect: id => invoke('open-music:inspect',id),
+  openMusicDownload: (id,name) => invoke('open-music:download',id,name),
   nativeAudio: {
     directTransport: true,
     devices: () => invoke('audio-output:devices'),
@@ -373,6 +380,11 @@ contextBridge.exposeInMainWorld('electron', {
   getTheme: () => invoke('settings:getTheme'),
   saveTheme: (theme, overrides) => invoke('settings:saveTheme', { theme, overrides }),
   getRemoteConnectionInfo: () => invoke('remote:getConnectionInfo'),
+  menuBarSupported: process.platform === 'darwin',
+  getMenuBarEnabled: () => invoke('menu-bar:getEnabled'),
+  setMenuBarEnabled: enabled => invoke('menu-bar:setEnabled', enabled),
+  reportMenuBarState: state => ipcRenderer.send('menu-bar:publish', state),
+  onMenuBarEnabled: fn => on('menu-bar:enabled', (_, enabled) => fn(enabled)),
   reportRemoteState: (state) => ipcRenderer.send('remote:stateUpdate', state),
   onRemoteCommand: (fn) => on('remote:command', (_, payload) => { Promise.resolve().then(() => fn(payload)).then(result => { if(payload?._requestId)ipcRenderer.send('remote:commandResult',payload._requestId,result || {ok:true}) }, () => { if(payload?._requestId)ipcRenderer.send('remote:commandResult',payload._requestId,{error:'The command could not be completed'}) }) }),
   createLinkPairing: () => invoke('remote:createPairing'),

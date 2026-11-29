@@ -554,6 +554,7 @@ function buildImportPreview(db, entries = []) {
 }
 
 function resolveGhostTrack(db, ghostTrackId, targetTrackId, sourceIdentity = null, options = {}) {
+  if (db.prepare("SELECT 1 FROM tracks WHERE id=? AND file_path LIKE 'ghost://missing/%'").get(ghostTrackId)) return require('../playlists/durable').relink(db, ghostTrackId, targetTrackId)
   return require('../../server/routes/playlists').resolveGhostTrack(db, ghostTrackId, targetTrackId, sourceIdentity, options)
 }
 
@@ -564,7 +565,7 @@ function resolveGhostTrack(db, ghostTrackId, targetTrackId, sourceIdentity = nul
 function resolveGhostsByIsrc(db, trackId) {
   const track = db.prepare("SELECT id, isrc FROM tracks WHERE id = ? AND file_path NOT LIKE 'ghost://%'").get(trackId)
   if (!track?.isrc) return 0
-  const ghosts = db.prepare("SELECT id FROM tracks WHERE isrc = ? AND file_path LIKE 'ghost://%'").all(track.isrc)
+  const ghosts = db.prepare("SELECT id FROM tracks WHERE isrc = ? AND file_path LIKE 'ghost://%' AND file_path NOT LIKE 'ghost://missing/%'").all(track.isrc)
   let resolved = 0
   for (const ghost of ghosts) if (resolveGhostTrack(db, ghost.id, track.id)?.ok) resolved++
   return resolved

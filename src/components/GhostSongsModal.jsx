@@ -89,7 +89,7 @@ export default function GhostSongsModal({ open, onClose, ghostTracks, playlistId
     const text = String(override || fallback).trim()
     const run = ++sequence.current
     const key = ghostKey(track)
-    if (!track || !text || !source) return
+    if (!track || !text) return
     setQuery(text)
     setLoading(true)
     setStatus('')
@@ -100,7 +100,7 @@ export default function GhostSongsModal({ open, onClose, ghostTracks, playlistId
       const [localResult, onlineResult] = await Promise.all([
         // Local copies may be tagged differently: the title finds them.
         api.searchTracks(override ? text : title || text),
-        ghostDownloadSuggestions(text, source),
+        source ? ghostDownloadSuggestions(text, source).catch(() => []) : [],
       ])
       if (run !== sequence.current) return
       const localRows = Array.isArray(localResult?.tracks) ? localResult.tracks : Array.isArray(localResult) ? localResult : []
@@ -170,7 +170,7 @@ export default function GhostSongsModal({ open, onClose, ghostTracks, playlistId
   const stale = loading && shown.local.length + shown.online.length > 0
 
   return (
-    <Modal open={open} onClose={onClose} title={t("Ghost Songs")} width="max-w-5xl">
+    <Modal open={open} onClose={onClose} title={t("Unresolved playlist songs")} width="max-w-5xl">
       {/* One height whatever the lists hold; the lists scroll inside it. */}
       <div className="grid h-[min(38rem,calc(100vh-11rem))] gap-4 md:grid-cols-[260px_1fr]">
         <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card/40">
@@ -213,6 +213,7 @@ export default function GhostSongsModal({ open, onClose, ghostTracks, playlistId
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-white">{selected.title}</p>
                     <p className="mt-1 truncate text-xs text-muted">{selected.artist}{selected.album ? ` · ${selected.album}` : ''}</p>
+                    {selected.previous_file_path && <p className="mt-1 truncate text-xs text-muted" title={selected.previous_file_path}>Previous location: {selected.previous_file_path}</p>}
                   </div>
                 </div>
                 {/* Always the same height: the download's progress, or what last happened. */}

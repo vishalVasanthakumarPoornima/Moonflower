@@ -7,7 +7,7 @@ import { playRecommendationPool } from '../recommendationPlayback'
 import { resolveRecommendationTracks } from '../recommendations'
 import { showLoadingToast } from '../components/Toaster'
 
-/** Read-only provider playlist detail, resolved using Lokal's
+/** Read-only provider playlist detail, resolved using Moonflower's
  * configured local and online playback sources, not Spotify audio streams. */
 export default function SpotifyPlaylist({ provider = 'spotify' }) {
   const { id } = useParams()
@@ -79,7 +79,7 @@ export default function SpotifyPlaylist({ provider = 'spotify' }) {
           <div className="min-w-0">
             <p className="text-xs font-display uppercase tracking-widest text-muted">{label} playlist</p>
             <h1 className="truncate text-2xl font-semibold text-white">{playlist.title || `${label} playlist`}</h1>
-            {!loading && !error && <p className="text-xs text-muted">{playlist.tracks.length} songs available in this view · Played through Lokal sources</p>}
+            {!loading && !error && <p className="text-xs text-muted">{playlist.tracks.length} songs available in this view · Played through Moonflower sources</p>}
           </div>
         </div>
         <div className="flex shrink-0 gap-2">

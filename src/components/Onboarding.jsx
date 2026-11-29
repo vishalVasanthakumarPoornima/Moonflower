@@ -11,20 +11,20 @@ import ProviderConnections from './ProviderConnections'
 const steps = [
   {
     id: 'welcome',
-    title: 'Welcome to Lokal',
+    title: 'Welcome to Moonflower',
     description: 'Your personal local-first music player. Enjoy your entire music library without the burden of streaming subscriptions.',
     icon: Music,
   },
   {
     id: 'local-only',
     title: 'Important: Local Music Only',
-    description: 'Lokal is NOT a streaming service. You need to either: (1) Download music from Search (YouTube, SoundCloud, Soulseek or a pasted link), or (2) Import your existing music files from a folder on your computer.',
+    description: 'Moonflower is NOT a streaming service. You need to either: (1) Download music from Search (YouTube, SoundCloud, Soulseek or a pasted link), or (2) Import your existing music files from a folder on your computer.',
     icon: AlertCircle,
   },
   {
     id: 'folder',
     title: 'Select Your Music Folder',
-    description: 'Choose a folder where your music files are stored. Lokal will scan and organize your library.',
+    description: 'Choose a folder where your music files are stored. Moonflower will scan and organize your library.',
     icon: FolderOpen,
   },
   {
@@ -55,7 +55,7 @@ const steps = [
   {
     id: 'complete',
     title: 'All Set!',
-    description: 'Your music library is ready. Enjoy your music with Lokal!',
+    description: 'Your music library is ready. Enjoy your music with Moonflower!',
     icon: Sparkles,
   },
 ]
@@ -356,7 +356,7 @@ export default function Onboarding({ isOpen, onComplete }) {
                         <AlertCircle size={20} className="text-yellow-400 flex-shrink-0 mt-0.5" />
                         <div className="space-y-2 text-xs text-yellow-200/80">
                           <p><strong>{t("NOT a streaming service!")}</strong></p>
-                          <p>{t("Lokal doesn't have any built-in music. You must:")}</p>
+                          <p>{t("Moonflower doesn't have any built-in music. You must:")}</p>
                           <ul className="list-disc list-inside space-y-1 ml-1">
                             <li>{t("Download music from Search (requires yt-dlp)")}</li>
                             <li>{t("OR import music files from a folder on your computer")}</li>
@@ -528,7 +528,7 @@ export default function Onboarding({ isOpen, onComplete }) {
                   <div className="space-y-4">
                     <div className="bg-card/50 rounded-xl p-4 space-y-3">
                       <p className="text-xs text-muted">
-                        {t("This feature originally existed when the project was server-based. Now that Lokal is local-first, you can skip this; all your data is stored on this device.")}
+                        {t("This feature originally existed when the project was server-based. Now that Moonflower is local-first, you can skip this; all your data is stored on this device.")}
                       </p>
                       
                       {!showUserForm ? (

@@ -13,16 +13,20 @@ const AUTOMIX_FALLBACK = Object.freeze({ fallback: true })
 const AUTOMIX_FALLBACK_S = 6
 const AUTOMIX_PLAN_BUDGET_MS = 40
 import { prefetchUpcoming } from './queuePrefetch'
-import React, { Activity, useEffect, useLayoutEffect, useRef, useCallback, useState } from 'react'
+import React, { Activity, lazy, Suspense, useEffect, useLayoutEffect, useRef, useCallback, useState } from 'react'
 import { MemoryRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Sidebar from './components/Sidebar'
 import PlayerBar from './components/PlayerBar'
+import OrbitNav from './components/OrbitNav'
+import ScanActivity from './components/ScanActivity'
+const OpenMusic = lazy(() => import('./pages/OpenMusic'))
 import AtmosTransport from './components/AtmosTransport'
 import TitleBar from './components/TitleBar'
 import { usePageWidth } from './pageWidth'
 import RightSidebar from './components/RightSidebar'
-import FullscreenPlayer from './components/FullscreenPlayer'
+const LazyFullscreenPlayer = lazy(() => import('./components/FullscreenPlayer'))
+function FullscreenPlayer(){const active=usePlayerStore(s=>s.showFullscreen);const opened=useRef(false);if(active)opened.current=true;return opened.current?<Suspense fallback={null}><LazyFullscreenPlayer /></Suspense>:null}
 import FullscreenVisualizer from './components/FullscreenVisualizer'
 import MusicVideoPlayer from './components/MusicVideoPlayer'
 import QueuePanel from './components/QueuePanel'
@@ -32,26 +36,27 @@ import ProfileModal from './components/ProfileModal'
 import AddToPlaylistModal from './components/AddToPlaylistModal'
 import MiniPlayer from './components/MiniPlayer'
 import RecapStories from './components/RecapStories'
-import Onboarding, { useOnboarding } from './components/Onboarding'
+import { useOnboarding } from './components/Onboarding'
+import Onboarding from './components/MoonflowerWelcome'
 import PostOnboardingTour from './components/PostOnboardingTour'
-import Home from './pages/Home'
-import Albums from './pages/Albums'
+const Home = lazy(() => import('./pages/Home'))
+const Albums = lazy(() => import('./pages/Albums'))
 import Genres, { GenreTracks } from './pages/Genres'
-import Stations from './pages/Stations'
-import CacheAnalysis from './pages/CacheAnalysis'
-import OnlineAlbum from './pages/OnlineAlbum'
-import Artists from './pages/Artists'
-import Videos from './pages/Videos'
-import Library from './pages/Library'
-import Search from './pages/Search'
-import Artist from './pages/Artist'
-import Playlist from './pages/Playlist'
-import SpotifyPlaylist from './pages/SpotifyPlaylist'
-import Settings from './pages/Settings'
-import Profile from './pages/Profile'
-import Recap from './pages/Recap'
-import Quality from './pages/Quality'
-import Radio from './pages/Radio'
+const Stations = lazy(() => import('./pages/Stations'))
+const CacheAnalysis = lazy(() => import('./pages/CacheAnalysis'))
+const OnlineAlbum = lazy(() => import('./pages/OnlineAlbum'))
+const Artists = lazy(() => import('./pages/Artists'))
+const Videos = lazy(() => import('./pages/Videos'))
+const Library = lazy(() => import('./pages/Library'))
+const Search = lazy(() => import('./pages/Search'))
+const Artist = lazy(() => import('./pages/Artist'))
+const Playlist = lazy(() => import('./pages/Playlist'))
+const SpotifyPlaylist = lazy(() => import('./pages/SpotifyPlaylist'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Recap = lazy(() => import('./pages/Recap'))
+const Quality = lazy(() => import('./pages/Quality'))
+const Radio = lazy(() => import('./pages/Radio'))
 import LosslessModal from './components/LosslessModal'
 import BulkLosslessModal from './components/BulkLosslessModal'
 import SmartPlaylistModal from './components/SmartPlaylistModal'
@@ -81,7 +86,8 @@ import TvController from './tv/TvController'
 const ADDON_ACCESS_ERROR = /VERIFY_REQUIRED|verif|log\s*in|sign\s*in|unauthori[sz]ed|not authenticated/i
 
 import { playbackAvailability, playbackFallbackMessage, resolveRecommendationTracks } from './recommendations'
-import { isAudioEventForTrack, replaceAudioSource } from './playerAudio'
+import { startMenuBarPublisher, menuBarTrackToken } from './menuBarState'
+import { isAudioEventForTrack, replaceAudioSource, audioOperation } from './playerAudio'
 import { handleLiveSeek } from './liveSeek'
 import { useMusicVideoView } from './musicVideo'
 import { skipUnavailableRecommendation } from './recommendationPlayback'
@@ -329,9 +335,10 @@ function AnimatedRoutes() {
   }
   return (
     <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
-      <Routes location={location} key={routeKey}>
+      <Suspense fallback={<div role="status" className="p-8 text-muted">Opening your music…</div>}><Routes location={location} key={routeKey}>
         <Route path="/" element={<PageTransition gated><Home /></PageTransition>} />
         <Route path="/home/:tab/*" element={<PageTransition gated><Home /></PageTransition>} />
+        <Route path="/open-music" element={<PageTransition><OpenMusic /></PageTransition>} />
         <Route path="/albums" element={<PageTransition gated><Albums /></PageTransition>} />
         <Route path="/genres" element={<PageTransition gated><Genres /></PageTransition>} />
         <Route path="/genre/:name" element={<PageTransition gated><GenreTracks /></PageTransition>} />
@@ -353,7 +360,7 @@ function AnimatedRoutes() {
         <Route path="/radio" element={<PageTransition gated><Radio /></PageTransition>} />
         <Route path="/recap" element={<PageTransition gated><Recap /></PageTransition>} />
         <Route path="/settings" element={<PageTransition gated><Settings /></PageTransition>} />
-      </Routes>
+      </Routes></Suspense>
     </AnimatePresence>
   )
 }
@@ -479,6 +486,8 @@ export default function App() {
   const audioRef = useRef(null)
   const cfAudioRef = useRef(null)
   const lastRemoteStateRef = useRef('')
+  const menuBarUnmutedVolume = useRef(0.8)
+  useEffect(() => startMenuBarPublisher(usePlayerStore, window.electron), [])
   const streamRecoveryRef = useRef({ track: null, pending: false, failed: [] })
   // Library → Songs with errors: a song that failed to play is noted, and
   // the note goes once it plays again.
@@ -621,7 +630,17 @@ export default function App() {
       return
     }
     if (!api.isElectron || !el || (code !== 3 && code !== 4)) return
+    const ownsOperation = audioOperation(el)
     const src = el.getAttribute('src') || ''
+    if (src.startsWith('lokal-flac://')) {
+      const state = usePlayerStore.getState()
+      const active = state.activeAudioElement === 'primary' ? audioRef.current : cfAudioRef.current
+      if (el === active && src === audioSrcFor(failedTrack)) {
+        reportPlaybackError(failedTrack, `FLAC playback failed: ${el.error?.message || 'unreadable or corrupt audio'}`)
+        usePlayerStore.getState().setIsPlaying(false)
+      }
+      return
+    }
     if (!src.startsWith('file://') || el.dataset.fallbackFor === src || el.dataset.fallbackSrc === src) return
     el.dataset.fallbackFor = src
     // While the copy is being made and swapped in, pause events from this
@@ -632,6 +651,7 @@ export default function App() {
       try { filePath = decodeURIComponent(filePath) } catch {}
       const result = await api.playableFile?.(filePath).catch(() => null)
       const copy = typeof result === 'string' ? result : result?.path || null
+      if (!ownsOperation()) return
       if (!copy && el.getAttribute('src') === src) {
         const failed = usePlayerStore.getState().currentTrack
         const message = result?.error === 'ffmpeg-missing'
@@ -646,7 +666,7 @@ export default function App() {
       el.load()
       if (usePlayerStore.getState().isPlaying) await el.play().catch(() => {})
     } finally {
-      el.dataset.fallbackPending = ''
+      if (ownsOperation()) el.dataset.fallbackPending = ''
     }
   }, [recoverOnlinePlayback, reportPlaybackError])
 
@@ -800,6 +820,7 @@ export default function App() {
     shuffle, playNext, addToQueue, skipAhead,
     showMiniPlayer, likedIds, exclusiveSidePanels, hydrateExclusiveSidePanels,
   })))
+  const transportRevision = usePlayerStore(s => s.transportRevision)
   const miniSwitching = usePlayerStore(s => s.miniSwitching)
   const castActive = usePlayerStore(s => s.castActive)
   // One output policy for search, albums, playlists, flows, queue skips and
@@ -962,30 +983,9 @@ export default function App() {
   }, [])
 
   const fetchChangelog = useCallback(async () => {
-    if (!api.isElectron) return;
-    setLoadingChangelog(true);
-    try {
-      const response = await fetch('https://api.github.com/repos/lokal-music/Desktop/releases/latest');
-      if (!response.ok) throw new Error('Failed to fetch release info');
-      const data = await response.json();
-      const fullBody = data.body || '';
-
-      const sectionMatch = fullBody.match(/(?:##|###) (?:Changelog|Changes|What's New)([\s\S]*?)(?=(?:##|###) (?:Setup|Binary Checksums|Full Changelog)|---|$)/i);
-      
-      let extracted = sectionMatch ? sectionMatch[1].trim() : '';
-
-      if (!extracted) {
-        extracted = fullBody.split(/## Setup|### Binary Checksums|---/)[0].trim();
-      }
-
-      setChangelog(extracted);
-    } catch (err) {
-      console.error('[updater] Failed to fetch changelog:', err);
-      setChangelog('• Bug fixes and performance improvements\n• Stability updates');
-    } finally {
-      setLoadingChangelog(false);
-    }
-  }, []);
+    setChangelog('Moonflower local development build. Updates are not configured.')
+    setLoadingChangelog(false)
+  }, [])
 
   const refreshYtDlpVersionStatus = useCallback(async (forceVisible = false) => {
     if (!api.isElectron) return
@@ -1022,7 +1022,7 @@ export default function App() {
     api.getTheme().then(t => {
       if (t) {
         const baseVars = THEMES[t.theme]?.vars || THEMES.dark.vars
-        applyTheme({ ...baseVars, ...(t.overrides || {}) })
+        applyTheme({ ...baseVars, ...(t.overrides || {}) },t.theme)
         if (t.overrides?.['--text-scale']) {
           document.documentElement.style.setProperty('--text-scale', t.overrides['--text-scale'])
         }
@@ -1168,7 +1168,7 @@ export default function App() {
           ...status,
           downloadState: 'error',
           downloadMessage: '',
-          error: 'yt-dlp was installed but its version could not be read. Close and reopen Lokal, then try again.',
+          error: 'yt-dlp was installed but its version could not be read. Close and reopen Moonflower, then try again.',
         }))
         return
       }
@@ -1550,7 +1550,7 @@ export default function App() {
 
     let current = true
     const updateMetadata = async () => {
-      let artworkSrc = 'fallback_nopfp.png'
+      let artworkSrc = null
       if (currentTrack.artwork_path) {
         const dataUrl = await getArtworkDataURL(currentTrack.artwork_path)
         if (dataUrl) artworkSrc = dataUrl
@@ -1564,7 +1564,11 @@ export default function App() {
         title: currentTrack.title || '',
         artist: currentTrack.artist || '',
         album: currentTrack.album || '',
-        artwork: [{ src: artworkSrc, sizes: '512x512', type: 'image/png' }]
+        // Media Session rejects file: and custom app protocols in packaged apps.
+        // Local artwork is converted to data: above; omit unavailable artwork.
+        artwork: artworkSrc && /^(https?:|data:|blob:)/i.test(artworkSrc)
+          ? [{ src: artworkSrc, sizes: '512x512' }]
+          : []
       })
     }
 
@@ -1616,7 +1620,7 @@ export default function App() {
         return
       }
       const activeEl = getActiveAudio()
-      if (activeEl && typeof details.seekTime === 'number') activeEl.currentTime = details.seekTime
+      if (typeof details.seekTime === 'number') usePlayerStore.getState().setProgressWithAudioUpdate(details.seekTime)
     })
     navigator.mediaSession.setActionHandler('previoustrack', () => usePlayerStore.getState().prev())
     navigator.mediaSession.setActionHandler('nexttrack', () => usePlayerStore.getState().next())
@@ -1772,6 +1776,11 @@ export default function App() {
         if(/^#[0-9a-fA-F]{6}$/.test(body.accentColor||''))overrides['--accent']=body.accentColor;
         await api.saveTheme(theme,overrides);applyTheme({...THEMES[theme].vars,...overrides});return {ok:true}
       }
+      if (action === 'mute') {
+        if (state.volume > 0) { menuBarUnmutedVolume.current = state.volume; state.setVolume(0) }
+        else state.setVolume(menuBarUnmutedVolume.current)
+        return
+      }
       if (action === 'togglePlay') return state.togglePlay()
       if (action === 'play' && !state.isPlaying) return state.togglePlay()
       if (action === 'pause' && state.isPlaying) return state.togglePlay()
@@ -1783,6 +1792,7 @@ export default function App() {
         return
       }
       if (action === 'seek') {
+        if (command.menuBarTrackToken != null && command.menuBarTrackToken !== menuBarTrackToken(state)) return
         const value = Number(command?.value)
         if (Number.isFinite(value)) {
           const safeDuration = Math.max(0, state.duration || 0)
@@ -2044,7 +2054,7 @@ export default function App() {
           setAddonVerificationMessage('')
           showToast('Access was verified, but no playable match could be resolved for this song.')
         } else if (result === null) {
-          setAddonVerificationMessage('Access was verified, but playback could not resume automatically. Lokal will keep the selected song ready to retry.')
+          setAddonVerificationMessage('Access was verified, but playback could not resume automatically. Moonflower will keep the selected song ready to retry.')
         }
       }).catch(error => {
         if (addonVerificationRetryRef.current === pending) {
@@ -2353,7 +2363,7 @@ export default function App() {
         (now.queueResetRevision || 0) === queueRevision && now.currentTrack?.id === seed.id
     }
     state.setFetchingRelated(true)
-    // BitChord-style online radio is the primary queue-end source. Use Lokal's
+    // BitChord-style online radio is the primary queue-end source. Use Moonflower's
     // existing provider resolution and stream fallback; do not download a
     // random batch of library songs and call that "recommendations".
     const beforeCount = state.queue.length
@@ -2457,6 +2467,12 @@ export default function App() {
     for (const el of [audioRef.current, cfAudioRef.current]) { try { if (el && el.playbackRate !== eqPlaybackRate()) el.playbackRate = eqPlaybackRate() } catch {} }
     if (usePlayerStore.getState().mixing) usePlayerStore.setState({ mixing: null })
   }, [openMixFilters])
+
+  // Synchronous store notification: cancel fades/timers even when a manual
+  // skip chooses the very track currently being prepared by a crossfade.
+  useLayoutEffect(() => usePlayerStore.subscribe((state, previous) => {
+    if (state.transportRevision !== previous.transportRevision) cancelCrossfade()
+  }), [cancelCrossfade])
 
   // AutoMix's song analyses, asked for once each (the playing song, the next).
   const automixAnalysis = useCallback((track) => {
@@ -2923,6 +2939,7 @@ export default function App() {
 
     const loadRef = currentTrack && !currentTrack.atmosNative && streamRef(currentTrack)
     const loadPlayer = usePlayerStore.getState()
+    const transport = loadPlayer.transportRevision
     if (loadRef) {
       const sourceKey = `${loadRef.provider}:${loadRef.id}`
       const current = loadPlayer.streamLoading
@@ -3056,13 +3073,13 @@ export default function App() {
         },
       ).catch(() => 'unavailable') : null
       const live = usePlayerStore.getState()
-      if (cancelled || live.playbackGeneration !== generation || live.currentTrack?.id !== currentTrack.id || live.currentTrack?.file_path !== currentTrack.file_path) return
+      if (cancelled || live.transportRevision !== transport || live.playbackGeneration !== generation || live.currentTrack?.id !== currentTrack.id || live.currentTrack?.file_path !== currentTrack.file_path) return
       await replayGainReady
       const afterGain = usePlayerStore.getState()
-      if (cancelled || afterGain.playbackGeneration !== generation || afterGain.currentTrack?.id !== currentTrack.id || afterGain.currentTrack?.file_path !== currentTrack.file_path) return
+      if (cancelled || afterGain.transportRevision !== transport || afterGain.playbackGeneration !== generation || afterGain.currentTrack?.id !== currentTrack.id || afterGain.currentTrack?.file_path !== currentTrack.file_path) return
       // An addon that still needs verifying says so, rather than only
       // falling back to the next source.
-      // The addon's own reason (also in Lokal's log) goes into the fallback
+      // The addon's own reason (also in Moonflower's log) goes into the fallback
       // notice, not just "trying the next source".
       let detail = ''
       if (unavailable && isAddonProvider(ref.provider) && addonError) {
@@ -3108,7 +3125,7 @@ export default function App() {
     }
     start()
     return () => { cancelled = true; el.dataset.fallbackPending = ''; el.dataset.lokalTrackPending = '' }
-  }, [currentTrack?.id, currentTrack?.file_path, currentTrack?.atmosNative, activeAddonOutputKey, playbackRetryNonce, castActive, cancelCrossfade, beginLastfmPlayback, recoverOnlinePlayback, setIsBuffering, applyReplayGainToElement])
+  }, [transportRevision, currentTrack?.id, currentTrack?.file_path, currentTrack?.atmosNative, activeAddonOutputKey, playbackRetryNonce, castActive, cancelCrossfade, beginLastfmPlayback, recoverOnlinePlayback, setIsBuffering, applyReplayGainToElement])
 
   useEffect(() => {
     if (!api.isElectron) return
@@ -3291,7 +3308,7 @@ export default function App() {
   const handleAudioCanPlay = useCallback((e) => {
     const el = e.currentTarget
     const pending = el.dataset.lokalTrackPending
-    if (!pending) return
+    if (!pending || el.readyState < 2) return
     el.dataset.lokalTrackId = pending
     el.dataset.lokalTrackPending = ''
     const player = usePlayerStore.getState()
@@ -3461,7 +3478,7 @@ export default function App() {
                   {t(isReady ? 'Update Ready' : isDownloading ? 'Downloading…' : 'Update Available')}
                 </h4>
                 <p className="text-xs text-accent uppercase tracking-[0.2em] font-bold mt-1 opacity-80">
-                  Lokal v{updateState.info?.version}
+                  Moonflower v{updateState.info?.version}
                 </p>
               </div>
             </div>
@@ -3675,11 +3692,14 @@ export default function App() {
 
             <TitleBar />
             <ReleaseRefreshBanner />
+            <ScanActivity />
             <div className="flex flex-1 overflow-hidden" data-app-layout>
-              <Sidebar />
+              <OrbitNav /><Sidebar />
+              <div className="moon-workspace min-w-0 flex flex-col flex-1">
               <main ref={pageWidthRef} className="min-w-0 flex-1 overflow-y-auto bg-transparent pb-[var(--player-space,0px)] [scrollbar-gutter:stable]">
                 <AnimatedRoutes />
               </main>
+              </div>
               <RightSidebar />
               {!exclusiveSidePanels && <QueuePanel />}
               {!exclusiveSidePanels && <LyricsSidePanel />}
@@ -3736,7 +3756,7 @@ export default function App() {
                   >
                     <p id="addon-verification-title" className="text-base font-semibold text-text">{t('Provider verification required')}</p>
                     <p className="mt-2 text-sm text-muted">{addonVerificationPrompt.isCurrentPlayback
-                      ? t('Playback of “{title}” is paused because this provider needs verification. Verify access to continue; Lokal will not skip to another song.', { title: addonVerificationPrompt.title })
+                      ? t('Playback of “{title}” is paused because this provider needs verification. Verify access to continue; Moonflower will not skip to another song.', { title: addonVerificationPrompt.title })
                       : t('The selected song “{title}” needs this provider to be verified before it can play. Current playback will continue until verification finishes.', { title: addonVerificationPrompt.title })}</p>
                     {addonVerificationMessage && <p role="status" className="mt-3 text-xs text-muted">{t(addonVerificationMessage)}</p>}
                     <div className="mt-5 flex justify-end gap-2">
@@ -3756,7 +3776,7 @@ export default function App() {
                               window.dispatchEvent(new Event('lokal:addons-changed'))
                               await completeAddonVerification(addonVerificationPrompt.key)
                             } else if (result?.opened) {
-                              setAddonVerificationMessage('Complete verification in the browser window that opened. Lokal will start the selected song automatically when access is confirmed.')
+                              setAddonVerificationMessage('Complete verification in the browser window that opened. Moonflower will start the selected song automatically when access is confirmed.')
                             } else {
                               setAddonVerificationMessage(result?.error || "Verification couldn't be started. Open Settings → Addons to verify this provider.")
                             }
@@ -3809,8 +3829,8 @@ export default function App() {
           onAbort={(e) => logAddonMediaEvent('abort', e, 'primary')}
           onEmptied={(e) => logAddonMediaEvent('emptied', e, 'primary')}
           onPlaying={(e) => { logAddonMediaEvent('playing', e, 'primary'); if (isEventFromActive(e)) { setIsBuffering(false); usePlayerStore.getState().setStreamLoading(null); clearPlaybackError() } }}
-          onPlay={(e) => { logAddonMediaEvent('play', e, 'primary'); if (!isEventFromActive(e) || usePlayerStore.getState().castActive) return; setIsPlaying(true); startTimer(); sendListenBrainzNowPlaying() }}
-          onPause={(e) => { logAddonMediaEvent('pause', e, 'primary'); if (pauseSuppressRef.current || usePlayerStore.getState().castActive) return; if (!isEventFromActive(e)) return; if (ignoreElementPause(e.currentTarget)) return; setIsPlaying(false); stopTimer() }}
+          onPlay={(e) => { if (e.currentTarget.paused) return; logAddonMediaEvent('play', e, 'primary'); if (!isEventFromActive(e) || usePlayerStore.getState().castActive) return; setIsPlaying(true); startTimer(); sendListenBrainzNowPlaying() }}
+          onPause={(e) => { if (!e.currentTarget.paused) return; logAddonMediaEvent('pause', e, 'primary'); if (pauseSuppressRef.current || usePlayerStore.getState().castActive) return; if (!isEventFromActive(e)) return; if (ignoreElementPause(e.currentTarget)) return; setIsPlaying(false); stopTimer() }}
         />
         <audio
           ref={cfAudioRef}
@@ -3830,14 +3850,16 @@ export default function App() {
           onAbort={(e) => logAddonMediaEvent('abort', e, 'cf')}
           onEmptied={(e) => logAddonMediaEvent('emptied', e, 'cf')}
           onPlaying={(e) => { logAddonMediaEvent('playing', e, 'cf'); if (isEventFromActive(e)) { setIsBuffering(false); usePlayerStore.getState().setStreamLoading(null); clearPlaybackError() } }}
-          onPlay={(e) => { logAddonMediaEvent('play', e, 'cf'); if (!isEventFromActive(e) || usePlayerStore.getState().castActive) return; setIsPlaying(true); startTimer(); sendListenBrainzNowPlaying() }}
-          onPause={(e) => { logAddonMediaEvent('pause', e, 'cf'); if (pauseSuppressRef.current || usePlayerStore.getState().castActive) return; if (!isEventFromActive(e)) return; if (ignoreElementPause(e.currentTarget)) return; setIsPlaying(false); stopTimer() }}
+          onPlay={(e) => { if (e.currentTarget.paused) return; logAddonMediaEvent('play', e, 'cf'); if (!isEventFromActive(e) || usePlayerStore.getState().castActive) return; setIsPlaying(true); startTimer(); sendListenBrainzNowPlaying() }}
+          onPause={(e) => { if (!e.currentTarget.paused) return; logAddonMediaEvent('pause', e, 'cf'); if (pauseSuppressRef.current || usePlayerStore.getState().castActive) return; if (!isEventFromActive(e)) return; if (ignoreElementPause(e.currentTarget)) return; setIsPlaying(false); stopTimer() }}
         />
         {/* Never connect this to the Web Audio graph (no createMediaElementSource) -
             it exists purely to keep a native, audible HTMLMediaElement "playing"
-            so Windows SMTC / OS media-session surfaces recognize Lokal. */}
+            so Windows SMTC / OS media-session surfaces recognize Moonflower. */}
         <audio ref={smtcKeepAliveRef} src="silence.wav" loop preload="auto" />
       </div>
     </Router>
   )
 }
+
+if(window.electron?.reviewMode)import('./qualityQA').then(m=>window.__moonflowerQA=m)

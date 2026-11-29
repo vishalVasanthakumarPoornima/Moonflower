@@ -1,7 +1,7 @@
 // Update the cover in the source audio file, not only Lokal's artwork cache.
 const fs = require('fs')
 const path = require('path')
-const sharp = require('sharp')
+const sharp = (...args) => require('sharp')(...args)
 
 function imageBuffer(imageData) {
   if (Buffer.isBuffer(imageData)) return imageData

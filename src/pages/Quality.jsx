@@ -235,7 +235,7 @@ export default function Quality() {
             ) : (
               <>
                 <button onClick={() => start(() => api.qualityRead({ all: !unread }))}
-                  title={unread ? t('Read codec, bitrate, sample rate, bit depth and ISRC of the tracks indexed before Lokal kept them') : t('Read every file again')}
+                  title={unread ? t('Read codec, bitrate, sample rate, bit depth and ISRC of the tracks indexed before Moonflower kept them') : t('Read every file again')}
                   className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs text-muted hover:text-white">
                   <RefreshCw size={12} /> {unread ? `${t("Read details of")} ${unread.toLocaleString()} ${t("tracks")}` : t("Read all again")}
                 </button>
@@ -250,7 +250,7 @@ export default function Quality() {
         </div>
         {message && <p className="mt-3 rounded-xl border border-red/25 bg-red/10 px-3 py-2 text-xs text-red">{message}</p>}
         {unread > 0 && !running && (
-          <p className="mt-3 text-xs text-muted">{unread.toLocaleString()} {t("tracks were added before Lokal kept their format: read their details to see them here.")}</p>
+          <p className="mt-3 text-xs text-muted">{unread.toLocaleString()} {t("tracks were added before Moonflower kept their format: read their details to see them here.")}</p>
         )}
 
         {/* Six metrics: 2×3 on phones, 3×2 on medium layouts, a single

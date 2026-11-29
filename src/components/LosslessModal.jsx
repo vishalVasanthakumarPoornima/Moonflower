@@ -1,3 +1,4 @@
+import {candidateLabel, recordingEvidence} from '../recordingMatch.mjs'
 // "Get it in lossless" for a library track: where to buy it in FLAC (exact
 // store pages from MusicBrainz when known, plus store searches), a Soulseek
 // search whose pick replaces the file in place, and, for a lossless file,
@@ -113,9 +114,10 @@ export default function LosslessModal() {
   }, [track?.id])
 
   const replaceWith = async (item, source) => {
+    if (!window.confirm('Switch this library entry after validating the downloaded lossless audio? The original file stays untouched. Only download audio you are authorized to obtain.')) return
     const key = `${item.provider}:${item.id}`
     setReplacing(key)
-    const result = await downloadGhostResult({ ...track, missing: true }, item, {
+    const result = await downloadGhostResult({ ...track, missing: true, requireLossless: true }, item, {
       confirmDuration: (song, found) => window.confirm(`"${found.title}" on ${source.label} is ${fmtTime(found.duration)} long; yours is ${fmtTime(song.duration)}. Replace it anyway?`),
     }).catch(error => ({ error: error.message }))
     setReplacing('')
@@ -194,13 +196,14 @@ export default function LosslessModal() {
           {online?.map(({ source, items, error }) => (
             <div key={source.id} className="space-y-1.5">
               {items.map(item => {
-                const key = `${item.provider}:${item.id}`
+                if (!window.confirm('Switch this library entry after validating the downloaded lossless audio? The original file stays untouched. Only download audio you are authorized to obtain.')) return
+    const key = `${item.provider}:${item.id}`
                 return (
                   <div key={key} className="flex items-center gap-3 rounded-xl border border-border bg-card/60 px-3 py-2">
                     {source.icon ? <img src={source.icon} alt="" className="h-4 w-4 flex-shrink-0 rounded-sm object-cover" referrerPolicy="no-referrer" /> : <Blocks size={14} className="flex-shrink-0 text-accent" />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-white">{item.title}<span className="text-muted"> · {item.artist}</span></span>
-                      <span className="block truncate text-[11px] text-muted">{[source.label, item.album, item.quality, item.duration ? fmtTime(item.duration) : ''].filter(Boolean).join(' · ')}</span>
+                      <span className="block truncate text-[11px] text-muted">{[source.label, item.album, candidateLabel(item), `Match: ${recordingEvidence(track,item).confidence}`, item.duration ? fmtTime(item.duration) : ''].filter(Boolean).join(' · ')}</span>
                     </span>
                     {replaced === key
                       ? <span className="inline-flex flex-shrink-0 items-center gap-1 text-[11px] text-accent"><Check size={12} />{t("Downloading")}</span>
@@ -223,7 +226,7 @@ export default function LosslessModal() {
             <Search size={14} className="text-accent" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-white">{t("Find a lossless file on Soulseek…")}</span>
-              <span className="block text-[11px] text-muted">{t("The file you pick replaces this one, keeping its playlists, likes and plays.")}</span>
+              <span className="block text-[11px] text-muted">{t("The library entry switches to the validated file; the original stays untouched, and playlists, likes and plays stay with the entry.")}</span>
             </span>
           </button>
         </div>

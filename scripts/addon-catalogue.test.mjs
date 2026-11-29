@@ -163,7 +163,7 @@ test("a CDN's old copy of the manifest is skipped; the saved address stays clean
   assert.ok(urls[0].startsWith(`${BASE}/search?`) && !urls[0].includes('lokal_fresh'))
 })
 
-test('a plain stream link is played when the addon says "manifest": "none"; a real manifest or encryption is refused', async () => {
+test('a plain stream link is played when the addon says "manifest": "none"; unsupported manifests and unhandled encryption are refused', async () => {
   const db = memoryDb()
   const { key } = await addons.install(db, `${BASE}/manifest.json`, { fetchImpl: async () => json(manifest('1.0.0', ['search', 'stream'])) })
   const file = 'https://streaming.example/file?eid=1&fmt=6'

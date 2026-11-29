@@ -18,7 +18,7 @@ export const KEYBOARD_SHORTCUTS = [
   { keys: [MOD, '↓'], label: 'Volume down' },
   { keys: [MOD, 'S'], label: 'Shuffle on / off' },
   { keys: [MOD, 'L'], label: 'Lyrics' },
-  { keys: [MOD, 'F'], label: 'Full-screen player' },
+  { keys: [MOD, 'F'], label: 'Search current collection' },
   { keys: [MOD, 'K'], label: 'Search' },
   { keys: [MOD, ','], label: 'Settings' },
 ]
@@ -34,6 +34,10 @@ export function useKeyboardShortcuts() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.defaultPrevented || e.isComposing || e.altKey) return
+      if ((isMac ? e.metaKey : e.ctrlKey) && !(isMac ? e.ctrlKey : e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'f' && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+        const target = [...document.querySelectorAll('[data-scoped-search]')].reverse().find(node => node.getClientRects().length && !node.closest('[inert]'))
+        if (target) { e.preventDefault(); target.click(); target.focus(); return }
+      }
       if (isTextField(e.target) || isTextField(document.activeElement)) return
       const mod = isMac ? e.metaKey : e.ctrlKey
       const other = isMac ? e.ctrlKey : e.metaKey
@@ -61,7 +65,7 @@ export function useKeyboardShortcuts() {
         }
         else if (key === 's') run = () => player.toggleShuffle()
         else if (key === 'l') run = () => player.toggleLyricsButton()
-        else if (key === 'f') run = () => player.toggleFullscreen()
+        else if (key === 'f') run = () => navigate('/search')
         else if (key === ',') run = () => navigate('/settings')
       }
       if (!run) return

@@ -1,3 +1,5 @@
+import { trackDrag, copyTrackDrop, manualDropTarget } from '../trackDrag'
+import { showToast } from './Toaster'
 import React, { useEffect, useRef, useState } from 'react'
 import { readViewState, writeViewState } from '../statePersistence.mjs'
 import { usePanelWidths, usePanelWidth, PanelResizeHandle } from '../panelWidths.jsx'
@@ -102,6 +104,8 @@ function ProviderPlaylistSection({ provider, title, playlists, accountId, loadin
 
 /** Left sidebar: account, navigation and playlists; collapsible to icons. */
 export default function Sidebar() {
+  const [dropPlaylist, setDropPlaylist] = useState(null)
+  useEffect(() => { const clear = () => setDropPlaylist(null); window.addEventListener('dragend', clear); window.addEventListener('drop', clear); return () => { window.removeEventListener('dragend', clear); window.removeEventListener('drop', clear) } }, [])
   const nav = useNavigate()
   const loc = useLocation()
   const { t } = useTranslation()
@@ -345,30 +349,15 @@ export default function Sidebar() {
 
   return (
     <aside
-      aria-label={t("Sidebar")}
+      data-moon-collection data-collapsed={collapsed} aria-label={t("Sidebar")}
       className={`${collapsed ? 'w-[4.5rem]' : freeform ? '' : 'w-56'} relative border-r border-border flex flex-col h-full pb-[var(--player-space,0px)] flex-shrink-0 overflow-hidden ${freeform ? '' : 'transition-[width] duration-200 ease-out'}`}
       style={{ backgroundColor: 'rgba(var(--surface-rgb), 0.85)', backdropFilter: 'blur(12px)', ...(freeform && !collapsed ? { width: panelWidth } : {}) }}
     >
       {!collapsed && <PanelResizeHandle side="left" />}
       <div className={`${collapsed ? 'px-0' : 'px-5'} py-4 flex-shrink-0`}>
         <div className={`flex items-center gap-2 ${collapsed ? 'flex-col' : ''}`}>
-          {/* The logo's sticker takes the theme's accent colour: an accent
-              layer cut to the sticker's shape (lokal-icon-sticker.png) over it. */}
-          <div className="relative w-7 h-7 flex-shrink-0 rounded-full overflow-hidden">
-            <img src="lokal-icon.png" alt={t("Lokal")} className="w-7 h-7" />
-            <span
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                background: 'var(--accent)',
-                WebkitMaskImage: "url('lokal-icon-sticker.png')",
-                WebkitMaskSize: '100% 100%',
-                maskImage: "url('lokal-icon-sticker.png')",
-                maskSize: '100% 100%',
-              }}
-            />
-          </div>
-          {!collapsed && <span className="font-display text-sm uppercase tracking-widest text-white">{t("Lokal")}</span>}
+          <img src="moonflower.png" alt="Moonflower" className="w-9 h-9 flex-shrink-0 rounded-xl shadow-lg" />
+          {!collapsed && <span className="font-semibold text-[15px] tracking-wide text-white">{t("Moonflower")}</span>}
           <button
             onClick={toggleCollapsed}
             title={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
@@ -455,7 +444,7 @@ export default function Sidebar() {
         )}
       </div>
 
-      <nav className="px-3 space-y-0.5 flex-shrink-0">
+      <details className="moon-explore"><summary>Explore your universe</summary><nav className="px-3 space-y-0.5 flex-shrink-0">
         {visibleNav.map(({ icon, label, path, tour }) => (
           <NavItem key={path} icon={icon} label={t(label)} tour={tour} collapsed={collapsed}
             active={isNavItemActive(path)} onClick={() => nav(path === '/' ? getLastHomePath(user?.id) : path)}
@@ -472,7 +461,7 @@ export default function Sidebar() {
             ))}
           </>
         )}
-      </nav>
+      </nav></details>
 
       <div className={`${collapsed ? 'mx-3' : 'mx-4'} my-2 border-t border-border flex-shrink-0`} />
 
@@ -517,19 +506,23 @@ export default function Sidebar() {
         </button>
 
         {playlists.map(pl => (
-          <div key={pl.id} onDragOver={(e) => { if (pl.smart_rules) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }}
-            onDrop={async (e) => {
-              e.preventDefault()
-              if (pl.smart_rules) return
+          <div key={pl.id} data-playlist-drop={pl.id}
+            className={dropPlaylist === pl.id ? 'rounded-lg ring-2 ring-accent bg-accent/15' : ''}
+            onDragOver={e => {
+              if (!trackDrag(e.dataTransfer) || !manualDropTarget(pl)) return
+              e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; setDropPlaylist(pl.id)
+            }}
+            onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDropPlaylist(null) }}
+            onDrop={async e => {
+              if (!trackDrag(e.dataTransfer)) return
+              e.preventDefault(); e.stopPropagation(); setDropPlaylist(null)
               try {
-                const data = JSON.parse(e.dataTransfer.getData('application/json') || '{}')
-                if (data.type === 'tracks' && data.tracks) {
-                  for (const track of data.tracks) {
-                    await api.addToPlaylist(pl.id, track.id)
-                  }
+                if (await copyTrackDrop(e.dataTransfer, pl, api.addToPlaylist)) {
                   loadPlaylists()
+                  window.dispatchEvent(new CustomEvent('lokal:playlist-updated', {detail:{playlistId:pl.id}}))
+                  showToast(`Added songs to ${pl.name}`)
                 }
-              } catch (err) { console.error('Drop error:', err) }
+              } catch (error) { showToast(`Could not finish adding songs: ${error.message}`) }
             }}>
             <button onClick={() => nav(`/playlist/${pl.id}`)}
               title={collapsed ? pl.name : undefined}

@@ -1,11 +1,11 @@
 {
-  "name": "Lokal Music",
-  "short_name": "Lokal",
+  "name": "Moonflower",
+  "short_name": "Moonflower",
   "description": "Your local music library",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
+  "background_color": "#080D22",
+  "theme_color": "#080D22",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

@@ -390,7 +390,8 @@ for (const confirmed of [false, true]) {
     const row = db.prepare('SELECT * FROM tracks WHERE id = ?').get('missing-row')
     assert.equal(row.file_path, confirmed ? filepath : missing)
     assert.equal(row.duration, confirmed ? 210 : 492)
-    assert.equal(indexed, confirmed ? 0 : 1)
+    assert.equal(indexed, 0)
+    if (!confirmed) assert.equal(job.libraryFailures, 1)
     assert.equal(job.upgradedTrackId, confirmed ? 'missing-row' : undefined)
   })
 }

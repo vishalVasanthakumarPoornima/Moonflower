@@ -1,4 +1,4 @@
-// A song's own video, set by hand in its Edit Track window: any link Lokal
+// A song's own video, set by hand in its Edit Track window: any link Moonflower
 // can play the picture of (YouTube, a site yt-dlp knows, a video file on the
 // web) or a video file on this computer, looped (muted) in the side panel's
 // Visualization + Lyrics tab. Where it plays from is worked out by the main
@@ -23,7 +23,7 @@ export function clipVideoLink(text) {
   } catch { return null }
 }
 
-/** The address that opens it outside Lokal (a browser, the video player). */
+/** The address that opens it outside Moonflower (a browser, the video player). */
 export function clipOpenUrl(text) {
   const value = clipVideoLink(text)
   if (!value || /^(?:https?|file):/i.test(value)) return value

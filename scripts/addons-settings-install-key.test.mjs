@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs'
 // installKey, but its state hook lived in the unrelated RepositoryBrowser.
 const source = readFileSync(new URL('../src/components/AddonsSettings.jsx', import.meta.url), 'utf8')
 const repositoryStart = source.indexOf('function RepositoryBrowser(')
-const addonStart = source.indexOf('export default function AddonsSettings(')
+const addonStart = source.indexOf('function LegacyAddonsSettings(')
 assert.ok(repositoryStart >= 0 && addonStart > repositoryStart, 'Expected add-on settings components')
 const repositoryBrowser = source.slice(repositoryStart, addonStart)
-const addonsSettings = source.slice(addonStart)
+const addonsSettings = source.slice(addonStart,source.indexOf('export default function AddonsSettings('))
 
 test('HTTP add-on signing key state belongs to the component rendering its form', () => {
   assert.match(addonsSettings, /const \[installKey, setInstallKey\] = useState\(''\)/)

@@ -1,3 +1,6 @@
+import { beginTrackDrag, trackDrag, endTrackDrag, reorderOccurrences, edgeScrollSpeed } from '../trackDrag'
+import { activeTrackList, typingIsProtected } from '../trackTyping'
+import { nextJump } from '../trackJump'
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, Pause, Heart, Plus, Camera, FolderOpen, Trash2, Music, LibraryBig, Clock, ListEnd, GripVertical, X, Check, Edit2, Search, Download, AlertCircle, Gem, Disc3, User, ListMinus, MoreHorizontal, Globe, Radio, ChevronUp, ChevronDown } from 'lucide-react'
@@ -124,6 +127,8 @@ function TrackAlbumLink({ track, navigate, className = '', fallback = '—', inl
   )
 }
 
+const rowIdentity = track => track.playlist_track_id ?? track.id
+
 export default function TrackList({ tracks = [], showQuality = false, onRemove = null, showPlayNext = true, showAddToQueue = true, playlistId = null, onReorder = null, onQuickAdd = null, reduceMotion = false, context = null, highlightTrackId = null, highlightRequestKey = null, extraColumns = [], resolveTracks = null, sort = null, onSortChange = null, trackNumbers = null, toolbarStart = null }) {
   const { t } = useTranslation()
   const keepCommaArtists = useKeepCommaArtists()
@@ -212,26 +217,62 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   const menuId = useId()
   const [menuFor, setMenuFor] = useState(null)
   useEffect(() => { if (!menu.state) setMenuFor(null) }, [menu.state])
-  const trackIds = React.useMemo(() => mergedTracks.map(track => track.id), [tracks, trackOverrides]) // eslint-disable-line react-hooks/exhaustive-deps
+  const trackIds = React.useMemo(() => mergedTracks.map(rowIdentity), [tracks, trackOverrides]) // eslint-disable-line react-hooks/exhaustive-deps
   // Ctrl/Cmd+click selects songs, Shift+click a range (see selection.js);
   // Delete removes the selection from the playlist, or from the library in
   // other lists.
   const selection = useSelection(trackIds, {
     onDelete: (ids) => {
-      const chosen = mergedTracks.filter(track => ids.includes(String(track.id)))
+      const chosen = mergedTracks.filter(track => ids.includes(String(rowIdentity(track))))
       if (onRemove) removeMany(chosen)
       else askDelete(chosen)
     },
   })
+  const jumpRef = useRef(null)
+  const keyboardWindowRef = useRef(false)
+  useEffect(()=>{if(totalTracks<=LARGE_LIST_STEP)return;const release=()=>{keyboardWindowRef.current=false};const key=e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))release()};window.addEventListener('wheel',release,{capture:true,passive:true});window.addEventListener('pointerdown',release,true);window.addEventListener('resize',release);window.addEventListener('keydown',key,true);return()=>{window.removeEventListener('wheel',release,true);window.removeEventListener('pointerdown',release,true);window.removeEventListener('resize',release);window.removeEventListener('keydown',key,true)}},[mergedTracks.length])
+  const [jumpIndex, setJumpIndex] = useState(-1)
+  useEffect(() => { jumpRef.current = null; keyboardWindowRef.current=false; setJumpIndex(-1) }, [tracks])
+  useLayoutEffect(() => {
+    if (jumpIndex < 0) return
+    listRef.current?.querySelector(`[data-jump-index="${jumpIndex}"]`)?.scrollIntoView({ block: 'nearest' })
+  }, [jumpIndex, windowRange])
+  const onJumpKey = event => {
+    if (typingIsProtected(event)) return
+    if (event.key !== 'F3' && (event.key.length !== 1 || ((!jumpRef.current?.query || Date.now() - jumpRef.current.at >= 900) && event.key === ' '))) return
+    event.preventDefault()
+    event.stopPropagation()
+    const next = nextJump(mergedTracks, jumpRef.current, event.key)
+    keyboardWindowRef.current = next.index>=0
+    jumpRef.current = next
+    if (next.index < 0) return
+    selection.set([rowIdentity(mergedTracks[next.index])])
+    setJumpIndex(next.index)
+    setWindowRange({ start: Math.max(0, next.index - WINDOW_OVERSCAN), end: Math.min(mergedTracks.length, next.index + WINDOW_OVERSCAN + 1) })
+  }
+  // Capture before app-wide typing/shortcut listeners. Navigation begins from
+  // the normal page focus; callers need not click or Tab into a row first.
+  useEffect(() => {
+    const routeTyping = event => {
+      if (typingIsProtected(event) || activeTrackList(event) !== listRef.current) return
+      onJumpKey(event)
+      if (event.defaultPrevented) listRef.current?.focus({ preventScroll: true })
+    }
+    window.addEventListener('keydown', routeTyping, true)
+    return () => window.removeEventListener('keydown', routeTyping, true)
+  })
   const selectedIds = selection.selected
-  const selectedTracks = () => mergedTracks.filter(track => selectedIds.has(String(track.id)))
+  const selectedTracks = () => mergedTracks.filter(track => selectedIds.has(String(rowIdentity(track))))
   const totalTracks = mergedTracks.length
   const isLargeList = totalTracks > LARGE_LIST_STEP
   // Clamp against the current length: the stored range can outlive a list
   // that shrank (refresh, removal) until the next scroll recomputes it.
   const windowStart = isLargeList ? Math.min(windowRange.start, Math.max(0, totalTracks - 1)) : 0
   const windowEnd = isLargeList ? Math.min(Math.max(windowRange.end, windowStart + 1), totalTracks) : totalTracks
-  const visibleTracks = isLargeList ? mergedTracks.slice(windowStart, windowEnd) : mergedTracks
+  const visibleIndices = Array.from({ length: windowEnd - windowStart }, (_, i) => windowStart + i)
+  // Keep the actual native drag source alive when virtualization scrolls past it.
+  const sourceIndex = draggedId == null ? -1 : mergedTracks.findIndex(t => rowIdentity(t) === draggedId)
+  if (sourceIndex >= 0 && (sourceIndex < windowStart || sourceIndex >= windowEnd)) visibleIndices.push(sourceIndex)
   const topSpacerHeight = isLargeList ? windowStart * rowHeight : 0
   const bottomSpacerHeight = isLargeList ? (totalTracks - windowEnd) * rowHeight : 0
 
@@ -241,7 +282,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   // a jump deep into the list land on real rows instead of blank spacer.
   const updateWindowFromScroll = useCallback(() => {
     const el = rowsRef.current
-    if (!el || !isLargeList) return
+    if (!el || !isLargeList || keyboardWindowRef.current) return
     const root = getScrollParent(el)
     const listTop = el.getBoundingClientRect().top
     const viewTop = root ? root.getBoundingClientRect().top : 0
@@ -383,7 +424,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   }, [isLargeList, updateWindowFromScroll])
 
   useEffect(() => {
-    if (!ghostTrack || !ghostSource) {
+    if (!ghostTrack) {
       setGhostQuery('')
       setGhostSearchResults([])
       setGhostSearchLoading(false)
@@ -401,7 +442,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
       try {
         const query = [ghostTrack.artist, ghostTrack.title].filter(Boolean).join(' ')
         setGhostQuery(query)
-        const result = await ghostDownloadSuggestions(query, ghostSource)
+        const result = ghostSource ? await ghostDownloadSuggestions(query, ghostSource).catch(() => []) : []
         if (sequence !== ghostSearchSequence.current) return
         setGhostSearchResults(Array.isArray(result?.results) ? result.results.slice(0, 6) : Array.isArray(result) ? result.slice(0, 6) : [])
         const localResult = await api.searchTracks(ghostTrack.title)
@@ -432,7 +473,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
     setGhostLocalLoading(true)
     setGhostActionStatus('')
     try {
-      const result = await ghostDownloadSuggestions(query, ghostSource)
+      const result = ghostSource ? await ghostDownloadSuggestions(query, ghostSource).catch(() => []) : []
       if (sequence !== ghostSearchSequence.current) return
       setGhostSearchResults(Array.isArray(result?.results) ? result.results.slice(0, 6) : Array.isArray(result) ? result.slice(0, 6) : [])
       const localResult = await api.searchTracks(query)
@@ -558,7 +599,9 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   // doesn't, so songs aren't selected by accident. Double click plays.
   const handleTrackClick = (track, e) => {
     e.stopPropagation()
-    selection.click(track.id, e)
+    setJumpIndex(-1)
+    jumpRef.current = null
+    selection.click(rowIdentity(track), e)
   }
 
   const handleContainerClick = (e) => {
@@ -632,8 +675,8 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
 
   const openTrackMenu = (event, track) => {
     setMenuFor(null) // a right click; the ⋯ marks its row after this
-    const ids = selection.contextSelect(track.id)
-    const list = mergedTracks.filter(item => ids.includes(String(item.id)))
+    const ids = selection.contextSelect(rowIdentity(track))
+    const list = mergedTracks.filter(item => ids.includes(String(rowIdentity(item))))
     const one = list.length === 1 ? list[0] : null
     const count = list.length > 1 ? ` ${list.length} songs` : ''
     const deletable = resolveTracks ? [] : libraryTracks(list)
@@ -662,95 +705,83 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
       one && !resolveTracks && api.isElectron && !oneGhost && !isStreamed(one) && one.file_path && !String(one.file_path).startsWith('ghost://') && { label: 'Open in file manager', icon: FolderOpen, onSelect: () => api.showItemInFolder(one.file_path) },
       !resolveTracks && one && api.isElectron && { label: 'Replace artwork', icon: Camera, onSelect: () => replaceArtwork(one, { stopPropagation() {} }) },
       { separator: true },
+      onReorder && { label: 'Move selection to top', icon: ChevronUp, onSelect: () => onReorder(reorderOccurrences(tracks, list.map(rowIdentity), 0).map(t => ({entryId:t.playlist_track_id}))) },
+      onReorder && { label: 'Move selection to bottom', icon: ChevronDown, onSelect: () => onReorder(reorderOccurrences(tracks, list.map(rowIdentity), tracks.length).map(t => ({entryId:t.playlist_track_id}))) },
       onRemove && { label: one ? 'Remove from this playlist' : `Remove${count} from this playlist`, icon: ListMinus, onSelect: () => removeMany(list) },
       deletable.length > 0 && { label: deletable.length > 1 ? `Delete ${deletable.length} from library` : 'Delete from library', icon: Trash2, danger: true, onSelect: () => askDelete(deletable) },
     ].filter(Boolean).filter((item, index, all) => !(item.separator && (index === 0 || index === all.length - 1 || all[index - 1]?.separator))))
   }
 
-  const handleDragStart = (e, track) => {
-    if (!onReorder) {
-      e.preventDefault()
-      return
-    }
-    setDraggedId(track.id)
-    e.dataTransfer.effectAllowed = 'move'
-    e.dataTransfer.setData('text/plain', track.id)
-    
-    const tracksToDrag = selectedIds.has(String(track.id))
-      ? tracks.filter(t => selectedIds.has(String(t.id))).map(t => ({ id: t.id, title: t.title, artist: t.artist }))
-      : [{ id: track.id, title: track.title, artist: track.artist }]
-    e.dataTransfer.setData('application/json', JSON.stringify({ type: 'tracks', tracks: tracksToDrag }))
-  }
-
-  const handleDragOver = (e, track) => {
-    if (!onReorder) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-    if (dragOverId !== track.id) {
-      setDragOverId(track.id)
-    }
-  }
-
-  const handleDragLeave = () => {
-    setDragOverId(null)
-  }
-
-  const handleDrop = (e, targetTrack) => {
-    if (!onReorder) return
-    e.preventDefault()
-    setDragOverId(null)
-    if (!draggedId || draggedId === targetTrack.id) {
-      setDraggedId(null)
-      return
-    }
-
-    let tracksToMove
-    if (selectedIds.has(String(draggedId))) {
-      tracksToMove = tracks.filter(t => selectedIds.has(String(t.id)))
-    } else {
-      const draggedTrack = tracks.find(t => t.id === draggedId)
-      tracksToMove = draggedTrack ? [draggedTrack] : []
-    }
-
-    const targetIndex = tracks.findIndex(t => t.id === targetTrack.id)
-    const draggedIndex = tracks.findIndex(t => t.id === draggedId)
-
-    if (targetIndex === -1 || draggedIndex === -1) {
-      setDraggedId(null)
-      return
-    }
-
-    const newTracks = [...tracks]
-    for (const track of tracksToMove) {
-      const idx = newTracks.findIndex(t => t.id === track.id)
-      if (idx !== -1) newTracks.splice(idx, 1)
-    }
-
-    let insertIndex = newTracks.findIndex(t => t.id === targetTrack.id)
-    if (insertIndex === -1) insertIndex = newTracks.length
-
-    if (draggedIndex < targetIndex) {
-      insertIndex = newTracks.findIndex(t => t.id === targetTrack.id)
-    }
-
-    for (let i = tracksToMove.length - 1; i >= 0; i--) {
-      newTracks.splice(insertIndex, 0, tracksToMove[i])
-    }
-
-    if (onReorder) {
-      onReorder(newTracks.map(t => t.id))
-    }
-
-    setDraggedId(null)
-  }
-
+  const dragSource = useRef({})
+  const dragBoundary = useRef(null)
+  const suppressDragClick = useRef(false)
   const handleDragEnd = () => {
+    endTrackDrag()
     setDraggedId(null)
     setDragOverId(null)
+    dragBoundary.current = null
+  }
+  useEffect(() => {
+    let frame, pointer = null
+    const tick = () => {
+      if (pointer && onReorder && trackDrag(pointer.transfer)?.source === dragSource.current) {
+        const root = getScrollParent(rowsRef.current)
+        const rect = root?.getBoundingClientRect() || { top: 0, bottom: innerHeight, left:0, right:innerWidth }
+        const speed = pointer.x >= rect.left && pointer.x <= rect.right ? edgeScrollSpeed(pointer.y, Math.max(0, rect.top), Math.min(innerHeight, rect.bottom)) : 0
+        if (speed) {
+          if (root) root.scrollTop += speed
+          else window.scrollBy(0, speed)
+          updateWindowFromScroll()
+          const row = document.elementFromPoint(pointer.x, pointer.y)?.closest('[data-jump-index]')
+          if (row && listRef.current?.contains(row)) {
+            const box = row.getBoundingClientRect()
+            dragBoundary.current = Number(row.dataset.jumpIndex) + (pointer.y > (box.top + box.bottom) / 2 ? 1 : 0)
+            setDragOverId(dragBoundary.current)
+          }
+        }
+      }
+      frame = pointer ? requestAnimationFrame(tick) : null
+    }
+    const over = e => {
+      if (!onReorder || trackDrag(e.dataTransfer)?.source !== dragSource.current) return
+      pointer = { x:e.clientX, y:e.clientY, transfer:e.dataTransfer }
+      if (!listRef.current?.contains(e.target)) setDragOverId(null)
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+    const clear = () => { pointer = null; handleDragEnd() }
+    document.addEventListener('dragover', over, true)
+    document.addEventListener('dragend', clear)
+    document.addEventListener('drop', clear)
+    return () => { cancelAnimationFrame(frame); document.removeEventListener('dragover',over, true); document.removeEventListener('dragend',clear); document.removeEventListener('drop',clear) }
+  }, [updateWindowFromScroll, onReorder])
+  const handleDragStart = (e, track) => {
+    if (e.target.closest('button,input,a,[contenteditable]')) { e.preventDefault(); return }
+    suppressDragClick.current = true
+    setDraggedId(rowIdentity(track))
+    const chosen = selectedIds.has(String(rowIdentity(track))) ? selectedTracks() : [track]
+    beginTrackDrag(e.dataTransfer, chosen, dragSource.current)
+  }
+  const handleDragOver = (e, track) => {
+    if (!onReorder || trackDrag(e.dataTransfer)?.source !== dragSource.current) return
+    e.preventDefault()
+    e.stopPropagation()
+    e.dataTransfer.dropEffect = 'move'
+    const rect = e.currentTarget.getBoundingClientRect()
+    dragBoundary.current = tracks.indexOf(track) + (e.clientY > (rect.top + rect.bottom) / 2 ? 1 : 0)
+    setDragOverId(dragBoundary.current)
+  }
+  const handleDrop = (e) => {
+    const drag = trackDrag(e.dataTransfer)
+    if (!onReorder || drag?.source !== dragSource.current || dragBoundary.current == null) return
+    e.preventDefault(); e.stopPropagation()
+    drag.consumed = true
+    const ordered = reorderOccurrences(tracks, drag.tracks.map(rowIdentity), dragBoundary.current)
+    onReorder(ordered.map(t => t.playlist_track_id != null ? { entryId:t.playlist_track_id } : t.id))
+    handleDragEnd()
   }
 
   // A row's buttons act on the whole selection when the row is part of it.
-  const rowTargets = (track) => (selectedIds.size > 1 && selectedIds.has(String(track.id)) ? selectedTracks() : [track])
+  const rowTargets = (track) => (selectedIds.size > 1 && selectedIds.has(String(rowIdentity(track))) ? selectedTracks() : [track])
 
   const handlePlayNext = (track, e) => {
     e.stopPropagation()
@@ -844,7 +875,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   }
 
   return (
-    <div ref={listRef} className="w-full min-w-0" style={{ '--tl-columns': layout.template }} onClick={handleContainerClick}>
+    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump; repeat a letter or press F3 to cycle" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': layout.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
       <SelectionBar
         open={selection.count > 1}
         label={t('{count} selected', { count: selection.count })}
@@ -870,7 +901,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
         {layout.grip && <span />}
         {layout.selection && <div className="flex items-center justify-center">
           <input type="checkbox"
-            checked={totalTracks > 0 && mergedTracks.every(track => selectedIds.has(String(track.id)))}
+            checked={totalTracks > 0 && mergedTracks.every(track => selectedIds.has(String(rowIdentity(track))))}
             onChange={event => { if (event.target.checked) selection.selectAll(); else selection.clear() }}
             onClick={event => event.stopPropagation()}
             aria-label={t("Select all tracks")}
@@ -892,20 +923,20 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
 
       <div ref={rowsRef}>
       {topSpacerHeight > 0 && <div aria-hidden="true" style={{ height: topSpacerHeight }} />}
-      {visibleTracks.map((track, i) => {
-        // Position in the full list -- differs from `i` once the window
-        // doesn't start at 0, and is what the row number and key must use.
-        const trackIndex = windowStart + i
+      {visibleIndices.map((trackIndex, i) => {
+        const track = mergedTracks[trackIndex]
+        const pinnedSource = trackIndex < windowStart || trackIndex >= windowEnd
         const isCurrent = currentTrack?.id === track.id
         const isHighlighted = !!highlightTrackId && track.id === highlightTrackId
         const isFlashing = !!flash && track.id === flash.id
         const isHov = hoveredId === track.id
-        const isSelected = selectedIds.has(String(track.id))
-        const isDragging = draggedId === track.id
-        const isDragOver = dragOverId === track.id
+        const isSelected = selectedIds.has(String(rowIdentity(track)))
+        const isDragging = draggedId === rowIdentity(track)
+        const isDragOver = dragOverId === trackIndex
+        const isDragAfter = trackIndex === tracks.length - 1 && dragOverId === trackIndex + 1
         const liked = likedIds.has(track.id)
         const src = artSrc(track)
-        const isMissing = !!track.missing
+        const isMissing = !!track.missing || String(track.file_path).startsWith('ghost://missing/')
         const isGhost = (isGhostTrack(track) || isMissing) && !needsResolution(track)
         const streamed = isStreamed(track)
         const RowComponent = shouldAnimateRows ? motion.div : 'div'
@@ -916,24 +947,26 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
         } : {}
 
         return (
-          <RowComponent key={`${track.id}-${trackIndex}`}
+          <RowComponent data-jump-index={trackIndex} key={`${track.id}-${trackIndex}`}
             {...motionProps}
             data-track-row
             ref={isHighlighted ? highlightRowRef : undefined}
-            draggable={!!playlistId && !!onReorder}
+            draggable={!!track.id && !resolveTracks}
             onDragStart={(e) => handleDragStart(e, track)}
             onDragOver={(e) => handleDragOver(e, track)}
-            onDragLeave={handleDragLeave}
+
             onDrop={(e) => handleDrop(e, track)}
             onDragEnd={handleDragEnd}
             onMouseEnter={() => setHoveredId(track.id)}
             onMouseLeave={() => setHoveredId(null)}
-            onClick={(e) => handleTrackClick(track, e)}
+            onClick={(e) => { if (suppressDragClick.current) { suppressDragClick.current = false; return }; handleTrackClick(track, e) }}
+            onMouseDown={() => { suppressDragClick.current = false }}
             onDoubleClick={e => handlePlay(track, e)}
             onContextMenu={(e) => openTrackMenu(e, track)}
             aria-selected={isSelected}
-            style={isHighlighted ? undefined : { contentVisibility: 'auto', containIntrinsicSize: `${rowContentHeight}px` }}
-            className={`grid grid-cols-[var(--tl-columns)] gap-2 px-4 py-1.5 rounded-lg items-center cursor-default group transition-colors ${isCurrent ? 'bg-accent/8' : 'hover:bg-elevated'} ${isSelected ? 'bg-accent/15' : ''} ${isDragging ? 'opacity-50' : ''} ${isDragOver ? 'border-t-2 border-accent' : ''} ${isGhost ? 'opacity-75' : ''} ${isFlashing ? 'ring-2 ring-accent bg-accent/15 animate-pulse' : ''}`}
+            aria-hidden={pinnedSource || undefined}
+            style={pinnedSource ? { position:'fixed', left:-10000, top:0, pointerEvents:'none' } : isHighlighted ? undefined : { contentVisibility: 'auto', containIntrinsicSize: `${rowContentHeight}px` }}
+            className={`grid grid-cols-[var(--tl-columns)] gap-2 px-4 py-1.5 rounded-lg items-center cursor-default group transition-colors ${isCurrent ? 'bg-accent/8' : 'hover:bg-elevated'} ${isSelected ? 'bg-accent/15' : ''} ${isDragging ? 'opacity-50' : ''} ${isDragOver ? 'shadow-[inset_0_2px_0_rgb(var(--accent-rgb))]' : ''} ${isDragAfter ? 'shadow-[inset_0_-2px_0_rgb(var(--accent-rgb))]' : ''} ${isGhost ? 'opacity-75' : ''} ${isFlashing ? 'ring-2 ring-accent bg-accent/15 animate-pulse' : ''}`}
           >
             {layout.grip && (
               <div className="flex items-center justify-center text-muted opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing">
@@ -944,7 +977,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
             {layout.selection && <div data-track-column="selection" className="flex items-center justify-center h-7">
               <input type="checkbox"
                 checked={isSelected}
-                onChange={() => selection.toggle(track.id)}
+                onChange={() => selection.toggle(rowIdentity(track))}
                 onClick={event => event.stopPropagation()}
                 onDoubleClick={event => event.stopPropagation()}
                 aria-label={t('Select {track}', { track: track.title || t('track') })}
@@ -989,7 +1022,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
                   {isMissing && <span className="px-1.5 py-0.5 rounded-full bg-red-400/10 border border-red-400/20 text-[10px] leading-[14px] uppercase tracking-wide text-red-200 flex-shrink-0">{t("Missing file")}</span>}
                   {!isMissing && isGhost && <span
                     title={String(track.file_path || '').startsWith('ghost://link/')
-                      ? 'Played on Lokal Mobile; original audio is not on this PC'
+                      ? 'Played on Moonflower Mobile; original audio is not on this PC'
                       : t('Ghost song')}
                     className="px-1.5 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-400/20 text-[10px] leading-[14px] uppercase tracking-wide text-yellow-200 flex-shrink-0"
                   >{String(track.file_path || '').startsWith('ghost://link/')
@@ -1197,7 +1230,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
               <div className="min-w-0">
                 <p className="text-sm font-medium text-white">{t('FFmpeg is required to convert this audio format for playback.')}</p>
                 <p className="text-xs text-muted mt-2">{ffmpegPromptTrack?.title}{ffmpegPromptTrack?.artist ? <span> · {ffmpegPromptTrack.artist}</span> : null}</p>
-                <p className="text-xs text-muted mt-2">{t('Download FFmpeg now? Lokal will install it in its app-managed tools folder.')}</p>
+                <p className="text-xs text-muted mt-2">{t('Download FFmpeg now? Moonflower will install it in its app-managed tools folder.')}</p>
               </div>
             </div>
           </div>
@@ -1232,7 +1265,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
               <div className="min-w-0">
                 <p className="text-sm text-white font-medium">{ghostTrack?.title}</p>
                 <p className="text-xs text-muted mt-1">{ghostTrack?.artist || 'Unknown Artist'}{ghostTrack?.album ? ` · ${ghostTrack.album}` : ''}</p>
-               <p className="text-xs text-muted mt-2">{ghostTrack?.missing ? 'This library entry points to a file that is no longer on disk. Redownload it from a known source or search for a replacement; the existing library entry will be repaired.' : 'This song was imported from another platform but Lokal could not match it to a local file yet. It stays in the playlist as a placeholder until you resolve it.'}</p>
+               <p className="text-xs text-muted mt-2">{ghostTrack?.missing ? 'This library entry points to a file that is no longer on disk. Redownload it from a known source or search for a replacement; the existing library entry will be repaired.' : 'This song was imported from another platform but Moonflower could not match it to a local file yet. It stays in the playlist as a placeholder until you resolve it.'}</p>
               </div>
             </div>
           </div>

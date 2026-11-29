@@ -27,7 +27,7 @@ export default function CreatePlaylistModal({ onCreated }) {
       <form onSubmit={submit} className="space-y-4">
         <div>
           <label className="text-xs font-display text-muted uppercase tracking-widest block mb-1.5">{t("Name")}</label>
-          <input
+          <input aria-label={t("Playlist name")}
             autoFocus
             value={name}
             onChange={e => setName(e.target.value)}

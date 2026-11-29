@@ -1,3 +1,4 @@
+import { recordingEvidence, losslessClaim } from './recordingMatch.mjs'
 // "Get it in lossless": finding a higher-quality copy of a library song on
 // your addon sources, for one song (LosslessModal) or several at once
 // (BulkLosslessModal).
@@ -5,26 +6,17 @@
 import { canGetLossless } from './quality.js'
 import { differentDuration } from './ghostDownloads.js'
 
-const LOSSLESS_HINT = /lossless|flac|hi-?res|24[ -]?bit|alac|wav|cd quality|16[ -]?bit/i
-// A result an addon labels lossy is no upgrade, however well it matches.
-const LOSSY_HINT = /\b(mp3|aac|ogg|opus|vorbis|m4a|\d{2,3}\s?k(?:bps)?|low|normal|high quality)\b/i
-const plainText = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-
 /** Closest to the song first: same title and artist, near its length, marked lossless. */
 export function rankReplacements(track, items) {
-  const title = plainText(track.title), artist = plainText(String(track.artist || '').split(/\s*,\s*/)[0])
-  const score = item => (plainText(item.title) === title ? 4 : plainText(item.title).includes(title) ? 2 : 0)
-    + (plainText(item.artist).includes(artist) ? 3 : 0)
-    + (!differentDuration(track, item) ? 2 : 0)
-    + (LOSSLESS_HINT.test(String(item.quality || '')) ? 1 : 0)
-  const lossy = item => { const quality = String(item.quality || ''); return !!quality && LOSSY_HINT.test(quality) && !LOSSLESS_HINT.test(quality) }
-  return items.filter(item => !item.preview && !lossy(item) && score(item) >= 5).sort((a, b) => score(b) - score(a))
+  const confidence = { high: 3, medium: 2, low: 1, conflict: 0 }
+  return items.filter(item => !item.preview && losslessClaim(item) !== 'lossy' && recordingEvidence(track,item).confidence !== 'conflict')
+    .sort((a,b) => confidence[recordingEvidence(track,b).confidence] - confidence[recordingEvidence(track,a).confidence] || Number(losslessClaim(b) === 'claimed lossless') - Number(losslessClaim(a) === 'claimed lossless'))
 }
 
 /** The addon sources that can be searched now, and those that need setting up first. */
 export async function replacementSources(client) {
   const providers = await Promise.resolve(client.onlineProviders?.()).catch(() => null)
-  const addons = (Array.isArray(providers) ? providers : []).filter(provider => provider.addon)
+  const addons = (Array.isArray(providers) ? providers : []).filter(provider => provider.addon || provider.id === 'mono')
   return { usable: addons.filter(provider => !provider.needsSetup), setup: addons.filter(provider => provider.needsSetup) }
 }
 
@@ -57,8 +49,8 @@ export function losslessCandidates(tracks) {
 
 /**
  * The one replacement to suggest from every source's ranked matches: the
- * same length first, then marked lossless, then rank, then the sources'
- * order. Ticked from the start only when its length is known to match.
+ * recording evidence first, then duration/format and stable source order.
+ * Only matching ISRC and duration plus a lossless claim are preselected.
  */
 export function bestReplacement(track, groups) {
   const options = []
@@ -69,9 +61,12 @@ export function bestReplacement(track, groups) {
   // 2: both lengths known and close; 1: one isn't known; 0: they differ.
   const known = value => Number.isFinite(Number(value)) && Number(value) > 0
   const length = option => !known(track?.duration) || !known(option.item.duration) ? 1 : differentDuration(track, option.item) ? 0 : 2
-  const lossless = option => LOSSLESS_HINT.test(String(option.item.quality || ''))
-  options.sort((a, b) => (length(b) - length(a)) || (lossless(b) - lossless(a)) || (a.rank - b.rank) || (a.sourceIndex - b.sourceIndex))
+  const lossless = option => losslessClaim(option.item) === 'claimed lossless'
+  const confidence = option => ({high:3,medium:2,low:1,conflict:0})[recordingEvidence(track,option.item).confidence]
+  const preferred = option => /flac|alac/i.test([option.item.quality,option.item.format,option.item.codec].join(' ')) ? 1 : 0
+  options.sort((a, b) => (confidence(b) - confidence(a)) || (length(b) - length(a)) || (lossless(b) - lossless(a)) || (preferred(b) - preferred(a)) || (a.rank - b.rank) || (a.sourceIndex - b.sourceIndex))
   const best = options[0]
-  // Ticked only when its length is known to match: an unknown one is checked by you.
-  return { item: best.item, source: best.source, lengthDiffers: length(best) === 0, lengthUnknown: length(best) === 1, checked: length(best) === 2 }
+  const evidence = recordingEvidence(track, best.item)
+  // Source claims are never promoted to verified audio provenance.
+  return { item: best.item, source: best.source, lengthDiffers: length(best) === 0, lengthUnknown: length(best) === 1, evidence, checked: evidence.confidence === 'high' && lossless(best) }
 }

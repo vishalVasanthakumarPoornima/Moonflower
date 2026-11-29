@@ -114,7 +114,7 @@ export function QueueContent({ onClose, variant = 'panel' }) {
         <div className="px-8 pt-6 pb-3 flex-shrink-0 flex items-center justify-between">
           <div>
             <p className="text-xs font-display text-white/30 uppercase tracking-[0.2em]">
-              {shuffle ? 'Up Next (Shuffled)' : 'Queue'}
+              {shuffle ? 'Listening order · Shuffled' : 'Listening order'}
             </p>
             <p className="text-xs text-white/20 mt-0.5 truncate">
               {displayQueue.length} track{displayQueue.length === 1 ? '' : 's'}
@@ -126,13 +126,13 @@ export function QueueContent({ onClose, variant = 'panel' }) {
         <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
           <div>
             <p className="text-xs font-display text-muted uppercase tracking-widest">
-              {shuffle ? 'Up Next (Shuffled)' : 'Queue'} ({displayQueue.length})
+              {shuffle ? 'Listening order · Shuffled' : 'Listening order'} ({displayQueue.length})
             </p>
           </div>
           <div className="flex items-center gap-3">
             {clearButton('text-[10px] font-display uppercase tracking-wider text-muted hover:text-white transition-colors')}
             {onClose && (
-              <button onClick={onClose} className="text-muted hover:text-white transition-colors">
+              <button onClick={onClose} aria-label="Close queue" className="text-muted hover:text-white transition-colors">
                 <X size={14} />
               </button>
             )}
@@ -288,7 +288,7 @@ export default function QueuePanel() {
   return (
     <>
       {showQueue && (
-        <motion.aside
+        <motion.aside aria-label="Listening queue"
           initial={{ width: 0 }}
           animate={{ width: 320 }}
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}
@@ -299,7 +299,7 @@ export default function QueuePanel() {
             initial={{ x: 320 }}
             animate={{ x: 0 }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="h-full flex flex-col border-l border-border"
+            className="moon-queue h-full flex flex-col border-l border-border"
             style={{ width: 320, backgroundColor: 'rgba(var(--surface-rgb), 0.85)', backdropFilter: 'blur(12px)' }}
           >
             <QueueContent onClose={toggleQueue} />

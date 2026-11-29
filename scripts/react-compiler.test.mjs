@@ -15,7 +15,8 @@ const babel = require('@babel/core')
 // (or the file comes off the list in vite.config.mjs).
 const REVIEWED = {
   QueuePanel: ['displayQueue.length'], // always an array
-  LyricsPanel: ['line.time', 'line.bgWords', 'line.text', 'line.words', 'line.bgText'], // Row's line prop
+  LyricsPanel: ['line.time', 'line.bgWords', 'line.text', 'line.words', 'line.bgText', 'activeBg?.bgWords'], // Row line is required; activeBg uses a null-safe optional chain
+  Sidebar: ['hidden.length'], // useShallow selector always supplies an array
   ContextMenu: ['state?.items'], // null-safe
 }
 

@@ -208,7 +208,7 @@ export default function Profile() {
           <section>
             <h2 className="text-xs font-display text-muted uppercase tracking-widest mb-2">{t("About")}</h2>
             <p className="text-sm text-muted leading-relaxed max-w-2xl">
-              {t('This is your personal Lokal identity for this device. Nothing here becomes a public profile and nothing is backed by a remote account.')}
+              {t('This is your personal Moonflower identity for this device. Nothing here becomes a public profile and nothing is backed by a remote account.')}
             </p>
           </section>
         </div>

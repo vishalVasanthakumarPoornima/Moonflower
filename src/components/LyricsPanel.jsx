@@ -40,8 +40,8 @@ const NO_LINES = []
 // (so you can read ahead and behind), letting go further out.
 const FALLOFF_ALPHA = [1, 0.62, 0.5, 0.42, 0.34]
 const FALLOFF_BLUR = [0, 0.8, 1.2, 1.8, 2.4]
-const UNSUNG = 'rgba(255,255,255,0.42)'
-const SUNG = 'rgba(255,255,255,1)'
+const UNSUNG = 'var(--lyric-unsung,rgba(255,255,255,0.42))'
+const SUNG = 'var(--lyric-sung,rgba(255,255,255,1))'
 
 
 // Where the player actually is, read from the audio element every frame when
@@ -184,7 +184,7 @@ const Row = React.memo(function Row({
     const breakEnd = Number.isFinite(line.end) && line.end > line.time ? line.end : until
     const exitLead = line.outro ? 0.05 : FOCUS_LEAD_S + 0.04
     return (
-      <div ref={rowRef} data-row={index} className="w-full" style={{ willChange: 'transform' }}>
+      <div ref={rowRef} data-row={index} aria-current={isFocused ? 'true' : undefined} className="w-full" style={{ willChange: 'transform' }}>
         <div
           onTransitionEnd={event => { if (event.propertyName === 'height' && !open) onGapCollapse?.() }}
           style={{
@@ -212,7 +212,7 @@ const Row = React.memo(function Row({
   const bgUnits = activeBg?.bgWords || []
 
   return (
-    <div ref={rowRef} data-row={index} className="w-full" style={{ willChange: 'transform' }}>
+    <div ref={rowRef} data-row={index} aria-current={isFocused ? 'true' : undefined} className="w-full" style={{ willChange: 'transform' }}>
       <div
         role={seekable ? 'button' : undefined}
         tabIndex={seekable ? 0 : undefined}
@@ -225,7 +225,7 @@ const Row = React.memo(function Row({
           marginLeft: duet && alignEnd ? '12%' : 0,
           marginRight: duet && !alignEnd ? '12%' : 0,
           opacity: lineOpacity,
-          filter: blur > 0.05 ? `blur(${blur}px)` : 'none',
+          filter: 'none',
           transform: synced && near > 0 && !browsing ? 'scale(0.975)' : 'scale(1)',
           transformOrigin: alignEnd ? 'right center' : 'left center',
           // Colour, fade, blur and scale share one duration and curve so a

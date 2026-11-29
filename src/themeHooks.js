@@ -58,7 +58,7 @@ export function useTheme() {
       current.current = { name, overrides }
       setThemeName(name)
       setThemeOverrides(overrides)
-      applyTheme({ ...(THEMES[name]?.vars || THEMES.dark.vars), ...overrides })
+      applyTheme({ ...(THEMES[name]?.vars || THEMES.dark.vars), ...overrides },name)
       const textScaleValue = overrides['--text-scale'] || '1'
       setTextScaleState(textScaleValue)
       document.documentElement.style.setProperty('--text-scale', textScaleValue)

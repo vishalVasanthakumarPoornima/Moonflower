@@ -1,5 +1,6 @@
+import { recordingEvidence, candidateLabel } from '../recordingMatch.mjs'
 // "Get it in lossless" for several songs at once (right-click a selection):
-// each song is looked up on your addon sources, the closest lossless copy is
+// each song is looked up on your available lossless-capable sources, the closest lossless copy is
 // suggested (ticked when its length matches), and "Replace" downloads the
 // ticked ones, each replacing its song's file while keeping its playlists,
 // likes and plays. "More" opens the one-song dialog (stores, Soulseek).
@@ -29,6 +30,7 @@ export default function BulkLosslessModal() {
   const [replacing, setReplacing] = useState(false)
   const [visibleCount, setVisibleCount] = useState(REVIEW_ROWS_PER_PAGE)
   const run = useRef(0)
+  const submitting = useRef(false)
 
   useEffect(() => {
     const open = (event) => {
@@ -60,7 +62,7 @@ export default function BulkLosslessModal() {
         if (!current()) return
         const match = bestReplacement(track, groups)
         const error = !match && groups.every(group => group.error) ? groups[0]?.error : ''
-        setRows(state => ({ ...state, [track.id]: match ? { status: 'found', match, checked: match.checked } : { status: 'none', error } }))
+        setRows(state => ({ ...state, [track.id]: match ? { status: 'found', match, options: groups.flatMap(group => group.items.map(item => ({ item, source:group.source }))), checked: match.checked } : { status: 'none', error } }))
       }, SEARCHES_AT_ONCE)
     })()
     return () => { run.current++ }
@@ -89,6 +91,9 @@ export default function BulkLosslessModal() {
 
   // You ticked it: a different length is already agreed to.
   const replace = async () => {
+    if (submitting.current) return
+    if (!window.confirm(`Switch ${ticked.length} library entries to the reviewed downloads after validation? Original files will be kept untouched. Only download audio you are authorized to obtain.`)) return
+    submitting.current = true
     const token = run.current
     setReplacing(true)
     try {
@@ -96,11 +101,12 @@ export default function BulkLosslessModal() {
         if (run.current !== token) return
         const { match } = rows[track.id]
         // Closing the dialog stops the one being started too, not only the ones after it.
-        const result = await downloadGhostResult({ ...track, missing: true }, match.item, { confirmDuration: () => true, isCurrent: () => run.current === token }).catch(error => ({ error: error.message }))
+        const result = await downloadGhostResult({ ...track, missing: true, requireLossless: true }, match.item, { confirmDuration: () => true, isCurrent: () => run.current === token }).catch(error => ({ error: error.message }))
         if (run.current !== token) return
         setRows(state => ({ ...state, [track.id]: { ...state[track.id], checked: false, result: result?.error ? 'failed' : result?.cancelled ? undefined : 'queued', error: result?.error || '' } }))
       }
     } finally {
+      submitting.current = false
       setReplacing(false)
     }
   }
@@ -109,14 +115,14 @@ export default function BulkLosslessModal() {
     <Modal open onClose={close} title={`Get ${plural(eligible.length, 'song')} in lossless`} width="max-w-2xl">
       <div className="space-y-3">
         <p className="text-xs leading-relaxed text-muted">
-          Each song is looked up on your addon sources. The closest lossless copy is ticked when its length matches yours; tick the others yourself if they're right.
-          Replacing downloads them, and each one replaces its song's file, keeping its playlists, likes and plays.
+          Each song is looked up on your available lossless-capable sources. Only a lossless claim with matching ISRC and duration is preselected. Review recording, edition and source claims before choosing a match.
+          Replace explicitly approves switching the library entry after file validation. Originals stay untouched at their existing paths; playlists, likes and plays stay with the entry. Source labels do not prove lossless provenance.
           {skipped > 0 && ` ${plural(skipped, 'selected song')} ${skipped === 1 ? 'is' : 'are'} left out (already lossless, streamed or missing).`}
         </p>
 
         {sources?.setup.map(source => <AddonSetupNotice key={source.id} source={source} />)}
         {sources && !sources.usable.length && !sources.setup.length && (
-          <p className="rounded-xl border border-border bg-card/40 px-3 py-2.5 text-xs text-muted">{t("No addon sources installed. Add one in Settings → Addons to upgrade songs from it, or use More on a song for stores and Soulseek.")}</p>
+          <p className="rounded-xl border border-border bg-card/40 px-3 py-2.5 text-xs text-muted">{t("No lossless-capable source is available. Check Settings → Addons, or use More for purchase stores and Soulseek.")}</p>
         )}
 
         {!!eligible.length && (
@@ -152,9 +158,18 @@ export default function BulkLosslessModal() {
                           {match.lengthUnknown && <span className="flex-shrink-0 text-muted" title={t("This copy's length (or yours) isn't known: check it before ticking")}>{t("· length unknown")}</span>}
                           {match.lengthDiffers && <span className="inline-flex flex-shrink-0 items-center gap-0.5 text-yellow-200" title={`This copy is ${fmtTime(match.item.duration)} long; yours is ${fmtTime(track.duration)}`}><AlertTriangle size={10} />{t("length differs")}</span>}
                         </span>
-                      : row.status === 'none' ? <span className="truncate">{row.error || 'No close match on your addon sources'}</span>
+                      : row.status === 'none' ? <span className="truncate">{row.error || 'No close match on your available lossless-capable sources'}</span>
                       : null}
                   </p>
+                  {match && <>
+                    <p className="text-[11px] text-muted">{candidateLabel(match.item)} · Match: {recordingEvidence(track, match.item).confidence}</p>
+                    {!!row.options?.length && <select aria-label={`Choose replacement for ${track.title}`} disabled={replacing || started(track)}
+                      value={row.options.findIndex(option => option.source.id === match.source.id && option.item.id === match.item.id)}
+                      onChange={event => { const option = row.options[Number(event.target.value)]; setRows(state => ({...state,[track.id]:{...state[track.id],match:option,checked:false}})) }}
+                      className="mt-1 w-full rounded border border-border bg-card text-xs">
+                      {row.options.map((option,index)=><option key={index} value={index}>{option.source.label} · {option.item.title} · {candidateLabel(option.item)}</option>)}
+                    </select>}
+                  </>}
                 </div>
                 {row.result === 'queued' ? <span className="inline-flex flex-shrink-0 items-center gap-1 text-[11px] text-accent"><Check size={12} />{t("Downloading")}</span>
                   : row.result === 'failed' ? <span className="max-w-[9rem] flex-shrink-0 truncate text-[11px] text-red" title={row.error}>{row.error || 'Failed'}</span>

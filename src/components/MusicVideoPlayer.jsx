@@ -205,7 +205,7 @@ export default function MusicVideoPlayer({ compact = false }) {
     setStalled(false)
     setErrorText(el?.error?.message || 'Could not open the downloaded video')
     // A streamed video: why YouTube stopped giving it (the player itself only
-    // sees "data source error"); Lokal remembers the reason.
+    // sees "data source error"); Moonflower remembers the reason.
     if (video?.streamed && video.src) {
       fetch(video.src, { headers: { 'x-lokal-why': String(el?.error?.message || `error ${el?.error?.code ?? '?'}`).replace(/[^\x20-\x7e]/g, '').slice(0, 300) || '1' } })
         .then(res => res.ok ? res.text() : null)

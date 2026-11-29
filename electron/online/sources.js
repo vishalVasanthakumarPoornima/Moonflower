@@ -52,6 +52,7 @@ function fromYouTube(r) {
  * @param fallbackSearch (query) => Promise<results in the yt shape>, optional
  */
 async function search(provider, query, { db, ytdlp, fetchImpl, fallbackSearch, limit = 10, addonTimeoutMs, onDiagnostic } = {}) {
+  require('../freePolicy').assertMedia()
   const key = addons.keyOfProvider(provider)
   if (key) return { results: await addons.search(db, key, query, { fetchImpl, limit: 20, timeoutMs: addonTimeoutMs, onDiagnostic }) }
   if (provider === 'sc') return { results: await sc.searchTracks(query, { ytdlp, limit }) }
@@ -68,6 +69,7 @@ async function search(provider, query, { db, ytdlp, fetchImpl, fallbackSearch, l
 
 /** Resolve (or reuse) the stream of an item. */
 function resolveStream(provider, id, opts = {}) {
+  try{require('../freePolicy').assertMedia()}catch(error){return Promise.reject(error)}
   if (!validId(provider, id)) return Promise.reject(new Error('Unknown online song'))
   const key = addons.keyOfProvider(provider)
   if (key) return addons.resolveStream(opts.db, key, id, { force: opts.force, download: opts.download, fetchImpl: opts.addonFetch, signal: opts.signal, timeoutMs: opts.addonTimeoutMs, onDiagnostic: opts.onDiagnostic })

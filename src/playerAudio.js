@@ -5,6 +5,7 @@
  */
 export function replaceAudioSource(element, source) {
   if (!element) return
+  if (element.dataset) element.dataset.lokalSourceRevision = String(Number(element.dataset.lokalSourceRevision || 0) + 1)
   element.pause()
   element.removeAttribute('src')
   try { element.currentTime = 0 } catch {}
@@ -12,6 +13,24 @@ export function replaceAudioSource(element, source) {
   element.src = source
   try { element.currentTime = 0 } catch {}
   element.load()
+}
+
+// Invalidate immediately, before React's source effect runs. Track IDs/URLs
+// alone cannot distinguish A -> B -> A or two occurrences of the same song.
+export function retireAudioSource(element) {
+  if (!element) return
+  if (element.dataset) {
+    element.dataset.lokalSourceRevision = String(Number(element.dataset.lokalSourceRevision || 0) + 1)
+    element.dataset.lokalTrackPending = 'retiring'
+  }
+  element.pause?.()
+  element.removeAttribute?.('src')
+  element.load?.()
+}
+
+export function audioOperation(element) {
+  const revision = element?.dataset?.lokalSourceRevision
+  return () => element?.dataset?.lokalSourceRevision === revision
 }
 
 /**

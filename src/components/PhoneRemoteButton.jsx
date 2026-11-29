@@ -158,7 +158,7 @@ export default function PhoneRemoteButton() {
             <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card/40 px-3 py-2.5">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-text">{t('Phone Remote')}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted">{t('Let a phone on the same Wi-Fi network control playback in Lokal.')}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">{t('Let a phone on the same Wi-Fi network control playback in Moonflower.')}</p>
               </div>
               <button
                 type="button"
@@ -216,7 +216,7 @@ export default function PhoneRemoteButton() {
                 {connectionInfo?.tokenRequired && <p className="text-xs leading-relaxed text-muted">{t('REMOTE_TOKEN is enabled. The phone remote will ask for the token when you connect; keep it private.')}</p>}
                 {connectionError && (
                   <p className="text-xs leading-relaxed text-muted">
-                    {connectionError}{connectionInfo?.platform === 'win32' ? ' ' + t('On Windows, allow Lokal or Electron through Windows Defender Firewall on Private networks, then refresh.') : ''}
+                    {connectionError}{connectionInfo?.platform === 'win32' ? ' ' + t('On Windows, allow Moonflower or Electron through Windows Defender Firewall on Private networks, then refresh.') : ''}
                   </p>
                 )}
                 {linkStatus && <p className="text-xs text-muted">{linkStatus}</p>}

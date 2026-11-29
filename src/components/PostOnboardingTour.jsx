@@ -43,7 +43,7 @@ export default function PostOnboardingTour() {
     const shouldShowTour = localStorage.getItem('lokal-post-onboarding-tour-shown')
     if (!shouldShowTour) {
       const timer = setTimeout(() => {
-        setIsOpen(true)
+        if(localStorage.getItem('lokal-onboarding-complete')==='true')setIsOpen(true)
       }, 800)
       return () => clearTimeout(timer)
     }

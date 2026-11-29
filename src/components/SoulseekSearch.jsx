@@ -161,7 +161,7 @@ export default function SoulseekSearch({ query = '', onQueued, initialLosslessOn
           <Download size={15} className="flex-shrink-0 text-accent" />
           <p className="min-w-0 flex-1 text-text">
             Pick one file for <span className="font-semibold">{[upgrading.artist, upgrading.title].filter(Boolean).join(' – ')}</span>{upgrading.current ? <span className="text-muted"> (now {upgrading.current})</span> : null}.
-            Once it's downloaded it replaces that file in your library, keeping its playlists, likes and plays; the old file is moved to Lokal's data folder.
+            Once it's downloaded it replaces that file in your library, keeping its playlists, likes and plays; the old file is moved to Moonflower's data folder.
           </p>
           <button onClick={() => setUpgrading(null)} className="flex-shrink-0 text-xs text-muted hover:text-text">{t('Cancel')}</button>
         </div>

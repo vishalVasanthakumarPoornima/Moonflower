@@ -240,7 +240,7 @@ export default function TvController() {
         <div className="lokal-tv-overlay" role="dialog" aria-label="TV navigation">
           <div className="lokal-tv-panel">
             <div className="lokal-tv-panel-head">
-              <strong>Lokal TV</strong>
+              <strong>Moonflower TV</strong>
               <button onClick={() => setMenuOpen(false)}>Close ✕</button>
             </div>
 

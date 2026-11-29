@@ -16,7 +16,7 @@ export const useCastStore = create((set, get) => ({
   session: null,
   // A session that just ended: { reason: 'local'|'stopped'|'lost', last, at }.
   ended: null,
-  // What Lokal's receiver shows: 'nowplaying' (with Up Next), 'lyrics' or
+  // What Moonflower's receiver shows: 'nowplaying' (with Up Next), 'lyrics' or
   // 'video' (the music video, when the song has one; else Now playing).
   tvView: readTvView(),
 

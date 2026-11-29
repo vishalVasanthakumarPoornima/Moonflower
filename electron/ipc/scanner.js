@@ -34,6 +34,9 @@ const { isPreparedStemClipName } = require('../automix/stem-clip')
 // Same secrets as the web server's SECRET_KEYS (server/routes/settings.js):
 // masked by settings:get, left out of settings:exportAll, kept on import.
 const SECRET_SETTING_KEYS = new Set(['soulseek_api_key', 'soulseek_password', 'spicylyrics_api_key', 'spotify_sp_dc', 'apple_music_user_token', 'listenbrainz_token', 'lastfm_api_secret', 'lastfm_session_key', 'yt_cookie_header'])
+const explicitSecretKey = SECRET_SETTING_KEYS.has.bind(SECRET_SETTING_KEYS)
+// Last.fm's public application identifier is needed for its browser authorization URL.
+SECRET_SETTING_KEYS.has = key => key !== 'lastfm_api_key' && (require('../security/secrets').isSecretKey(key) || explicitSecretKey(key))
 const SECRET_SETTING_PLACEHOLDER = '••••••••'
 const DRUM_KIT_PATTERNS = /\b(kick|snare|808|hi[- ]?hat|hihat|rimshot|clap|crash|cymbal|drum( kit| loop| sample)?|sample pack|loop kit|one[- ]?shot|fx[- ]?sound|bass[- ]?drum|perc(ussion)?|stem[s]?|acapella)\b/i
 
@@ -53,10 +56,11 @@ function getMinDuration() {
 }
 
 let scanStatus = { scanning: false, total: 0, done: 0, errors: 0, skipped: 0 }
+let scanRunning=false, scanCancelled=false
 let mainWindow = null
 
 function emit(channel, data) {
-  if (mainWindow) mainWindow.webContents.send(channel, data)
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, data)
 }
 
 function hashFile(fp, stat) {
@@ -215,7 +219,9 @@ async function walkDir(dir, files = [], failures = null) {
   const pending = [dir]
   const visited = new Set()
   while (pending.length) {
+    if(scanStatus.scanning&&scanCancelled)break
     const current = pending.pop()
+    if(scanStatus.scanning&&scanStatus.stage==='discovering'){scanStatus.folder=current;scanStatus.discovered=files.length;emit('scanner:progress',{...scanStatus,elapsedMs:Date.now()-scanStatus.startedAt})}
     if (visited.has(current)) continue
     visited.add(current)
     let entries
@@ -430,6 +436,7 @@ async function scanFolders(folderPaths = []) {
       persistArtistNamePreference: false,
       artistNamePreference,
     }))
+    if(scanCancelled)break
   }
   // Persist only after all roots scan without file errors, so a failed rescan
   // is retried next time.
@@ -449,7 +456,13 @@ function scansEveryRoot(db, folderPath) {
   return roots.every(root => root === path.resolve(folderPath).toLowerCase())
 }
 
-async function scanFolder(folderPath, {
+async function scanFolder(folderPath, options={}) {
+ if(scanRunning)throw Error('A library scan is already active. Cancel it before starting another.')
+ scanRunning=true;scanCancelled=false
+ try{return await runScanFolder(folderPath,options)}catch(error){scanStatus.error=error.message;scanStatus.errors++;throw error}
+ finally{scanRunning=false;scanStatus.scanning=false;scanStatus.cancelled=scanCancelled;scanStatus.stage=scanStatus.error?'failed':scanCancelled?'cancelled':scanStatus.errors?'finished with errors':'finished';scanStatus.elapsedMs=Date.now()-scanStatus.startedAt;emit('scanner:progress',{...scanStatus,complete:true})}
+}
+async function runScanFolder(folderPath, {
   saveRoot = true,
   watch = true,
   forceArtistNameRefresh = null,
@@ -464,7 +477,9 @@ async function scanFolder(folderPath, {
     ? artistNamePreferenceNeedsRescan(db, scanPreference)
     : Boolean(forceArtistNameRefresh)
   try { db.exec("ALTER TABLE tracks ADD COLUMN replaygain TEXT") } catch {}
-  scanStatus = { scanning: true, total: 0, done: 0, errors: 0, skipped: 0 }
+  scanStatus = { scanning: true, stage:'discovering',folder:folderPath,root:folderPath,startedAt:Date.now(),discovered:0,total:null,done:0,errors:0,skipped:0,unchanged:0 }
+  emit('scanner:progress',{...scanStatus})
+  db.exec('CREATE TABLE IF NOT EXISTS scanner_file_state(path TEXT PRIMARY KEY,size INTEGER,mtime REAL,dir_mtime REAL)')
   try {
     const relinked = relinkArtistsIfNeeded(db)
     if (relinked) console.log(`[scanFolder] Re-linked artists for ${relinked} track(s)`)
@@ -476,7 +491,10 @@ async function scanFolder(folderPath, {
   // mount disconnects between the two enumerations.
   if (typeof onInventory === 'function') onInventory(files, walkFailures)
   scanStatus.errors += walkFailures.length
-  scanStatus.total = files.length
+  scanStatus.total = files.length;scanStatus.discovered=files.length;scanStatus.stage='indexing'
+  const cachedState=db.prepare('SELECT * FROM scanner_file_state WHERE path=?'),saveState=db.prepare('INSERT OR REPLACE INTO scanner_file_state VALUES (?,?,?,?)'),folderStats=new Map()
+  const existingFile=db.prepare('SELECT id,last_modified,artwork_path FROM tracks WHERE file_path=?')
+  const directoryTime=async file=>{const dir=path.dirname(file);if(!folderStats.has(dir))folderStats.set(dir,await fsp.stat(dir).then(s=>s.mtimeMs).catch(()=>null));return folderStats.get(dir)}
   const PROGRESS_INTERVAL_MS = 100
   const PROGRESS_EVERY_FILES = 20
   let lastProgressAt = 0
@@ -484,6 +502,7 @@ async function scanFolder(folderPath, {
     const now = Date.now()
     if (!force && scanStatus.done % PROGRESS_EVERY_FILES !== 0 && now - lastProgressAt < PROGRESS_INTERVAL_MS) return
     lastProgressAt = now
+    scanStatus.elapsedMs=Date.now()-scanStatus.startedAt;scanStatus.etaMs=scanStatus.done>=10&&scanStatus.total?scanStatus.elapsedMs/scanStatus.done*(scanStatus.total-scanStatus.done):null
     emit('scanner:progress', { ...scanStatus, ...(complete ? { complete: true } : {}) })
   }
   if (saveRoot) {
@@ -511,7 +530,7 @@ async function scanFolder(folderPath, {
   const insertBatchTransaction = db.transaction((items) => {
     for (const item of items) {
       const existing = findExistingTrackByPath.get(item.file_path)
-      const trackId = existing?.id || item.id
+      const trackId = existing?.id || (db.prepare('SELECT 1 FROM tracks WHERE id=?').get(item.id) ? 't-' + crypto.randomUUID() : item.id)
       item.id = trackId
       const params = trackParams(item, trackId)
       if (existing) {
@@ -537,14 +556,21 @@ async function scanFolder(folderPath, {
     }
   })
   const insertBatch = async (items) => {
-    insertBatchTransaction(items)
+    for (const item of items) await require('../playlists/durable').prepareReplacement(db, item.file_path, item)
+    // File records remain transactional; yield between small slices so scan
+    // commits cannot monopolize audio IPC and window events for a full batch.
+    for(let start=0;start<items.length;start+=4){const t=performance.now();insertBatchTransaction(items.slice(start,start+4));scanStatus.maxCommitMs=Math.max(scanStatus.maxCommitMs||0,performance.now()-t);await new Promise(r=>setImmediate(r))}
     // New entries without a LOKAL_ADDED tag take the library's date and write
     // it into the file. Existing entries are deliberately not re-dated.
-    const toStamp = items.filter(item => item.isNew && item.added == null).map(item => item.file_path)
-    if (toStamp.length) {
+    const toStamp = items.filter(item => item.isNew && item.added == null && !require('../playlists/durable').preservesCuratedTrack(db, item.id)).map(item => item.file_path)
+    if (toStamp.length && process.env.MOONFLOWER_ALLOW_SOURCE_TAGGING==='1') {
       const stamped = await addedDate.stampAddedDates(db, toStamp)
       if (stamped.failed) console.warn(`[scanFolder] Date-added tag write failed for ${stamped.failed} file(s)`)
     }
+    // Source stamping is an existing scanner feature, never a reconciliation
+    // operation. Curated replacements bypass it; cache final evidence after
+    // any ordinary initial-import stamping has finished.
+    for (const item of items) await require('../playlists/durable').observe(db, item.id, item.file_path)
     // Run hook calls together for this bounded DB batch, rather than making
     // each indexed track wait for the previous plugin round-trip.
     await Promise.all(items.map(item => emitPluginHook('onTrackIndexed', {
@@ -589,14 +615,20 @@ async function scanFolder(folderPath, {
   }
 
   for (const filePath of files) {
+    if(scanCancelled)break
+    if(scanStatus.done%25===0)await new Promise(r=>setImmediate(r))
+    scanStatus.folder=path.dirname(filePath)
     try {
       const stat = await require('./networkLibrary').withTimeout(fsp.stat)(filePath)
       const trackId = 't-' + hashFile(filePath, stat)
-      const existing = db.prepare('SELECT id, last_modified, artwork_path FROM tracks WHERE file_path = ?').get(filePath)
+      const existing = existingFile.get(filePath)
+      const previous=cachedState.get(filePath),dirTime=await directoryTime(filePath)
+      if(!refreshArtistNames&&existing&&existing.last_modified===stat.mtimeMs&&previous&&previous.size===stat.size&&previous.mtime===stat.mtimeMs&&previous.dir_mtime===dirTime&&!require('../playlists/durable').fileChanged(db,existing.id,stat)){scanStatus.unchanged++;scanStatus.done++;emitProgress();continue}
+      if (existing && existing.last_modified === stat.mtimeMs && !require('../playlists/durable').fileChanged(db, existing.id, stat)) await require('../playlists/durable').observe(db, existing.id, filePath)
       const networkArtwork = isNetworkArtworkPath(filePath, networkRoots)
       // A refresh re-reads unchanged files, but not ones whose artist the user
       // changed by hand (rename/merge/delete lock their links).
-      const refreshThis = refreshArtistNames && !(existing && artistLinksLocked(db, existing.id))
+      const refreshThis = (refreshArtistNames && !(existing && artistLinksLocked(db, existing.id))) || (existing && require('../playlists/durable').fileChanged(db, existing.id, stat))
       const existingArtwork = existing?.artwork_path ? path.resolve(existing.artwork_path) : null
       const storedArtworkDir = path.resolve(getStorageDir(), 'artwork')
       // Only stat app-owned artwork synchronously. A legacy UNC path can hang
@@ -609,7 +641,7 @@ async function scanFolder(folderPath, {
         // Valid app-owned embedded art takes precedence over folder art.
         // No need to re-enumerate the remote directory for every album on
         // every refresh just to rediscover a cover that will not be used.
-        scanStatus.done++; emitProgress(); continue
+        saveState.run(filePath,stat.size,stat.mtimeMs,dirTime);scanStatus.done++; emitProgress(); continue
       }
       const folderArtwork = await getFolderArtwork(filePath)
       if (!refreshThis && existing && existing.last_modified === stat.mtimeMs) {
@@ -626,7 +658,7 @@ async function scanFolder(folderPath, {
             }
           }
           // Local folder art is already its full original: never downgrade it.
-          scanStatus.done++; emitProgress(); continue
+          saveState.run(filePath,stat.size,stat.mtimeMs,dirTime);scanStatus.done++; emitProgress(); continue
         }
         if (hasCachedArtwork || noArtworkToUpdate) {
           // Upgrade already indexed local songs that were incorrectly routed
@@ -647,7 +679,7 @@ async function scanFolder(folderPath, {
                 .run(durable, filePath)
             }
           }
-          scanStatus.done++; emitProgress(); continue
+          saveState.run(filePath,stat.size,stat.mtimeMs,dirTime);scanStatus.done++; emitProgress(); continue
         }
       }
       // Promise.race cannot cancel a stalled NAS read or its tokenizer.
@@ -660,12 +692,12 @@ async function scanFolder(folderPath, {
       const title = rawTitle || extractTitleFromFilename(filePath)
       const artist = rawArtist || extractArtistFromFolder(filePath)
       const duration = meta.format.duration || 0
-      if (!title || !artist) { console.log(`[scanFolder] Skipped: ${filePath} - Could not derive both title and artist`); scanStatus.skipped++; scanStatus.done++; emitProgress(); continue }
-      if (!rawTitle && title) console.log(`[scanFolder] Fallback title from filename: ${filePath} -> "${title}"`)
-      if (!rawArtist && artist) console.log(`[scanFolder] Fallback artist from folder: ${filePath} -> "${artist}"`)
+      if (!title || !artist) { console.log(`[scanFolder] Skipped: ${filePath} - Could not derive both title and artist`); scanStatus.skipped++; saveState.run(filePath,stat.size,stat.mtimeMs,dirTime);scanStatus.done++; emitProgress(); continue }
+      if (!rawTitle && title) process.env.MOONFLOWER_SCAN_TRACE==='1' && console.log(`[scanFolder] Fallback title from filename: ${filePath} -> "${title}"`)
+      if (!rawArtist && artist) process.env.MOONFLOWER_SCAN_TRACE==='1' && console.log(`[scanFolder] Fallback artist from folder: ${filePath} -> "${artist}"`)
       const minDuration = getMinDuration()
-      if (duration < minDuration) { console.log(`[scanFolder] Skipped: ${filePath} - Too short (${duration}s)`); scanStatus.skipped++; scanStatus.done++; emitProgress(); continue }
-      if (getSkipDrumKit() && isDrumKit(title, c.album, c.genre?.[0])) { console.log(`[scanFolder] Skipped: ${filePath} - Drumkit pattern detected`); scanStatus.skipped++; scanStatus.done++; emitProgress(); continue }
+      if (duration < minDuration) { console.log(`[scanFolder] Skipped: ${filePath} - Too short (${duration}s)`); scanStatus.skipped++; saveState.run(filePath,stat.size,stat.mtimeMs,dirTime);scanStatus.done++; emitProgress(); continue }
+      if (getSkipDrumKit() && isDrumKit(title, c.album, c.genre?.[0])) { console.log(`[scanFolder] Skipped: ${filePath} - Drumkit pattern detected`); scanStatus.skipped++; saveState.run(filePath,stat.size,stat.mtimeMs,dirTime);scanStatus.done++; emitProgress(); continue }
       // Prefer an app-owned copy of the folder cover: UNC/WebDAV paths may
       // disappear when the NAS sleeps. Preserve any existing readable artwork
       // when transient server failures prevent a new extraction.
@@ -692,15 +724,18 @@ async function scanFolder(folderPath, {
       const audioQuality = quality.qualityFields(meta)
       audioQuality.atmos_verified = await quality.probeAtmosFile(filePath, { codec: audioQuality.codec })
       batch.push({ id: trackId, file_path: filePath, file_hash: trackId, title, artist, album: c.album?.trim() || 'Unknown Album', album_artist: c.albumartist?.trim() || null, track_num: c.track?.no || null, year: c.year || null, genre: c.genre?.[0] || null, duration, artwork_path: artwork, bitrate: meta.format.bitrate ? Math.round(meta.format.bitrate / 1000) : null, last_modified: stat.mtimeMs, replaygain, quality: audioQuality, added: addedDate.fromMeta(meta), isNew: !existing })
+      saveState.run(filePath,stat.size,stat.mtimeMs,dirTime)
       if (batch.length >= BATCH) { await insertBatch(batch); batch = [] }
-    } catch { scanStatus.errors++ }
+    } catch(error) { if(!scanCancelled)scanStatus.errors++;scanStatus.errorDetail=String(error.code||error.message).slice(0,200) }
     scanStatus.done++; emitProgress()
   }
   if (batch.length > 0) await insertBatch(batch)
-  scanStatus.scanning = false; emitProgress(true, true)
+  require('../playlists/durable').reconcile(db)
+  scanStatus.stage='reconciling';emitProgress(true)
+  emitProgress(true)
   // The checkpoint covers the whole library, so a scan of one root (a watcher
   // or an incremental update) must not save it while other roots are stale.
-  if (persistArtistNamePreference && scansEveryRoot(db, folderPath)) {
+  if (!scanCancelled && persistArtistNamePreference && scansEveryRoot(db, folderPath)) {
     rememberArtistNamePreferenceAfterScan(db, scanPreference, scanStatus)
   }
   return scanStatus
@@ -1309,7 +1344,8 @@ function registerScannerHandlers(ipcMain) {
     mainWindow = BrowserWindow.fromWebContents(e.sender)
     return scanFolders(roots)
   })
-  ipcMain.handle('scanner:status', () => scanStatus)
+  ipcMain.handle('scanner:status', () => ({...scanStatus,elapsedMs:scanStatus.scanning&&scanStatus.startedAt?Date.now()-scanStatus.startedAt:scanStatus.elapsedMs||0}))
+  ipcMain.handle('scanner:cancel',()=>{scanCancelled=true;require('./scannerMetadata').stopMetadataWorker();return {ok:true}})
   ipcMain.handle('scanner:artworkRepairStatus', () => require('../artwork/repairDownloads').artworkRepairStatus())
   ipcMain.handle('scanner:artworkRepairCancel', () => require('../artwork/repairDownloads').cancelArtworkRepair())
   ipcMain.handle('scanner:artworkRepair', (event) =>
@@ -1604,6 +1640,8 @@ function registerScannerHandlers(ipcMain) {
   })
   ipcMain.handle('scanner:addToPlaylist', (_, plId, trackId, userId) => { 
     const db = getDB() 
+    const destination = db.prepare('SELECT * FROM playlists WHERE id=?').get(plId)
+    if (!destination || playlistRules(destination)) throw Error('Playlist does not support manual additions')
     const uid = userId || 'guest'
     const max = db.prepare('SELECT MAX(position) as m FROM playlist_tracks WHERE playlist_id = ?').get(plId)
     // A streamed song you already have: the playlist gets the library copy.
@@ -1618,7 +1656,7 @@ function registerScannerHandlers(ipcMain) {
     const db = getDB()
     const playlist = db.prepare('SELECT user_id, smart_rules FROM playlists WHERE id = ?').get(plId)
     if (playlistRules(playlist)) return smartTracks(db, playlist.smart_rules, playlist.user_id)
-    return db.prepare(`SELECT t.*, pt.id as playlist_track_id, pt.added_by, pt.added_at FROM tracks t JOIN playlist_tracks pt ON pt.track_id = t.id WHERE pt.playlist_id = ? ORDER BY pt.position, link_track_key(t.artist,t.title,t.duration)`).all(plId)
+    return db.prepare(`SELECT t.*, pt.id as playlist_track_id, pt.added_by, pt.added_at, i.original_path AS previous_file_path FROM tracks t JOIN playlist_tracks pt ON pt.track_id = t.id LEFT JOIN track_file_identity i ON i.track_id=t.id WHERE pt.playlist_id = ? ORDER BY pt.position, link_track_key(t.artist,t.title,t.duration)`).all(plId)
   })
   ipcMain.handle('playlist:smartPreview', (_, rules, userId) => {
     try { return smartPreview(getDB(), rules, userId) } catch (e) { return { error: e.message } }
@@ -1635,11 +1673,7 @@ function registerScannerHandlers(ipcMain) {
   ipcMain.handle('scanner:reorderPlaylist', (_, plId, trackIds) => {
     const db = getDB()
     if (!Array.isArray(trackIds)) return { error: 'trackIds must be an array' }
-    const stmt = db.prepare('UPDATE playlist_tracks SET position = ? WHERE playlist_id = ? AND track_id = ?')
-    trackIds.forEach((trackId, index) => {
-      stmt.run(index + 1, plId, trackId)
-    })
-    return { ok: true }
+    return require('../playlists/durable').reorder(db, plId, trackIds)
   })
   ipcMain.handle('scanner:deduplicatePlaylist', (_, plId) => deduplicatePlaylist(getDB(), plId))
   ipcMain.handle('artist:updateBio', (_, artistId, bio) => getDB().prepare('UPDATE artists SET bio = ?, bio_source = ?, bio_fetched_at = ? WHERE id = ?').run(bio, 'manual', Date.now(), artistId))
@@ -2084,7 +2118,7 @@ async function indexSingleFile(filePath, opts = {}) {
   const db = getDB()
   const stat = fs.statSync(filePath)
   const trackId = 't-' + hashFile(filePath, stat)
-  const existing = db.prepare('SELECT * FROM tracks WHERE file_hash = ? OR file_path = ?').get(trackId, filePath)
+  const existing = db.prepare("SELECT * FROM tracks WHERE file_path NOT LIKE 'ghost://%' AND (file_hash = ? OR file_path = ?)").get(trackId, filePath)
   if (existing) {
     const wanted = opts.metadata || {}
     const titleOverride = typeof wanted.title === 'string' && wanted.title.trim() ? wanted.title.trim() : null
@@ -2264,9 +2298,15 @@ async function indexSingleFile(filePath, opts = {}) {
   })
   
   insertTransaction()
-  if (added == null) {
+  const indexedId = db.prepare('SELECT id FROM tracks WHERE file_path=?').get(filePath).id
+  const durable = require('../playlists/durable')
+  await durable.observe(db, indexedId, filePath)
+  const curatedReplacement = durable.preservesCuratedTrack(db, indexedId)
+  durable.reconcile(db)
+  if (added == null && !curatedReplacement) {
     try { await addedDate.stampAddedDates(db, [filePath]) } catch (error) { console.warn('[indexSingleFile] Date-added tag skipped:', error.message) }
   }
+  await durable.observe(db, indexedId, filePath)
   await emitPluginHook('onTrackIndexed', {
     id: trackId,
     title,

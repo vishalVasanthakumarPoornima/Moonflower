@@ -15,7 +15,7 @@ test('desktop IPC and web route honor ghost filtering, genre and paginated resul
   const { DatabaseSync } = require('node:sqlite')
   const db = new DatabaseSync(':memory:')
   t.after(() => db.close())
-  db.exec("CREATE TABLE tracks (id TEXT, file_path TEXT, artist TEXT, genre TEXT, genres TEXT); INSERT INTO tracks VALUES ('one', '/music/present.flac', 'A', 'Rock', NULL), ('two', 'ghost://youtube/online/abcdefghijk', 'A', 'Rock', NULL), ('three', 'ghost://spotify/import/one', 'A', 'Rock', NULL), ('four', '/music/absent.flac', 'B', 'Pop', NULL)")
+  db.exec("CREATE TABLE tracks (download_source TEXT, duration REAL, title TEXT, album TEXT, album_artist TEXT, id TEXT, file_path TEXT, artist TEXT, genre TEXT, genres TEXT); INSERT INTO tracks(id,file_path,artist,genre,genres) VALUES ('one', '/music/present.flac', 'A', 'Rock', NULL), ('two', 'ghost://youtube/online/abcdefghijk', 'A', 'Rock', NULL), ('three', 'ghost://spotify/import/one', 'A', 'Rock', NULL), ('four', '/music/absent.flac', 'B', 'Pop', NULL)")
   const load = async (file, databaseId) => {
     const filename = require.resolve(file)
     const localRequire = createRequire(filename)

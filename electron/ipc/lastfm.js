@@ -290,9 +290,9 @@ function registerLastFmHandlers(ipcMain) {
     )
     return {
       apiKey: settings.lastfm_api_key || '',
-      apiSecret: settings.lastfm_api_secret || '',
+      apiSecret: settings.lastfm_api_secret ? '••••••••' : '',
       username: settings.lastfm_username || '',
-      sessionKey: settings.lastfm_session_key || '',
+      sessionKey: settings.lastfm_session_key ? '••••••••' : '',
       enabled: settings.lastfm_enabled !== '0',
       scrobblingEnabled: settings.lastfm_scrobbling === '1'
     }
@@ -304,13 +304,13 @@ function registerLastFmHandlers(ipcMain) {
     if (settings.apiKey !== undefined) {
       db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('lastfm_api_key', ?)").run(settings.apiKey || '')
     }
-    if (settings.apiSecret !== undefined) {
+    if (settings.apiSecret !== undefined && settings.apiSecret !== '••••••••') {
       db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('lastfm_api_secret', ?)").run(settings.apiSecret || '')
     }
     if (settings.username !== undefined) {
       db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('lastfm_username', ?)").run(settings.username || '')
     }
-    if (settings.sessionKey !== undefined) {
+    if (settings.sessionKey !== undefined && settings.sessionKey !== '••••••••') {
       db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('lastfm_session_key', ?)").run(settings.sessionKey || '')
     }
     if (settings.enabled !== undefined) {

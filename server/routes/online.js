@@ -73,6 +73,7 @@ router.get('/search', async (req, res) => {
 
 // The sources the search page can switch between: built-in ones, then addons.
 router.get('/providers', (req, res) => {
+  if(require('../../electron/freePolicy').active())return res.json([])
   sources.addons.refreshManifests(getDB()).catch(() => {})
   res.json([
     { id: 'yt', label: 'YouTube Music' },

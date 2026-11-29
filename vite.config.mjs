@@ -17,8 +17,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 // would crash. A file goes on this list once its compiled output has been
 // checked for that (scripts/react-compiler.test.mjs).
 export const COMPILED = [
-  'QueuePanel', 'RightSidebar', 'FullscreenPlayer', 'LyricsPanel', 'LyricsSidePanel', 'LyricsFullscreen',
-  'Sidebar', 'ArtworkBackdrop', 'ContextMenu', 'Modal',
+  'QueuePanel', 'RightSidebar', 'FullscreenPlayer', 'LyricsPanel', 'LyricsSidePanel', // LyricsFullscreen is currently skipped by the compiler.
+  'Sidebar', 'ArtworkBackdrop', 'ContextMenu', // Modal owns imperative focus effects; no render memoization needed.
 ]
 
 // Vite hands plugins forward-slash ids, on Windows too, sometimes with a
@@ -45,6 +45,7 @@ export default defineConfig({
     }
   },
   server: {
+    watch: { ignored: ['**/release-moonflower/**', '**/dist/**'] },
     port: 5173,
     proxy: {
       // xfwd: pass the page's own host on, so the server's same-origin check

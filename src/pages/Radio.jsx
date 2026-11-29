@@ -110,7 +110,7 @@ export default function Radio() {
   const playRadio = () => { if (tracks.length) playQueue(tracks, 0, newContext()) }
 
   const save = async () => {
-    const playlist = await saveAsPlaylist(`${seed?.title || seed?.artist || t('Song')} ${t('Radio')}`, tracks, { userId: user?.id, description: t('Generated radio from Lokal') }).catch(() => null)
+    const playlist = await saveAsPlaylist(`${seed?.title || seed?.artist || t('Song')} ${t('Radio')}`, tracks, { userId: user?.id, description: t('Generated radio from Moonflower') }).catch(() => null)
     showToast(playlist ? t('Radio saved as a playlist') : t('Could not save radio'))
   }
 

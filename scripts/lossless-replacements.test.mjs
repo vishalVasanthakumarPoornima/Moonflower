@@ -24,7 +24,8 @@ test('bestReplacement prefers the same length, then lossless, then rank and sour
   const best = bestReplacement(track, [{ source: source('one'), items: [longer, sameLossy] }, { source: source('two'), items: [sameLossless] }])
   assert.equal(best.item.id, 'c')
   assert.equal(best.source.id, 'two')
-  assert.equal(best.checked, true)
+  assert.equal(best.checked, false)
+  assert.equal(best.evidence.confidence, 'medium')
   assert.equal(best.lengthDiffers, false)
 })
 
@@ -69,4 +70,11 @@ test('bestReplacement leaves a match of unknown length unticked, after one known
   assert.equal(bestReplacement(song({ duration: 0 }), [{ source: source('one'), items: [{ ...noLength, duration: 429 }] }]).checked, false)
   const known = { id: 'k', title: 'Around the World', artist: 'Daft Punk', duration: 430 }
   assert.equal(bestReplacement(song(), [{ source: source('one'), items: [noLength, known] }]).item.id, 'k')
+})
+
+test('lossless discovery retains add-ons and existing Monochrome without suggesting native lossy-only providers',async()=>{
+ const {replacementSources}=await import('../src/losslessReplacements.js')
+ const sources=await replacementSources({onlineProviders:async()=>[{id:'yt'},{id:'sc'},{id:'mono'},{id:'a-one',addon:true},{id:'a-two',addon:true,needsSetup:true}]})
+ assert.deepEqual(sources.usable.map(s=>s.id),['mono','a-one'])
+ assert.deepEqual(sources.setup.map(s=>s.id),['a-two'])
 })

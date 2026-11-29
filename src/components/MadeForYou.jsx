@@ -1,4 +1,4 @@
-// Home's Made for you presentation is selected explicitly in Lokal settings.
+// Home's Made for you presentation is selected explicitly in Moonflower settings.
 // Windows / macOS accessibility preferences never choose between the two.
 import React from 'react'
 import CoverFlow from './CoverFlow'

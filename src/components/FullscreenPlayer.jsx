@@ -957,7 +957,7 @@ export default function FullscreenPlayer() {
           {/* The cover, with the controls over it (shown while the pointer is
               on it), then the progress, the title and the artist. Clear of
               the header, so a tall canvas doesn't run into "Playing from". */}
-          <div ref={coverStageRef} className={`relative z-10 flex flex-col items-center ${turntableMode ? 'justify-end' : 'justify-center'} flex-1 min-w-0 px-12 pt-24 pb-12`}
+          <div data-moon-stage={turntableMode ? undefined : ""} data-moon-panel={isPanelVisible} ref={coverStageRef} className={`relative z-10 flex flex-col items-center ${turntableMode ? 'justify-end' : 'justify-center'} flex-1 min-w-0 px-12 pt-24 pb-12`}
             style={{ marginRight: isPanelVisible ? PANEL_WIDTH : 0 }}>
             {/* Keep the tag outside the artwork, directly above the cover.
                 This zero-height anchor never shifts the cover, title, or seek
@@ -981,7 +981,7 @@ export default function FullscreenPlayer() {
             {/* One card for every song (never swapped, so never waiting on an
                 exit while the window is minimized): the artwork changes inside
                 it (MixCovers: AutoMix's cloudy dissolve, else a short fade). */}
-              {!turntableMode && <div ref={coverMotionRef} className="relative flex-shrink-0" style={{ width: coverSize, height: coverSize }}><motion.div
+              {!turntableMode && <div data-moon-sleeve ref={coverMotionRef} className="relative flex-shrink-0" style={{ width: coverSize, height: coverSize }}><motion.div
                 ref={coverRef}
                 initial={{ opacity: 0, scale: 0.92, y: 16 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1035,7 +1035,7 @@ export default function FullscreenPlayer() {
                         </CoverButton>
                       )}
                     </div>
-                    <div className={`relative flex items-center justify-center gap-8 pb-7 ${COVER_FADE}`}>
+                    <div data-moonflower-transport className={`relative flex items-center justify-center gap-8 pb-7 ${COVER_FADE}`}>
                       <CoverIcon onClick={toggleShuffle} label={t("Shuffle")} pressed={shuffle} dim={!shuffle}>
                         <Shuffle size={22} className={shuffle ? 'text-accent' : ''} />
                       </CoverIcon>

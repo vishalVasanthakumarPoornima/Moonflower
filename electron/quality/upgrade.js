@@ -5,36 +5,14 @@
 // the file and what describes it (format, bitrate, duration) change; the
 // title, artist, album and cover the user has are kept.
 //
-// The old file is not deleted: it is moved out of the music folder into
-// Lokal's data folder (replaced/<date>/), so a rescan doesn't bring it back
-// and it can still be recovered.
+// Original files stay untouched at their existing paths. A later scan may index
+// an original as a separate track; cleanup is always a deliberate user action.
 
 const fs = require('fs')
 const path = require('path')
 const quality = require('./index')
 
 const MAX_LENGTH_DIFFERENCE_S = 10
-
-/** Move a file, across drives too (rename, else copy then remove). */
-function moveFile(from, to) {
-  fs.mkdirSync(path.dirname(to), { recursive: true })
-  try {
-    fs.renameSync(from, to)
-  } catch (e) {
-    if (e.code !== 'EXDEV') throw e
-    fs.copyFileSync(from, to)
-    fs.unlinkSync(from)
-  }
-}
-
-/** A path in `dir` for `name` that isn't taken yet. */
-function freePath(dir, name) {
-  const ext = path.extname(name)
-  const base = path.basename(name, ext)
-  let candidate = path.join(dir, name)
-  for (let i = 2; fs.existsSync(candidate); i++) candidate = path.join(dir, `${base} (${i})${ext}`)
-  return candidate
-}
 
 let mmLib = null
 function musicMetadata() {
@@ -44,10 +22,10 @@ function musicMetadata() {
 
 /**
  * Put `newPath` in place of track `trackId`'s file.
- * @returns {{ id, oldPath, movedTo }} or { error } (then the caller indexes
- *          the new file as a track of its own, as usual)
+ * @returns {{ id, oldPath, originalPreserved, verification }} or { error }.
+ * Rejected artifacts stay staged; the chosen entry and original stay intact.
  */
-async function upgradeTrackFile(db, trackId, newPath, { storageDir, allowDurationMismatch = false } = {}) {
+async function upgradeTrackFile(db, trackId, newPath, { storageDir, allowDurationMismatch = false, requireLossless = false, ffmpeg, isCurrent = () => true } = {}) {
   const track = db.prepare("SELECT * FROM tracks WHERE id = ? AND file_path NOT LIKE 'ghost://%'").get(String(trackId || ''))
   if (!track) return { error: 'The track to upgrade is no longer in the library.' }
   if (!fs.existsSync(newPath)) return { error: 'The new file is missing.' }
@@ -63,14 +41,24 @@ async function upgradeTrackFile(db, trackId, newPath, { storageDir, allowDuratio
     return { error: `The new file is ${Math.round(duration)} s long and the track ${Math.round(track.duration)} s: not the same recording, so it was added as a separate track.` }
   }
 
-  let movedTo = null
-  if (fs.existsSync(track.file_path) && storageDir) {
-    const day = new Date().toISOString().slice(0, 10)
-    const dir = path.join(storageDir, 'replaced', day)
-    movedTo = freePath(dir, path.basename(track.file_path))
-    try { moveFile(track.file_path, movedTo) } catch (e) { return { error: `Could not move the old file aside (${e.message}).` } }
+  // Verify the completed artifact before any library mutation. Never move or edit the original.
+  const audio = quality.qualityFields(meta)
+  if (requireLossless) {
+    if (audio.lossless !== 1 || !duration || !audio.sample_rate) return { error: 'The downloaded file is not measurable lossless audio. Original kept.' }
+    if (!ffmpeg) return { error: 'FFmpeg is required to decode-verify this lossless upgrade. Original kept.' }
+    try {
+      await new Promise((resolve, reject) => {
+        const child = require('child_process').spawn(ffmpeg, ['-v','error','-xerror','-nostdin','-i',newPath,'-map','0:a:0','-f','null','-'], {stdio:'ignore'})
+        const cancellation = setInterval(() => { if (!isCurrent()) child.kill('SIGKILL') }, 200)
+        const timer = setTimeout(() => { child.kill('SIGKILL'); reject(Error('verification timed out')) }, 600000)
+        child.once('error', error => { clearTimeout(timer); clearInterval(cancellation); reject(error) })
+        child.once('exit', code => { clearTimeout(timer); clearInterval(cancellation); code === 0 ? resolve() : reject(Error('audio decode failed')) })
+      })
+    } catch { return { error: 'The downloaded audio did not pass full decode verification. Original kept.' } }
   }
-
+  if (!isCurrent()) return { error: 'Upgrade canceled. Original kept.' }
+  if (db.prepare('SELECT file_path FROM tracks WHERE id=?').get(track.id)?.file_path !== track.file_path) return { error: 'Library entry changed while downloading. Original kept.' }
+  let movedTo = null
   // The replacement is a new physical file. Re-probe its actual audio profile:
   // a missing verified Atmos edition must not lose JOC classification during
   // repair, nor should an ordinary E-AC-3 replacement inherit an old Atmos flag.
@@ -97,13 +85,16 @@ async function upgradeTrackFile(db, trackId, newPath, { storageDir, allowDuratio
   try {
     swap()
   } catch (e) {
-    // Put the old file back: the library still points at it.
-    if (movedTo) { try { moveFile(movedTo, track.file_path) } catch {} }
+    // The transaction rolled back; the original file was never touched.
     return { error: `Could not update the library (${e.message}).` }
   }
   // This is the same library entry, not a new arrival: keep its original date.
   try { await require('../addedDate').stampAddedDates(db, [newPath]) } catch {}
-  return { id: track.id, oldPath: track.file_path, movedTo }
+  let identityPending = false
+  try { await require('../playlists/durable').observe(db, track.id, newPath) }
+  catch { identityPending = true; try { db.prepare('DELETE FROM track_file_identity WHERE track_id=?').run(track.id) } catch {} }
+  return { id: track.id, oldPath: track.file_path, movedTo, originalPreserved: true, identityPending,
+    verification: { codec: audio.codec, sampleRate:audio.sample_rate, bitDepth:audio.bit_depth, decoded: requireLossless, provenance:'unverified' } }
 }
 
 module.exports = { upgradeTrackFile }

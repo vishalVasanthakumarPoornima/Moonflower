@@ -1,3 +1,7 @@
+if(process.env.MOONFLOWER_PACKAGE_SANDBOX==='1'){const fs=require('fs'),p=require('path').join(process.env.MOONFLOWER_REVIEW_ROOT,'logs/bootstrap.txt');fs.writeFileSync(p,'entry');process.on('uncaughtException',e=>{fs.appendFileSync(p,'\n'+e.stack);require('electron').app.exit(1)})}
+require('./startupProfile')
+if (process.env.MOONFLOWER_PACKAGE_SANDBOX === '1') require('./packagedSandbox').install()
+require('./identity').configureIdentity(require('electron').app)
 const { registerNativeOutput, closeNativeOutput } = require('./audio/output')
 const { app, BrowserWindow, ipcMain, shell, globalShortcut, screen, protocol, net, powerSaveBlocker, Tray, Menu, nativeImage } = require('electron')
 const path = require('path')
@@ -8,15 +12,18 @@ configureMprisIdentity(app)
 if (process.platform === 'win32') app.commandLine.appendSwitch('disable-renderer-backgrounding')
 const fs = require('fs')
 const log = require('electron-log')
+const { diagnostic } = require('./download/redact')
+log.hooks.push(message => ({...message,data:(message.data || []).map(value=>diagnostic(value))}))
 const { attachFullscreenSleepBlocker } = require('./fullscreenSleepBlocker')
 
 const date = new Date().toISOString().replace(/[:.]/g, '-')
-log.transports.file.fileName = `lokal-${date}.log`
+log.transports.file.fileName = `moonflower-${date}.log`
 log.transports.file.level = 'info'
 log.errorHandler.startCatching()
 Object.assign(console, log.functions)
 
-const { autoUpdater } = require('electron-updater')
+// No update feed: avoid loading the entire upstream update stack at launch.
+const autoUpdater = new (require('node:events').EventEmitter)()
 const { createUpdateInstaller, shouldQuitOnWindowClosed } = require('./updaterInstall')
 const { initDB, getDB } = require('./ipc/db')
 const { registerScannerHandlers, registerExtraHandlers, registerV4Handlers, AUDIO_EXTS } = require('./ipc/scanner')
@@ -44,6 +51,7 @@ const { setRemoteState, setRemoteCommandHandler, getRemoteConnectionInfo } = req
 const { updateThumbarButtons, registerThumbarHandlers } = require('./ipc/thumbar')
 const { registerSmtcHandlers, updateSmtcState, stopSmtcBridge } = require('./ipc/smtc')
 const { registerOnlineHandlers, registerStreamScheme, registerStreamProtocol } = require('./ipc/online')
+const { registerFlacScheme, registerFlacProtocol } = require('./audio/flacPlayback')
 const { registerAtmosHandlers } = require('./audio/atmos')
 const { registerSpotifyLikesHandlers } = require('./ipc/spotifyLikes')
 const { registerAutomixHandlers } = require('./ipc/automix')
@@ -51,9 +59,10 @@ const { registerFlowHandlers } = require('./ipc/flow')
 const { registerCastHandlers, shutdownCast } = require('./ipc/cast')
 // Online songs stream from lokal-stream://; the scheme has to be declared before the app is ready.
 try { registerStreamScheme(protocol) } catch (e) { console.error('registerStreamScheme:', e.message) }
+registerFlacScheme(protocol)
 let isUpdating = false;
 let quitting = false // set once quitting starts: nothing opens a window again
-const APP_PROTOCOL = 'lokal'
+const APP_PROTOCOL = require('./identity').SCHEME
 let pendingLastfmAuthToken = ''
 let pendingOpenFilePath = ''
 
@@ -68,7 +77,7 @@ function findAudioFileArg(argv = []) {
 
 function extractLastfmAuthToken(raw) {
   try {
-    console.log('[DEEPLINK RAW]', raw)
+    console.log('[DEEPLINK] Received authentication callback')
     const parsed = new URL(raw)
     if (parsed.protocol !== `${APP_PROTOCOL}:`) return ''
     const target = `${parsed.host}${parsed.pathname}`
@@ -104,7 +113,7 @@ function emitLastfmAuthToken(token) {
   } else {
     sendToken()
   }
-  console.log('[DEEPLINK TOKEN]', token)
+  console.log('[DEEPLINK] Authentication token received')
   return true
 }
 
@@ -159,7 +168,11 @@ if (!gotTheLock) {
   })
 }
 autoUpdater.autoDownload = false
-autoUpdater.autoInstallOnAppQuit = true
+autoUpdater.autoInstallOnAppQuit = false
+// No Moonflower update feed exists yet. Never consume upstream Lokal releases.
+autoUpdater.checkForUpdates = async () => ({disabled:true,updateInfo:null})
+autoUpdater.downloadUpdate = async () => { throw Error('Moonflower updates are not configured') }
+autoUpdater.quitAndInstall = () => { throw Error('Moonflower updates are not configured') }
 // Only ever offer stable releases. Nightlies are versioned like
 // 2.0.3-nightly.42, and for a pre-release version electron-updater switches to
 // looking for the newest release on the same "nightly" channel. There is none,
@@ -261,7 +274,7 @@ function savedWindowBackground() {
     const value = fs.readFileSync(windowBgPath, 'utf8').trim()
     if (HEX_COLOR.test(value)) return value
   } catch {}
-  return '#0a0a0a'
+  return '#080D22'
 }
 
 let mainWindow
@@ -335,6 +348,7 @@ function closesToTray() {
 // Settings > About > "Close to Tray": the close button hides the window
 // (its taskbar icon goes too) and leaves this tray icon to bring it back.
 let tray = null
+let menuBar = null
 function showFromTray() {
   if (!mainWindow || mainWindow.isDestroyed()) return createWindow()
   if (mainWindow.isMinimized()) mainWindow.restore()
@@ -349,8 +363,8 @@ const trayImage = image => image.resize(process.platform === 'win32' ? { width: 
 function loadTrayIcon() {
   if (accentIcon) return accentIcon
   const filenames = process.platform === 'win32'
-    ? ['lokal-icon.ico', 'lokal-icon-rounded.png']
-    : ['lokal-icon-rounded.png', 'lokal-icon.ico']
+    ? ['moonflower.ico', 'moonflower.png']
+    : ['moonflower.png', 'lokal-icon.ico']
   const roots = app.isPackaged
     ? [path.join(app.getAppPath(), 'dist'), path.join(process.resourcesPath, 'app.asar', 'dist')]
     : [path.join(__dirname, '../public'), path.join(app.getAppPath(), 'dist')]
@@ -363,11 +377,12 @@ function loadTrayIcon() {
       if (!image.isEmpty()) return image
     }
   }
-  log.error('[tray] Could not load Lokal tray icon from packaged or development assets')
+  log.error('[tray] Could not load Moonflower tray icon from packaged or development assets')
   return nativeImage.createEmpty()
 }
 
 function hideToTray() {
+  if (menuBar?.enabled) { mainWindow.hide(); return true }
   if (!tray || tray.isDestroyed()) {
     const image = loadTrayIcon()
     if (image.isEmpty()) {
@@ -376,11 +391,11 @@ function hideToTray() {
       return false
     }
     tray = new Tray(accentIcon || process.platform !== 'win32' ? trayImage(image) : image)
-    tray.setToolTip('Lokal')
+    tray.setToolTip('Moonflower')
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Show Lokal', click: showFromTray },
+      { label: 'Show Moonflower', click: showFromTray },
       { type: 'separator' },
-      { label: 'Quit Lokal', click: () => app.quit() },
+      { label: 'Quit Moonflower', click: () => app.quit() },
     ]))
     tray.on('click', showFromTray)
   }
@@ -463,11 +478,11 @@ function setPreferredMediaKeys(enabled) {
 function createWindow() {
   const saved = loadWindowState()
   mainWindow = new BrowserWindow({
-    icon: path.join(__dirname, process.platform === 'win32' ? '../public/lokal-icon.ico' : '../public/lokal-icon-rounded.png'),
+    icon: path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'..'), 'public', process.platform === 'win32' ? 'moonflower.ico' : 'moonflower.png'),
     ...(saved?.bounds || { width: 1400, height: 860 }), minWidth: NORMAL_MIN_WIDTH, minHeight: NORMAL_MIN_HEIGHT,
     useContentSize: true,
     resizable: true,
-    frame: false, backgroundColor: savedWindowBackground(),
+    frame: process.platform==='darwin', ...(process.platform==='darwin'?{titleBarStyle:'hiddenInset'}:{}), backgroundColor: savedWindowBackground(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, webSecurity: false,
@@ -503,7 +518,7 @@ function createWindow() {
   // `quitting` in before-quit first, so it still quits.
   mainWindow.on('close', (event) => {
     flushSaveWindowState()
-    if (quitting || isUpdating || !closesToTray()) return
+    if (quitting || isUpdating || (!closesToTray() && !menuBar?.enabled)) return
     if (hideToTray()) event.preventDefault()
   })
   mainWindow.on('show', removeTray)
@@ -559,18 +574,18 @@ function createWindow() {
     mainWindow.loadFile(filePath)
   }
 }
-app.name = 'Lokal'
+app.name = 'Moonflower'
 app.whenReady().then(async () => {
   if (!gotTheLock) return;
   try { require('../server/index.js') } catch (e) { console.error('Server already running or port blocked:', e.message) }
-  app.name = 'Lokal'
+  app.name = 'Moonflower'
   if (app.isPackaged) {
     app.setAsDefaultProtocolClient(APP_PROTOCOL)
   } else {
     app.setAsDefaultProtocolClient(APP_PROTOCOL, process.execPath, [path.resolve(process.argv[1])])
   }
   if (process.platform === 'win32') {
-    app.setAppUserModelId('com.lokal.music');
+    app.setAppUserModelId('app.moonflower.player');
   }
   try { initDB() } catch (e) { console.error('DB:', e.message) }
   // Evict deferred playback-cache entries while no renderer/player exists.
@@ -609,6 +624,9 @@ app.whenReady().then(async () => {
   }
   try { registerNetworkLibraryHandlers(ipcMain) }
   catch (e) { console.error('registerNetworkLibraryHandlers:', e.message) }
+  require('./openMusic').register(ipcMain,app)
+  require('./qualityServices').register(ipcMain,app)
+  require('./eclipse/service.cjs').register(ipcMain,()=>mainWindow)
   registerNativeOutput(ipcMain, () => mainWindow)
   try { registerThumbarHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerThumbarHandlers:', e.message) }
   try { registerSmtcHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerSmtcHandlers:', e.message) }
@@ -631,12 +649,20 @@ app.whenReady().then(async () => {
   try { registerAutomixHandlers(ipcMain) } catch (e) { console.error('registerAutomixHandlers:', e.message) }
   try { registerFlowHandlers(ipcMain) } catch (e) { console.error('registerFlowHandlers:', e.message) }
   try { registerCastHandlers(ipcMain, { getWindow: () => mainWindow, powerSaveBlocker }) } catch (e) { console.error('registerCastHandlers:', e.message) }
+  if (process.platform === 'darwin') {
+    try {
+      menuBar = require('./menuBar/controller').createMenuBarController({ electron: require('electron'), getMainWindow: () => mainWindow, getDB, showMain: showFromTray, removeLegacyTray: removeTray })
+      menuBar.setEnabled(getDB().prepare("SELECT value FROM settings WHERE key = 'mac_menu_bar'").get()?.value === '1')
+    } catch (error) { console.error('Menu-bar startup:', error.message) }
+  }
+  registerFlacProtocol(protocol, getDB)
   try { registerStreamProtocol(protocol, net) } catch (e) { console.error('registerStreamProtocol:', e.message) }
   // Mornye repositories are refreshed at every launch (in the background,
   // once the window has had time to open), so updates and new sources show
   // without visiting Settings first.
   setTimeout(() => {
     try {
+      if(require('./freePolicy').active())return
       const packages = require('./mornye/packages').service(getDB())
       // Only for people using Mornye sources: nothing is fetched otherwise.
       if (packages.list().length || packages.repos().length > 1) packages.refreshDue(0).catch(e => console.error('Mornye repository refresh:', e.message))
@@ -1031,6 +1057,7 @@ app.on('will-quit', () => {
 let discordCleared = false
 app.on('before-quit', (event) => {
   quitting = true
+  menuBar?.dispose(); menuBar = null
   removeTray()
   // During an update, the installer owns window shutdown, quit, and relaunch.
   if (!discordCleared && !isUpdating) {

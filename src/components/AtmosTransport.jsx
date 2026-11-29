@@ -5,7 +5,7 @@ import { setOutputRoute, usePlayerStore } from '../store/player'
 import { beginAtmosOutputRelease } from '../audio/atmosHandoff.mjs'
 
 /**
- * Native Atmos is an output backend of the existing Lokal player, not a
+ * Native Atmos is an output backend of the existing Moonflower player, not a
  * second transport. Bar/fullscreen/mini/SMTC all share the Zustand queue,
  * playback state, clock and seek controls. JOC/AC-4 never enters Chromium PCM.
  */

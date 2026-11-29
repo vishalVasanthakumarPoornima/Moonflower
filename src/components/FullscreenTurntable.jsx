@@ -135,7 +135,7 @@ export default function FullscreenTurntable({ track, playing, progress = 0, dura
               <>
                 <p className="mb-4 text-sm text-white/70">
                   {status === 'missing'
-                    ? 'Install the original wallpaper through Steam Workshop, or select its scene.pkg file. Lokal does not redistribute the creator’s assets.'
+                    ? 'Install the original wallpaper through Steam Workshop, or select its scene.pkg file. Moonflower does not redistribute the creator’s assets.'
                     : 'The wallpaper could not be opened. Confirm it is the original Wallpaper Engine scene.pkg.'}
                 </p>
                 {error && <p className="mb-4 text-xs text-red-300">{error}</p>}

@@ -1,4 +1,4 @@
-// Library > Music Folder: the folder Lokal indexes, with Rescan / Change and
+// Library > Music Folder: the folder Moonflower indexes, with Rescan / Change and
 // the scan's progress. A finished scan refreshes every page showing the library.
 
 import React, { useEffect, useState } from 'react'

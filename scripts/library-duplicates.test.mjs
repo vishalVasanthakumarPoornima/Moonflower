@@ -10,6 +10,7 @@ const { initDB, getDB } = require('../electron/ipc/db')
 const { mergeDuplicates } = require('../electron/ipc/mergeDuplicates')
 const { scanFolder, registerV4Handlers } = require('../electron/ipc/scanner')
 const scanMetadata = require('../electron/ipc/scannerMetadata')
+const { stopWatching } = require('../electron/libraryWatcher')
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lokal-duplicates-'))
@@ -21,6 +22,7 @@ function fixture(t) {
   fs.mkdirSync(music)
   db.prepare("INSERT OR REPLACE INTO settings (key,value) VALUES ('music_folder', ?), ('delete_files_from_disk', '0')").run(music)
   t.after(() => {
+    stopWatching()
     db.close()
     if (previous === undefined) delete process.env.LOKAL_DATA_DIR
     else process.env.LOKAL_DATA_DIR = previous

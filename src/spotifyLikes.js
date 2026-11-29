@@ -1,5 +1,5 @@
 // Songs liked on Spotify since likes sync was turned on (Settings →
-// Integrations → Spotify → Sync Likes), liked in Lokal too: the main process
+// Integrations → Spotify → Sync Likes), liked in Moonflower too: the main process
 // reads them (electron/ipc/spotifyLikes.js); here they're found in the
 // library, or online, and liked for the user sync is for. Looked for every
 // few minutes and when the window comes back to the front.

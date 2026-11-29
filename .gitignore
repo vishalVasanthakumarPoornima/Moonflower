@@ -25,3 +25,14 @@ native/smtc-bridge/target/
 
 native/audio-output/build/
 build/webview2-signin/
+
+/release-moonflower/
+
+/build/third-party/
+/public-export/
+
+# Local acceptance receipts and generated captures are retained outside source.
+/docs/development/public-evidence/
+
+# Private copyrighted visual reference; never distribute.
+/.references/

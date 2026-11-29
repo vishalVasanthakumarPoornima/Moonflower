@@ -1,17 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { DEFAULT_RADIO_CATALOG_URL, resolveRadioCatalogUrl } from '../src/radio/stations.js'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
-test('Electron updater and release publishing target the renamed Desktop repository', () => {
+test('Moonflower keeps publishing and upstream auto-updates disabled', () => {
   const manifest = JSON.parse(read('package.json'))
-  assert.deepEqual(manifest.build.publish, {
-    provider: 'github', owner: 'lokal-music', repo: 'Desktop',
-  })
-  assert.match(read('src/App.jsx'), /api\.github\.com\/repos\/lokal-music\/Desktop\/releases\/latest/)
-  assert.match(read('src/pages/Settings.jsx'), /github\.com\/lokal-music\/Desktop\/releases/)
+  assert.equal(manifest.build.publish, null)
+  assert.match(read('electron/main.js'), /Moonflower updates are not configured/)
 })
 
 test('existing default radio catalogue URLs migrate without touching personal lists', () => {
@@ -29,9 +26,18 @@ test('existing default radio catalogue URLs migrate without touching personal li
 })
 
 test('Google Cast project Pages path and operator documentation match new repo', () => {
+  const cast = read('electron/cast/appId.js')
+  assert.match(cast, /https:\/\/lokal-music\.github\.io\/Desktop\/receiver\//)
+  if (existsSync(new URL('../SOURCE_EXPORT.json', import.meta.url))) {
+    // The reviewed public snapshot intentionally excludes upstream deploy jobs.
+    const exported = JSON.parse(read('SOURCE_EXPORT.json'))
+    assert.equal(exported.upstream, 'https://github.com/lokal-music/desktop')
+    assert.equal(existsSync(new URL('../.github/workflows/cast-receiver.yml', import.meta.url)), false)
+    assert.match(read('README.md'), /independently developed fork/)
+    return
+  }
   const workflow = read('.github/workflows/cast-receiver.yml')
   const docs = read('docs/CASTING.md')
-  const cast = read('electron/cast/appId.js')
   assert.match(workflow, /https:\/\/lokal-music\.github\.io\/Desktop\/receiver\//)
   assert.match(cast, /https:\/\/lokal-music\.github\.io\/Desktop\/receiver\//)
   assert.match(docs, /https:\/\/lokal-music\.github\.io\/Desktop\/receiver\//)

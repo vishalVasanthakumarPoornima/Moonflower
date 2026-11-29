@@ -1,3 +1,4 @@
+import WorkspaceHeading,{CollectionSwitch} from '../components/WorkspaceHeading'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -421,14 +422,14 @@ export default function Albums() {
   }
 
   return (
-    <div className="min-h-full p-6 pb-10">
+    <div className="moon-albums min-h-full p-6 pb-10">
       <div className="mx-auto max-w-7xl space-y-8">
         {/* An open album has its own page: no collection header above it. */}
-        {!selectedAlbum && <>
+        {!selectedAlbum && <><WorkspaceHeading eyebrow="YOUR COLLECTION / ALBUMS" title="The record room" description="A shelf worth getting lost in."><CollectionSwitch /></WorkspaceHeading>
         <div className="flex flex-col gap-4 @md:flex-row @md:items-end @md:justify-between">
           <div>
             <p className="text-[11px] font-display uppercase tracking-[0.32em] text-muted">{t("Collection")}</p>
-            <h1 className="mt-2 font-display text-3xl uppercase tracking-[0.14em] text-white">{t("Albums")}</h1>
+            <h2 className="workspace-kicker">{t("Albums")}</h2>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <p className="text-sm text-muted">
                 {loadingAlbums ? '\u00a0' : t('{count} visible releases', { count: filteredAlbums.length.toLocaleString() })}

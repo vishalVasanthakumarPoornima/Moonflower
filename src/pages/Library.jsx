@@ -1,3 +1,4 @@
+import WorkspaceHeading,{CollectionSwitch} from '../components/WorkspaceHeading'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { LayoutGrid, List, Music, Search, X, Clock, Shuffle, Play, FolderPlus, Loader2 } from 'lucide-react'
@@ -248,10 +249,10 @@ export default function Library() {
     : null
 
   return (
-    <div className="p-6 space-y-4 pb-10">
+    <div className="moon-library p-6 space-y-4 pb-10"><WorkspaceHeading eyebrow="YOUR COLLECTION / SONGS" title="The listening library" description="Every recording, right where you left it."><CollectionSwitch /></WorkspaceHeading>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-          <h1 className="font-display text-lg uppercase tracking-widest text-white">{t("Library")}</h1>
+          <span className="workspace-kicker">Browse & filter</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <select value={source} onChange={e => setSource(e.target.value)} aria-label={t("Source")}
@@ -325,7 +326,7 @@ export default function Library() {
         </div>
       </div>
 
-      <ScanBanner />
+      <details className="collection-indexing"><summary>Folders & indexing</summary><ScanBanner /></details>
 
       <div className="flex flex-col items-start gap-3">
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
@@ -354,7 +355,7 @@ export default function Library() {
               <Search size={14} className="flex-shrink-0 text-muted" />
               <input
                 type="text"
-                value={libraryMode === 'simple' ? simpleSearch : folderSearch}
+                data-scoped-search value={libraryMode === 'simple' ? simpleSearch : folderSearch}
                 onChange={e => libraryMode === 'simple' ? setSimpleSearch(e.target.value) : setFolderSearch(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Escape') { if (libraryMode === 'simple') setSimpleSearch(''); else setFolderSearch('') } }}
                 placeholder={libraryMode === 'simple' ? t("Search tracks…") : t("Search folders & tracks…")}

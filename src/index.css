@@ -2,21 +2,21 @@
 @config "../tailwind.config.mjs";
 
 :root {
-  --bg: #0a0a0a;
-  --surface: #111111;
-  --surface2: #181818;
-  --surface3: #202020;
-  --border: #2a2a2a;
-  --border2: #333333;
-  --text: #e8e8e8;
-  --muted: #888888;
-  --muted2: #555555;
-  --accent: #e8ff57;
-  --accent-dim: #c8df47;
+  --bg: #080D22;
+  --surface: #101831;
+  --surface2: #151D3B;
+  --surface3: #1D274A;
+  --border: #2C3658;
+  --border2: #3C496D;
+  --text: #FFFFFF;
+  --muted: #A8B2CF;
+  --muted2: #8190B4;
+  --accent: #9795E8;
+  --accent-dim: #CED3FF;
   --red: #ff5757;
   --purple: #7c6aff;
   --orange: #ff9f43;
-  --custom: #e8ff57;
+  --custom: #9795E8;
   --text-scale: 1;
 }
 
@@ -426,3 +426,100 @@ html.performance-mode *::after {
 @media (prefers-reduced-motion: reduce) {
   .fullscreen-cd-disc { animation: none !important; }
 }
+
+/* Moonflower shared desktop language. Existing table virtualization and layout
+   breakpoints stay intact; these tokens style every reusable surface. */
+:root {
+  --moon-highlight: #CED3FF;
+  --panel-radius: 16px;
+  --panel-shadow: 0 18px 60px rgb(0 0 0 / .24);
+}
+body { -webkit-font-smoothing: antialiased; letter-spacing: .005em; }
+#root { min-height: 100dvh; background: radial-gradient(ellipse at 90% 0%, rgb(151 149 232 / .055), transparent 48%), var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: rgb(var(--accent-rgb) / .3); color: var(--text); }
+[role="dialog"] { border-color: var(--border2); border-radius: var(--panel-radius); box-shadow: var(--panel-shadow); }
+[data-track-row] { transition: background-color 110ms ease, box-shadow 110ms ease; }
+[data-track-row][aria-selected="true"] { background: rgb(var(--accent-rgb) / .16); }
+aside[aria-label="Sidebar"] { background: linear-gradient(180deg, #111A36, var(--surface)) !important; }
+[data-fullscreen-player-overlay] { background: #080D22; }
+[data-fullscreen-player-overlay] > .absolute.inset-0 { background-color: #080D22; }
+[data-fullscreen-player-overlay]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 80% 10%, rgb(151 149 232 / .1), transparent 55%); }
+[data-moonflower-transport] { opacity: 1 !important; text-shadow: 0 2px 12px #080D22; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+[data-moonflower-transport] {
+  width: max-content; align-self: center; gap: 24px; padding: 10px 20px;
+  margin-bottom: 16px; border: 1px solid rgb(151 149 232 / .25);
+  border-radius: 999px; background: rgb(8 13 34 / .86); box-shadow: 0 6px 24px rgb(0 0 0 / .25);
+}
+
+/* Moonflower's observatory: workspaces above, collections beside, listening below. */
+.orbit-nav{display:flex;align-items:center;gap:4px;padding:14px 24px;border-bottom:1px solid #273252;flex-shrink:0;overflow-x:auto;background:#0c132b}
+.orbit-nav a{display:flex;align-items:center;gap:8px;padding:10px 15px;border-radius:24px;color:#adb9d8;text-decoration:none;font-size:12px;white-space:nowrap}
+.orbit-nav a.selected{background:#c9c6ff;color:#111831;font-weight:700}.orbit-nav a:hover{outline:1px solid #7473af}
+[data-moon-collection]{border:0!important;background:#0b1229!important;backdrop-filter:none!important;width:208px}
+[data-moon-collection]>div:first-of-type img{width:44px;height:44px}.moon-explore{margin:4px 12px 16px;padding:10px 0;border-block:1px solid #273252}.moon-explore summary{cursor:pointer;font-size:11px;letter-spacing:.08em;color:#b7b4ed;padding:8px}
+.moon-workspace main{border-radius:24px 0 0 0;background:#10182f!important;margin-top:8px}
+.moon-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:30px 34px;border:1px solid #394267;border-radius:24px;background:linear-gradient(115deg,#1d294b,#131c37);overflow:hidden}
+.moon-eyebrow{font-size:10px;letter-spacing:.23em;color:#bcb8fb}.moon-hero h1{font-family:Georgia,serif;font-size:clamp(32px,3.8vw,54px);line-height:1.08;letter-spacing:-.035em;margin:16px 0;color:white}.moon-hero p:not(.moon-eyebrow){color:#b7c1dc;font-size:13px;max-width:340px}.moon-hero img{border-radius:50%;max-width:27%;height:auto;box-shadow:0 0 0 14px #9795e80c,0 0 0 30px #9795e806}
+.moon-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.moon-actions button{padding:11px 16px;border-radius:24px;background:#c9c6ff;color:#111831;font-size:12px;font-weight:600}.moon-actions button+button{background:transparent;color:#d4d1ff;border:1px solid #64648b}
+.moon-settings-categories{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px!important;margin-top:22px}.moon-settings-categories button{min-height:52px;justify-content:flex-start!important;border-radius:14px!important;padding:14px!important;text-transform:none!important;letter-spacing:0!important}
+[data-player-bar]{border-radius:22px!important;background:#141e3b!important;backdrop-filter:none!important;box-shadow:0 8px 32px #0003!important;border-color:#46517a!important;margin:0 8px 5px}
+[data-player-bar] button[title*="Play"],[data-player-bar] button[title*="Pause"]{border-radius:18px}
+.moon-library h1,.moon-playlist h1{font-family:Georgia,serif!important;font-size:34px!important;text-transform:none!important;letter-spacing:-.025em!important}
+[data-fullscreen-player-overlay]{background:radial-gradient(ellipse at 70% 15%,#283258,#080d22 65%)!important}
+[data-fullscreen-player-overlay] h1{font-family:Georgia,serif!important;font-weight:400!important}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #d7d2ff;outline-offset:3px}
+@media(max-width:1050px){.orbit-nav{padding:9px}.orbit-nav a{padding:9px 11px}.orbit-nav a span{font-size:11px}.moon-hero{padding:24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.moon-playlist>div:first-child{padding:28px;border-radius:22px;background:linear-gradient(120deg,#2b3155,#171e39);border:1px solid #424a70;align-items:center;gap:28px;margin-bottom:28px}
+.moon-library>[class*="flex"]:first-child{padding:8px 0 20px;border-bottom:1px solid #344160;margin-bottom:20px}
+.moon-library [data-track-row],.moon-playlist [data-track-row]{border-radius:12px;border-bottom:1px solid #c9c6ff0a}
+.moon-queue{margin:10px 10px 100px 0;height:calc(100% - 110px)!important;border:1px solid #3e486a!important;border-radius:20px;background:#151d37!important;backdrop-filter:none!important}.moon-queue>div:first-child{padding:20px;border-bottom:1px solid #35405f}.moon-queue button{border-radius:10px}
+@media(min-width:1150px){[data-moon-stage]:not([data-moon-panel=true]){display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-content:center;align-items:center;column-gap:6vw;padding:120px 9vw 90px!important}
+[data-moon-stage]:not([data-moon-panel=true]) [data-moon-sleeve]{grid-column:1;grid-row:1 / 3;width:min(45vh,460px)!important;height:min(45vh,460px)!important;justify-self:center;transform:rotate(-3deg);box-shadow:16px 18px 0 #9795e812,0 24px 70px #0005;border-radius:18px}
+[data-moon-stage]:not([data-moon-panel=true]) [data-fullscreen-track-metadata]{grid-column:2;grid-row:1;width:100%!important;text-align:left!important;align-self:end;margin:0!important;padding-bottom:24px}
+[data-moon-stage]:not([data-moon-panel=true]) [data-fullscreen-track-metadata] h1,[data-moon-stage]:not([data-moon-panel=true]) [data-fullscreen-track-metadata] h2{font-family:Georgia,serif;font-size:42px;font-weight:400;line-height:1.15}
+[data-moon-stage]:not([data-moon-panel=true]) [data-fullscreen-track-seekbar]{grid-column:2;grid-row:2;align-self:start;width:100%!important;margin:0!important}
+[data-moon-stage]:not([data-moon-panel=true]) [data-fullscreen-quality-tag]{position:absolute!important;left:9vw;top:100px}}
+/* Shared observatory surfaces: appearance uses semantic tokens, never fixed light text. */
+.moon-card{background:var(--surface2);border:1px solid var(--border);border-radius:18px;padding:20px;color:var(--text)}.moon-card h2{font-family:Georgia,serif;font-size:22px;margin-bottom:12px}.moon-card p{font-size:12px;color:var(--muted);margin:10px 0}.moon-card button{border:1px solid var(--border2);border-radius:12px;padding:9px 14px}.moon-card textarea{display:block;width:100%;height:180px;background:var(--bg);color:var(--text);margin-top:12px;padding:12px}.moon-preferences{display:grid;grid-template-columns:1fr 1fr;gap:16px}.moon-mac-title{padding-left:84px!important}
+.scan-activity{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--surface2);border-bottom:1px solid var(--border2);z-index:39;color:var(--text);flex-shrink:0}.scan-activity>div{min-width:0;flex:1}.scan-activity strong{text-transform:capitalize}.scan-activity p{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scan-activity progress{width:130px;accent-color:var(--accent)}.scan-activity button{padding:6px 12px;border:1px solid var(--border2);border-radius:12px}
+[data-app-layout]>aside[aria-label="Now Playing"]{margin:8px 8px 100px 0;border:1px solid var(--border2);border-radius:20px;background:var(--surface);min-height:0}
+.orbit-nav,.moon-workspace main,[data-moon-collection],[data-player-bar],.moon-queue{background:var(--surface)!important;color:var(--text)!important}.orbit-nav a{color:var(--muted)}.orbit-nav a.selected{background:var(--accent);color:var(--bg)}.moon-hero{background:linear-gradient(115deg,var(--surface3),var(--surface));border-color:var(--border2)}.moon-hero h1{color:var(--text)}.moon-hero p:not(.moon-eyebrow){color:var(--muted)}.moon-actions button{background:var(--accent);color:var(--bg)}.moon-actions button+button{color:var(--text);border-color:var(--border2)}.moon-playlist>div:first-child{background:var(--surface2);border-color:var(--border2)}
+[data-theme="light"] .text-white{color:var(--text)!important}[data-theme="light"] .moon-eyebrow{color:#54508e}[data-theme="light"] [role="dialog"]{color:var(--text)}
+@media(max-width:1050px){.moon-preferences{grid-template-columns:1fr}.scan-activity{gap:7px}.scan-activity progress{width:65px}}
+aside[aria-label="Sidebar"]{background:var(--surface)!important}
+.scan-activity progress{-webkit-appearance:none;appearance:none;height:6px;border-radius:8px;overflow:hidden}.scan-activity progress::-webkit-progress-bar{background:var(--border)}.scan-activity progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+[data-theme="light"] aside[aria-label="Now Playing"] [style*="background"]{background:var(--surface2)!important}[data-theme="light"] aside[aria-label="Now Playing"] [class*="text-white/"]{color:var(--muted)!important}
+/* Moonflower Studio: a command rail, collection shelf, listening canvas and desk. */
+.orbit-nav{width:82px;min-width:82px;flex-direction:column;gap:8px;padding:17px 7px;border-right:1px solid var(--border);border-bottom:0;overflow-y:auto;overflow-x:hidden;background:var(--bg)!important}.orbit-nav .orbit-mark{width:38px;height:38px;border-radius:14px;margin-bottom:15px}.orbit-nav a{width:100%;min-height:56px;flex-direction:column;justify-content:center;gap:6px;padding:8px 3px;border-radius:16px;font-size:9px}.orbit-nav a svg{width:20px;height:20px}.orbit-nav a span{font-size:9px;font-weight:600;letter-spacing:.015em}.orbit-nav a.selected{box-shadow:inset 0 -3px 0 var(--accent-dim)}
+[data-moon-collection]{width:194px;min-width:72px;border-right:1px solid var(--border)!important}.moon-workspace main{margin:0;border-radius:0;background:var(--bg)!important}.workspace-heading{display:flex;gap:24px;align-items:end;justify-content:space-between;padding:14px 0 24px;border-bottom:1px solid var(--border);margin-bottom:20px}.workspace-heading h1{font-family:Georgia,serif!important;font-size:clamp(28px,3vw,42px)!important;letter-spacing:-.035em!important;line-height:1.08;color:var(--text);margin:10px 0;text-transform:none!important}.workspace-kicker{font-size:9px;letter-spacing:.2em;color:var(--muted);font-weight:600}.workspace-description{font-size:12px;color:var(--muted);max-width:340px}.collection-switch{display:flex;gap:5px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:24px;white-space:nowrap}.collection-switch a{padding:8px 14px;font-size:11px;border-radius:20px;color:var(--muted)}.collection-switch a.active{background:var(--accent);color:var(--bg);font-weight:700}.collection-indexing{border:1px solid var(--border);border-radius:15px;background:var(--surface)}.collection-indexing summary{font-size:11px;padding:12px 16px;cursor:pointer;color:var(--muted)}
+.moon-listening-desk .moon-hero{padding:28px;border:0;border-radius:0 0 32px 0;min-height:240px;border-bottom:1px solid var(--border2);background:var(--surface)}.moon-listening-desk .moon-hero h1{font-size:clamp(34px,4vw,58px)}.moon-listening-desk .moon-hero img{width:150px;max-width:24%;box-shadow:0 0 0 12px var(--bg),0 0 0 13px var(--border)}.moon-albums .workspace-heading{margin-bottom:26px}.moon-albums [class*="grid-cols"]>div{border-radius:14px}.moon-albums img{border-radius:7px}.playlist-ledger{display:flex;justify-content:space-between;gap:14px;font-size:9px;letter-spacing:.13em;color:var(--muted);padding:8px 0 18px}.playlist-ledger+div{border-radius:0 0 28px 0!important;box-shadow:inset 5px 0 var(--accent);background:var(--surface)!important;padding:26px!important;align-items:center!important}.playlist-ledger+div>div:first-child{transform:rotate(-4deg)}
+[data-listening-inspector]{border-radius:0!important;margin:0 0 90px!important;border-top:0!important;border-right:0!important;border-bottom:0!important}.inspector-tabs{background:transparent!important;border:0!important;border-radius:0!important}.inspector-tabs button{border-radius:0!important;min-height:38px;position:relative;background:transparent!important;color:var(--muted)!important;font-size:10px;text-transform:none;letter-spacing:.04em}.inspector-tabs button[aria-pressed=true]{color:var(--text)!important;border-bottom:2px solid var(--accent)}[data-listening-inspector]{--lyric-sung:var(--text);--lyric-unsung:var(--muted2)}[data-fullscreen-player-overlay]{--lyric-sung:#fff;--lyric-unsung:#a8b2cf}
+[data-transfer-workspace]{border-radius:22px 0 0 22px!important;backdrop-filter:none!important;box-shadow:-12px 0 60px #0003!important;background:var(--surface)!important}[data-transfer-workspace]::before{content:'TRANSFER DESK';display:block;font-size:9px;letter-spacing:.25em;padding:18px 16px 4px;color:var(--muted)}[role=dialog][aria-modal=true]{border-radius:24px!important;border-top:3px solid var(--accent)!important}button:disabled{cursor:not-allowed}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px}::selection{background:var(--accent);color:var(--bg)}
+@media(max-width:1150px){.orbit-nav{width:66px;min-width:66px}.workspace-heading{align-items:start;flex-direction:column;gap:8px}.playlist-ledger span:last-child{display:none}}
+[data-moon-collection]{width:194px}[data-moon-collection][data-collapsed=true]{width:72px!important}[data-moon-collection]>div:first-of-type img{display:none}
+/* Preference architecture: a category index beside the settings canvas. */
+@media(min-width:1280px){.moon-settings{display:grid;grid-template-columns:165px minmax(0,1fr);column-gap:24px;align-items:start}.moon-settings>*{grid-column:2;min-width:0}.moon-settings>.moon-preferences{grid-column:1/-1}.moon-settings>div.sticky{grid-column:1;grid-row:2/span 100;position:sticky;top:10px;margin:0!important;padding:0!important;background:transparent!important}.moon-settings>div.sticky>div:first-child{display:flex;flex-direction:column;align-items:stretch;gap:14px}.moon-settings-categories{display:flex!important;flex-direction:column;gap:3px!important}.moon-settings-categories button{border:0!important;border-radius:0!important;border-left:2px solid transparent!important;min-height:42px}.moon-settings-categories button.text-accent{border-left-color:var(--accent)!important}}
+[data-moon-collection]{width:194px}[data-moon-collection][data-collapsed=true]{width:72px!important}
+.open-transfer-log{padding:18px 16px;border-bottom:1px solid var(--border)}.open-transfer-log>p{font-size:11px;color:var(--muted);margin-bottom:8px}.open-transfer-log>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:11px;border-top:1px solid var(--border)}.open-transfer-log>div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.open-transfer-log [role=status]{color:var(--accent);white-space:nowrap}
+
+/* Window chrome and light surfaces keep the same celestial contrast hierarchy. */
+.moon-window-header{backdrop-filter:none!important;background:var(--surface)!important}.moon-explore{border-color:var(--border)!important}.moon-explore summary{color:var(--muted)}[data-theme=light] [class*="text-green-"],[data-theme=light] [class*="text-emerald-"]{color:#17633c!important}[data-theme=light] button:focus-visible,[data-theme=light] a:focus-visible{outline-color:var(--accent)}
+
+/* An open lyric/queue desk leaves one column for sleeve, transport and liner notes. */
+[data-moon-stage][data-moon-panel=true] [data-moon-sleeve],[data-moon-stage][data-moon-panel=true] [data-fullscreen-track-metadata],[data-moon-stage][data-moon-panel=true] [data-fullscreen-track-seekbar]{width:min(48vh,calc(58vw - 7rem),460px)!important}[data-moon-stage][data-moon-panel=true] [data-moon-sleeve]{height:min(48vh,calc(58vw - 7rem),460px)!important}
+/* The immersive player keeps starlight text even when the surrounding app is light. */
+[data-fullscreen-player-overlay]{--text:#ffffff;--text-rgb:255 255 255;--muted:#a8b2cf;--muted-rgb:168 178 207;--muted2:#8792b2;--surface:#101831;--surface-rgb:16 24 49;--surface2:#151d3b;--surface2-rgb:21 29 59}
+/* Eclipse is a native listening destination, with the same compact rail rhythm. */
+.orbit-nav [data-eclipse-entry]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:56px;padding:8px 3px;border:1px solid var(--border2);border-radius:16px;color:var(--accent);background:var(--surface2);font-size:9px;font-weight:600;flex-shrink:0}
+.orbit-nav [data-eclipse-entry]:hover{background:var(--surface3)}.orbit-nav [data-eclipse-entry][aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.eclipse-settings{grid-column:1/-1}.eclipse-settings label{font-size:12px;line-height:1.5;color:var(--text)}.eclipse-settings select{display:block;width:100%;margin-top:6px;padding:9px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--surface);color:var(--text)}.eclipse-settings input[type=range]{display:block;width:100%;margin-top:12px;accent-color:var(--accent)}.eclipse-settings input[type=checkbox]{accent-color:var(--accent);margin-right:5px}
+
+/* Appearance selection follows the saved preference, including System. */
+.moon-actions button[data-appearance]{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.moon-actions button[data-appearance][aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.moon-actions button[data-appearance]:hover{box-shadow:0 0 0 2px var(--border2)}

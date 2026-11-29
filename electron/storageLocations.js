@@ -49,7 +49,7 @@ function downloadDirectory(settings = {}, explicitOutputDir = '') {
     assertSelectedVolume('downloads', chosen)
     return chosen
   }
-  return settings.music_folder || path.join(os.homedir(), 'Music')
+  return settings.music_folder || (process.versions.electron ? require('electron').app.getPath('music') : path.join(os.homedir(), 'Music'))
 }
 
 // Paired-phone originals follow the same user-selected download drive,
