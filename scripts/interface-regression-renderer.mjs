@@ -12,6 +12,15 @@ export async function run({music,restart=false}){
  store.setState({showRightSidebar:false,showLyricsPanel:false,showQueue:false,showFullscreen:false,showLyricsFullscreen:false})
  if(document.querySelector('[aria-label="Expand sidebar"]'))document.querySelector('[aria-label="Expand sidebar"]').click()
  const results=[]
+ check(!document.querySelector('.sidebar-account'),'desktop has no Moonflower account controls')
+ const {useAppStore}=await import('../src/store/player.js')
+ const previousUser=useAppStore.getState().user
+ useAppStore.setState({user:{id:'local-first-audit',username:'Saved local identity'}})
+ await sleep(80)
+ check(!document.querySelector('.sidebar-account'),'legacy identity does not restore account controls')
+ useAppStore.setState({user:previousUser})
+ results.push('account-free desktop with guest and preserved legacy identity')
+
  // Remove only this harness's named fixtures from previous isolated runs.
  for(const playlist of await api.getPlaylists('guest'))if(playlist.name==='Interface review playlist')await api.deletePlaylist(playlist.id)
  window.dispatchEvent(new Event('lokal:playlists-changed'))
@@ -60,9 +69,10 @@ export async function run({music,restart=false}){
  category('Appearance');await sleep(150)
  document.querySelector('[data-appearance="light"]').click();await sleep(200)
  check(document.documentElement.dataset.appearance==='light','light appearance retained')
+ await until(()=>getComputedStyle(document.querySelector('[data-player-bar] button[title="Next"]')).color!=='rgb(255, 255, 255)','light transport color settles')
  const nextColor=getComputedStyle(document.querySelector('[data-player-bar] button[title="Next"]')).color
  const libraryColor=getComputedStyle(document.querySelector('[data-nav-label="Library"]')).color
- check(nextColor!=='rgb(255, 255, 255)'&&libraryColor!=='rgb(168, 178, 207)','light playback and navigation contrast')
+ check(nextColor!=='rgb(255, 255, 255)'&&libraryColor!=='rgb(168, 178, 207)','light playback and navigation contrast '+JSON.stringify({nextColor,libraryColor,theme:document.documentElement.dataset.theme,muted:getComputedStyle(document.documentElement).getPropertyValue('--muted')}))
  document.querySelector('[data-appearance="dark"]').click();await sleep(150)
  await navigate('Library')
  const before=document.querySelector('[data-player-bar]').getBoundingClientRect()

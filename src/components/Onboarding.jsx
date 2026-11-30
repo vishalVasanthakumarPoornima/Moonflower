@@ -58,7 +58,7 @@ const steps = [
     description: 'Your music library is ready. Enjoy your music with Moonflower!',
     icon: Sparkles,
   },
-]
+].filter(step => !api.isElectron || step.id !== 'user')
 
 export default function Onboarding({ isOpen, onComplete }) {
   const { t } = useTranslation()

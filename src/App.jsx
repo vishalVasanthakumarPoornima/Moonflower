@@ -355,7 +355,7 @@ function AnimatedRoutes() {
         <Route path="/youtube/playlist/:id" element={<PageTransition gated><SpotifyPlaylist provider="youtube" /></PageTransition>} />
         {/* The Downloader lives in Search now; what asked for it (a Soulseek search) is passed on. */}
         <Route path="/downloader" element={<Navigate to="/search" replace state={location.state} />} />
-        <Route path="/profile" element={<PageTransition><Profile /></PageTransition>} />
+        <Route path="/profile" element={api.isElectron ? <Navigate to="/settings" replace /> : <PageTransition><Profile /></PageTransition>} />
         <Route path="/quality" element={<PageTransition gated><Quality /></PageTransition>} />
         <Route path="/radio" element={<PageTransition gated><Radio /></PageTransition>} />
         <Route path="/recap" element={<PageTransition gated><Recap /></PageTransition>} />
@@ -3711,8 +3711,8 @@ export default function App() {
             <FullscreenPlayer />
             <FullscreenVisualizer />
             <MusicVideoPlayer />
-            <AuthModal />
-            <ProfileModal />
+            {!api.isElectron && <AuthModal />}
+            {!api.isElectron && <ProfileModal />}
             <AddToPlaylistModal />
             <BulkLosslessModal />
             <LosslessModal />

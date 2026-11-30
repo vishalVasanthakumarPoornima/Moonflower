@@ -4,12 +4,20 @@
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
     {
+      "file": ".github/workflows/source-checks.yml",
+      "sha256": "43c5b63f04b44ee99710801d121257490a9e9c09ce13c1e93bc5652b60eb579e"
+    },
+    {
       "file": ".gitignore",
       "sha256": "23b49501b21d56671a9a61b0a678d46b88cb40a037e8d61017c4400b29c62d3b"
     },
     {
       "file": ".nvmrc",
       "sha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
+    {
+      "file": "AGENTS.md",
+      "sha256": "7b74402417d08252fd3af2b1a59dc54d37eb40acfa224795fa8e2b7fd6c29b9e"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1401,7 +1409,7 @@
     },
     {
       "file": "electron/qualityServices.js",
-      "sha256": "19ccd7da36fb5f1f05742b6c5bc4793767db253dbb3aafa3acc2ca50d785a208"
+      "sha256": "080a525fd59bcec38690cbb467019e98ab1c04369302222de45a5ae9e22ea6a8"
     },
     {
       "file": "electron/radio/browser.js",
@@ -1429,11 +1437,11 @@
     },
     {
       "file": "electron/reviewVisuals.js",
-      "sha256": "aa804515d584e14701bed298eaede216f66cc9f1fa87abd5d7e173179c0b3933"
+      "sha256": "2b34969401cf50cd6bb7e738f9035c3dfadb7517eb25faa517bb13ae2309315e"
     },
     {
       "file": "electron/reviewWelcome.js",
-      "sha256": "871d45e532e2ae19d9e56eb83dfa6a4165c02923bc20b7e0224cd3dcd78f42e3"
+      "sha256": "383a763c06d5e869a077d651ce3f46727ed1f7e4b65db813e4c7e4dce589a286"
     },
     {
       "file": "electron/security/secrets.js",
@@ -1497,7 +1505,7 @@
     },
     {
       "file": "native/haptics/feedback.mm",
-      "sha256": "6454aea7cab01448f5110f6f21421d077901cea0a02d116d4455ebfc79a14b01"
+      "sha256": "bd51db9c21c4be7af9da193e1ca627e879b32d8fc413aaa8fa4b705c8d481d83"
     },
     {
       "file": "native/smtc-bridge/Cargo.toml",
@@ -1869,7 +1877,7 @@
     },
     {
       "file": "scripts/build-haptics.cjs",
-      "sha256": "fcb349c050aba2db2f87cc7baf4526c4a09d3ec15933fcf4c80731aba091a4bd"
+      "sha256": "271b8ae43b1abf6fc7778b252de378ed3ed132342c90df9966588328877bd186"
     },
     {
       "file": "scripts/build-webview2-signin.js",
@@ -2069,7 +2077,7 @@
     },
     {
       "file": "scripts/export-public-source.cjs",
-      "sha256": "63621c3e5b62dff3618973d76805c452ef269c9effffaff793e51674079a2872"
+      "sha256": "2b3ffd41192999f3383992da7bade7be3725b8df575cb59d1ef53568d9c70673"
     },
     {
       "file": "scripts/external-tools-startup.test.mjs",
@@ -2212,12 +2220,16 @@
       "sha256": "e91adbc67ca49c2468b307702e647ad9ea6d481811f4c92b85a2524521af5895"
     },
     {
+      "file": "scripts/interaction-haptics.test.mjs",
+      "sha256": "f601e3aff6cd9d81ea55a6f6ab8e97b81f74f91dce13d36f5740d7cd3a1aef3e"
+    },
+    {
       "file": "scripts/interface-regression-renderer.mjs",
-      "sha256": "e606f95c6ae96556e8da60af7d1418f1fd68f895927fea2a80a3b8659d2a1b52"
+      "sha256": "6e91b86753eb08d12dbc6edf1890ebac604a12bf2e55d7d1f8026367bb635251"
     },
     {
       "file": "scripts/interface-review.cjs",
-      "sha256": "853eac5b623014b2867eac26cf5a053ad1dd2698a8e13b6933cff9541c104f48"
+      "sha256": "c39a879bef10fb76c42e8e1a7b4d165e2e0ff70c3cdca6e93ab7c8a5f42b52d8"
     },
     {
       "file": "scripts/isolated-media-keys.cjs",
@@ -2413,7 +2425,7 @@
     },
     {
       "file": "scripts/moonflower-haptics.test.cjs",
-      "sha256": "9ec6e61d8a63b0ac5c6702137f3065338c1c36c48a46b134c447443c0adfbc9e"
+      "sha256": "42ae70f0899acc8d934c892cfed193364eb528a9415f14cd9065943ffafbd414"
     },
     {
       "file": "scripts/moonflower.test.mjs",
@@ -2525,7 +2537,7 @@
     },
     {
       "file": "scripts/package-moonflower.cjs",
-      "sha256": "4e625e668c4b0499a69aee8d1438c90fc5051f807354e05ef0f697158f511800"
+      "sha256": "a68c85aa5117fe6812411ba86d114275c425288054f2fe99a17c273a1d5fd640"
     },
     {
       "file": "scripts/paired-lyrics-export.test.mjs",
@@ -2541,7 +2553,7 @@
     },
     {
       "file": "scripts/phase2-integration.cjs",
-      "sha256": "0aa7cdba7480cba59cc55c49dc9b077a49be78241caf692260be8308d9dcec4c"
+      "sha256": "953df2e335fbfa3e316c147acb6c206c9fb285ef2ac430594be90de02fb062fd"
     },
     {
       "file": "scripts/phase2-renderer-test.mjs",
@@ -2565,7 +2577,7 @@
     },
     {
       "file": "scripts/phase5-renderer-test.mjs",
-      "sha256": "00322fb3d1319b2787423eb4f107e6905898bcfa9157a5d8cd2fb67545609dee"
+      "sha256": "6ea77d21b13841a83ba3eb2b4e3f8af8c617233d78c6610611b76a9644a58120"
     },
     {
       "file": "scripts/phone-copy-integrity.test.mjs",
@@ -2641,7 +2653,7 @@
     },
     {
       "file": "scripts/prepare-native.js",
-      "sha256": "075952dfff52e384838a920ffaa1a1d644308352554c1ab2824069bea2c6e29e"
+      "sha256": "261a5a3385865ebbfee24980309e0983084742f3978eb2142db0d63b80d6b2df"
     },
     {
       "file": "scripts/prepare-release-compliance.py",
@@ -2904,6 +2916,10 @@
       "sha256": "298aadbd855f36288f11c2f4a56a4985cb691eb6d0704874e832705e137ec387"
     },
     {
+      "file": "scripts/verify-moonflower.cjs",
+      "sha256": "e96a423a68b557e984406065d586ea8a7dba9cc97306a4772aba02bfc8159ef3"
+    },
+    {
       "file": "scripts/verify-public-persistence.cjs",
       "sha256": "c246990231ec505d3188187783b32e8982267761df256c98c0e4dc4be63ac95a"
     },
@@ -3093,7 +3109,7 @@
     },
     {
       "file": "src/App.jsx",
-      "sha256": "944dd7ce0bbf4af77f3b06bc759dd102fb3ce7f874d180a370a11f5d908a037e"
+      "sha256": "134d8c10cc903c8bed4f99ddc77616cf1e34c3ad7dabe1e09960de2dae3474b1"
     },
     {
       "file": "src/RenderErrorBoundary.jsx",
@@ -3521,7 +3537,7 @@
     },
     {
       "file": "src/components/MoonPreferences.jsx",
-      "sha256": "e8bdc868e810dad34679756163fa814a467f3871c90b314db72f7be88084c66b"
+      "sha256": "f541f1856d6aacf7fa3f95c6491b9d087464c6cf386f61822107ea0f8924819c"
     },
     {
       "file": "src/components/MoonflowerWelcome.jsx",
@@ -3541,7 +3557,7 @@
     },
     {
       "file": "src/components/Onboarding.jsx",
-      "sha256": "60ed41934df0a436900bf7e97e5ea100f22cab78e9d1b9529ad52abd44dce82f"
+      "sha256": "0d4874e07f3b2d5aa3d3a44aaa76b6ac6a00d464ea89883d9f9f2e371bf36109"
     },
     {
       "file": "src/components/OnlineArtist.jsx",
@@ -3681,7 +3697,7 @@
     },
     {
       "file": "src/components/Sidebar.jsx",
-      "sha256": "921d722801480a18e85de3e4ec7e3fd9901731e1d484f58c916c0aa5816510fc"
+      "sha256": "cccd2cf31afe05e716d659fae1389136ed6ccf6230165fe20e60d1ffa26eee49"
     },
     {
       "file": "src/components/SmartPlaylistModal.jsx",
@@ -3872,6 +3888,10 @@
       "sha256": "3d6738e3a44111dc5442ab88b66b7166f07301bead095467f2f6175c5d4ad4f2"
     },
     {
+      "file": "src/interactionHaptics.mjs",
+      "sha256": "6a4a8c01dc5468377c2c8bf4293e8ada6ab7c566d1da62e23ef6629fc11e6c05"
+    },
+    {
       "file": "src/libraryHelpers.js",
       "sha256": "f67b60a909af8d3b94b06aee7f42c777162ad2a2d7ff625c822fc8d9b46d6a34"
     },
@@ -3945,7 +3965,7 @@
     },
     {
       "file": "src/main.jsx",
-      "sha256": "010dcfb5481e7ac0667952fbbe33b75c1b723725bcf3a4faf56a8708593f1537"
+      "sha256": "11a8282664797b633a7853ec2ab25358d47f25f7f25199c015ce572331f62ba3"
     },
     {
       "file": "src/menuBarState.js",
@@ -4141,7 +4161,7 @@
     },
     {
       "file": "src/qualityQA.js",
-      "sha256": "2d7e55a44afc24f6ca864294293e9317ba2c11137c6c8adfa63c810556c55176"
+      "sha256": "7a688d615ce9269504f114e6db84a69785f9692a9fa675ce9fefe8ddec7edee2"
     },
     {
       "file": "src/queuePrefetch.js",
@@ -4429,7 +4449,7 @@
     },
     {
       "file": "vite.config.mjs",
-      "sha256": "fef30bf3a5dcad59c5f247e12c1d2eacd71c49fded36c49ab03677efa34b89b5"
+      "sha256": "6da7d491c6830886020a4bfca0463c1ad9e6d4ba6601e946e3ea526db5ceab9a"
     }
   ]
 }

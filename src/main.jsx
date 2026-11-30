@@ -1,3 +1,4 @@
+import { installInteractionHaptics } from './interactionHaptics.mjs'
 import {MotionConfig} from 'framer-motion'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
@@ -39,3 +40,5 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<RenderErrorBoundary><LanguageProvider><MotionConfig reducedMotion="user"><App /></MotionConfig></LanguageProvider></RenderErrorBoundary>)
+
+installInteractionHaptics(document, window.electron)

@@ -45,7 +45,7 @@ export default defineConfig({
     }
   },
   server: {
-    watch: { ignored: ['**/release-moonflower/**', '**/dist/**'] },
+    watch: { ignored: ['**/release-moonflower/**', '**/dist/**', '**/build/**', '**/public-export/**', '**/native/**/build/**'] },
     port: 5173,
     proxy: {
       // xfwd: pass the page's own host on, so the server's same-origin check

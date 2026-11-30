@@ -65,7 +65,7 @@ module.exports = ({ app, root, mediaKeys }) => {
         }
         evidence.sourceHashesUnchanged = Object.keys(manifest)
         evidence.ok = true
-      } catch (error) { evidence.error = error.stack || error.message }
+      } catch (error) { evidence.error = error.stack || error.message;fs.writeFileSync(path.join(root,'logs/failure-'+mode+'.png'),(await win.webContents.capturePage()).toPNG()) }
       finish()
     })
   })

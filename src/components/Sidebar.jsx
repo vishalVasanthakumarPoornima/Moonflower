@@ -476,7 +476,7 @@ export default function Sidebar() {
       <div className="sidebar-bottom px-3">
         <EclipseEntry collapsed={collapsed}/>
         <NavItem icon={Settings} label={t('Settings')} collapsed={collapsed} active={isNavItemActive('/settings')} onClick={()=>nav('/settings')}/>
-      <div className="sidebar-account flex-shrink-0">
+      {!api.isElectron && <div className="sidebar-account flex-shrink-0">
         {collapsed ? (
           user ? (
             <button
@@ -548,7 +548,7 @@ export default function Sidebar() {
             <LogIn size={14} /> {t('Sign In / Register')}
           </button>
         )}
-      </div>
+      </div>}
 
       </div>
     </aside>

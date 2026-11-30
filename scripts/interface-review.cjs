@@ -8,6 +8,13 @@ module.exports = async ({win, root, mode}) => {
   const run = code => win.webContents.executeJavaScript(code, true)
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
   const results = []
+  const haptics=require('../electron/native/moonflower-haptics.node')
+  const nativeBefore=haptics.status()
+  if(typeof nativeBefore.detected!=='boolean'||typeof nativeBefore.enabled!=='boolean')throw Error('Native haptic status contract')
+  haptics.enable(false);haptics.pulse()
+  if(haptics.status().enabled)throw Error('Native haptics disable failed')
+  results.push({nativeHaptics:{loaded:true,disabledPulseSafe:true,detected:nativeBefore.detected,physicalOutputVerified:false}})
+
   const panels = visible => run(`import('/src/store/player.js').then(({usePlayerStore:s})=>s.setState({showRightSidebar:${visible}}))`)
   const resize = async (width,height) => {
     win.setMinimumSize(width,height)
@@ -54,7 +61,22 @@ module.exports = async ({win, root, mode}) => {
       await run(`[...document.querySelectorAll('.moon-settings-categories button')].find(b=>b.textContent.trim()===${JSON.stringify(category)}).click()`)
       await sleep(200);await geometry('Settings / '+category,true)
     }
-    await panels(false);await resize(1280,800);await navigate('Library')
+    await panels(false);await resize(1280,800)
+    const nativeClick=async selector=>{
+      const point=await run(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)throw Error('Missing native click target');el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`)
+      win.webContents.sendInputEvent({type:'mouseDown',...point,button:'left',clickCount:1})
+      win.webContents.sendInputEvent({type:'mouseUp',...point,button:'left',clickCount:1})
+      await sleep(300)
+    }
+    await nativeClick('[data-main-navigation] [data-nav-label="Settings"]')
+    await nativeClick('input[placeholder="Search settings"]')
+    for(const keyCode of 'haptic')win.webContents.sendInputEvent({type:'char',keyCode})
+    await sleep(300)
+    if(!await run(`document.querySelector('input[placeholder="Search settings"]').value==='haptic'&&!!document.querySelector('[aria-label="Haptic Feedback"]')`))throw Error('Native settings search interaction')
+    win.webContents.sendInputEvent({type:'keyDown',keyCode:'A',modifiers:['meta']})
+    win.webContents.sendInputEvent({type:'keyDown',keyCode:'Backspace'})
+    results.push({nativeMouseNavigation:true,nativeKeyboardSettingsSearch:true})
+    await navigate('Library')
     await run(`import('/src/panelWidths.jsx').then(m=>m.usePanelWidths.getState().set({freeform:true,left:232}))`);await sleep(200)
     const edge=await run(`(()=>{const r=document.querySelector('[aria-label="Resize the sidebar"]').getBoundingClientRect();return {x:Math.round(r.x+2),y:Math.round(r.y+20)}})()`)
     win.webContents.sendInputEvent({type:'mouseDown',...edge,button:'left',clickCount:1})
@@ -70,7 +92,7 @@ module.exports = async ({win, root, mode}) => {
     await navigate('Settings')
     await run(`[...document.querySelectorAll('.moon-settings-categories button')].find(b=>b.textContent.trim()==='Touch & privacy').click()`);await sleep(300);await capture('privacy-collapsed')
     await run(`[...document.querySelectorAll('.moon-settings-categories button')].find(b=>b.textContent.trim()==='Appearance').click()`);await sleep(200)
-    await run(`document.querySelector('[data-appearance="light"]').click()`);await sleep(200);await capture('appearance-light')
+    await run(`document.querySelector('[data-appearance="light"]').click()`);await sleep(600);await capture('appearance-light')
     await run(`document.querySelector('[data-appearance="dark"]').click()`)
   }
   if(!before){
@@ -89,7 +111,17 @@ module.exports = async ({win, root, mode}) => {
     await run(`document.querySelector('[data-main-navigation] [aria-label="Exit Eclipse"]').click()`)
     await until(()=>!find(),'sidebar stops desktop Eclipse')
     await run(`document.querySelector('[aria-label="Use as desktop background"]').click()`)
-    results.push({eclipseExplicitFullscreen:true,escape:true,desktop:true,sidebarStop:true})
+    for(const termination of ['renderer-crash','destroy']){
+      await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
+      await until(()=>find()?.isSimpleFullScreen()||find()?.isFullScreen(),'repeat fullscreen '+termination)
+      const target=find()
+      if(termination==='renderer-crash')target.webContents.forcefullyCrashRenderer();else target.destroy()
+      await until(()=>!find(),'Eclipse teardown '+termination)
+      await until(()=>run(`document.querySelector('.eclipse-preferences [aria-label="Start Eclipse"]')!==null`),'Eclipse state reset '+termination)
+    }
+    results.push({eclipseExplicitFullscreen:true,escape:true,desktop:true,sidebarStop:true,rendererCrash:true,windowDestroy:true,physicalDockObservation:false})
   }
+  const started=Date.now();await run('window.electron.hapticsStatus()')
+  results.push({resourceSample:{ipcRoundTripMs:Date.now()-started,processes:require('electron').app.getAppMetrics().map(p=>({type:p.type,cpu:p.cpu.percentCPUUsage,workingSetKB:p.memory.workingSetSize}))}})
   return {results,folder}
 }

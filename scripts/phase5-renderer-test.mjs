@@ -8,7 +8,7 @@ export async function show(view){
  else if(view==='lyrics')usePlayerStore.setState({showLyricsFullscreen:true})
  else if(view==='fullscreen')usePlayerStore.setState({showFullscreen:true})
  else if(view==='downloads')useDownloads.setState({panelOpen:true})
- else if(view==='Settings')document.querySelector('[data-tour="settings"]')?.click()
+ else if(view==='Settings')document.querySelector('[data-main-navigation] [data-nav-label="Settings"]')?.click()
  else [...document.querySelectorAll('button')].find(b=>b.textContent.trim()===view)?.click()
  await sleep(view==='fullscreen'?2200:700)
  if(view==='fullscreen'){for(let i=0;i<40;i++){const overlay=document.querySelector('[data-fullscreen-player-overlay]');if(overlay&&Number(getComputedStyle(overlay).opacity)>.99)break;await sleep(100)}}
