@@ -44,7 +44,7 @@ function setup(t){
  t.after(()=>{db.close();if(previous==null)delete process.env.LOKAL_DATA_DIR;else process.env.LOKAL_DATA_DIR=previous})
  if(process.platform!=='win32')assert.equal(fs.statSync(path.join(root,'lokal.db')).mode & 0o777,0o600)
  const old=path.join(root,'original.wav'),fresh=path.join(root,'staged.flac')
- const ffmpeg='/opt/homebrew/bin/ffmpeg'
+ const ffmpeg=process.env.FFMPEG_PATH||'ffmpeg'
  execFileSync(ffmpeg,['-v','error','-f','lavfi','-i','sine=frequency=440:duration=2',old])
  execFileSync(ffmpeg,['-v','error','-i',old,fresh])
  db.prepare('INSERT INTO tracks(id,file_path,file_hash,title,artist,duration,play_count) VALUES(?,?,?,?,?,?,?)').run('chosen',old,'old','Song','Artist',2,17)

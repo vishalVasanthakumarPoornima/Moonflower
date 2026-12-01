@@ -5,7 +5,7 @@
   "files": [
     {
       "file": ".github/workflows/source-checks.yml",
-      "sha256": "c5e502b881bceb5ce29201b730e60a10f3068bea639fdfd0beb2d837c294b60c"
+      "sha256": "fcf55e3dd13ce2b1fffeae2d9f58437ce4ccc1fbbef2c47868cc744b3fb48e6c"
     },
     {
       "file": ".gitignore",
@@ -17,7 +17,7 @@
     },
     {
       "file": "AGENTS.md",
-      "sha256": "54a3e252db9042885a047d607ee5f7a4fafa8a5f6d63b65d3c6fbefc3cf7b6a6"
+      "sha256": "5b445d14bbed4fac76c18eead2a652080b073be3760ff2600bd36b40bfd71d6d"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -2573,7 +2573,7 @@
     },
     {
       "file": "scripts/phase4.test.mjs",
-      "sha256": "d6a9dfbf91dff4e6d2f11c3d316e1ae05028f264d216a84f05b1caf2e2e2aca3"
+      "sha256": "d8a827b6d545f3159c37051bb056f59297000ac54189ed8e2d8f8a32767cbe3f"
     },
     {
       "file": "scripts/phase5-renderer-test.mjs",

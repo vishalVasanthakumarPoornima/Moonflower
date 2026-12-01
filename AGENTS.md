@@ -12,3 +12,5 @@
 - Save test logs/screenshots under ignored sandbox or /private/tmp; summarize evidence concisely. Inspect actual images for layout defects. Distinguish real Electron input from DOM clicks and mocked assertions. Never claim tactile output, physical listening, media keys, crash/kill Dock restoration or external-account login without observation. AppKit pressure detection is session-local; absence of an event means unconfirmed support, not proof of absent hardware.
 
 - Lockfiles must work with default peer resolution. A local global `legacy-peer-deps=true` once hid missing packaging peers. Regenerate locks in a disposable directory without node_modules using `npm install --package-lock-only --ignore-scripts --legacy-peer-deps=false`; inspect pinned-version changes and validate a clean CI install. Never rewrite the working Electron dependency installation just to repair a lockfile.
+
+- Full decoder tests require FFmpeg and FFprobe on PATH (`FFMPEG_PATH` can select the phase-4 fixture encoder). CI provisions the existing audio toolchain; missing tools must fail visibly rather than silently skipping decoder evidence.
