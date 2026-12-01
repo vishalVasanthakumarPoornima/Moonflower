@@ -44,10 +44,17 @@ function draw(now){frame=requestAnimationFrame(draw);if(document.hidden||!native
  $('edge').style.boxShadow=`inset 0 0 ${80+energy*100}px rgba(${rgb},${options.lighting*(.1+energy*.25)})`
 }
 function visibility(){const active=nativeActive&&!document.hidden;window.eclipse.visible(active);if(!active){cancelAnimationFrame(frame);frame=0}else if(!frame){last=0;nextDraw=0;frame=requestAnimationFrame(draw)}}
-window.eclipse.on('active',value=>{nativeActive=!!value;visibility()})
+let visibilityVersion=0
+window.eclipse.on('active',value=>{visibilityVersion++;nativeActive=!!value;visibility()})
+// macOS can coalesce native show/hide notifications. Reconcile with the
+// window itself so a missed show never leaves the animation stopped forever.
+if(window.eclipse.visibilityState)setInterval(()=>{
+ const version=++visibilityVersion
+ window.eclipse.visibilityState().then(value=>{if(version!==visibilityVersion)return;if(nativeActive!==!!value){nativeActive=!!value;visibility()}}).catch(()=>{})
+},1000)
 document.addEventListener('visibilitychange',visibility)
 window.addEventListener('resize',()=>{dirty=true});
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(idleTimer);canvas.width=canvas.height=0})
 // Read-only counters for integration/performance observations, never audio simulation.
-window.eclipseMetrics=()=>({frames,visible:nativeActive&&!document.hidden,fpsLimit:options.fps,quality:options.quality,palette:palette.slice(),artwork:$('sleeve').classList.contains('has-art'),artScheme:(state.track?.art||'').split(':')[0],frameTimes:frameTimes.slice(),analysis:state.analysis,bands:state.bands,playing:state.playing,position:state.position,track:state.track?.id,preset:localPreset||options.preset,reduced:options.reducedMotion,lyrics:$('line').textContent,canvasPixels:canvas.width*canvas.height})
+window.eclipseMetrics=()=>({frames,nativeActive,documentHidden:document.hidden,visible:nativeActive&&!document.hidden,fpsLimit:options.fps,quality:options.quality,palette:palette.slice(),artwork:$('sleeve').classList.contains('has-art'),artScheme:(state.track?.art||'').split(':')[0],frameTimes:frameTimes.slice(),analysis:state.analysis,bands:state.bands,playing:state.playing,position:state.position,track:state.track?.id,preset:localPreset||options.preset,reduced:options.reducedMotion,lyrics:$('line').textContent,canvasPixels:canvas.width*canvas.height})
 wake()

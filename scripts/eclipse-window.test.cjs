@@ -14,6 +14,8 @@ test('Eclipse native visibility reports hide/resume; foreign IPC cannot control 
       this.webContents = Object.assign(new EventEmitter(), {send: (name, value) => packets.push([name, value]), setWindowOpenHandler() {}})
     }
     isDestroyed() { return this.destroyed }
+    isVisible() { return true }
+    isMinimized() { return false }
     async loadFile() {}
     isSimpleFullScreen() { return false }
     setSimpleFullScreen() {}
@@ -38,6 +40,8 @@ test('Eclipse native visibility reports hide/resume; foreign IPC cannot control 
   assert.equal(windows.length, 0)
   assert.equal(await handles.get('eclipse:open')({sender: owner}, {}), true)
   const window = windows[0]
+  assert.equal(handles.get('eclipse:visibilityState')({sender:{}}),false)
+  assert.equal(handles.get('eclipse:visibilityState')({sender:window.webContents}),true)
   for (const [event, expected] of [['show', true], ['hide', false], ['show', true], ['minimize', false], ['restore', true]]) {
     window.emit(event)
     assert.deepEqual(packets.at(-1), ['eclipse:active', expected])
@@ -124,4 +128,15 @@ test('macOS Eclipse restores saved presentation before every teardown and replac
   assert.equal(presentation, 64, 'desktop window must not change presentation')
   assert.equal(windows.at(-1).options.type, 'desktop')
   handles.get('eclipse:close')({sender: owner})
+})
+
+test('Eclipse reconciles a missed native show and ignores stale visibility replies',async()=>{
+ const handlers=new Map(),events=new Map(),scheduled=new Set();let timer,resolveNative,sequence=0
+ const element={getContext:()=>({}),classList:{remove(){}},style:{}}
+ const document={hidden:false,getElementById:()=>element,addEventListener:(key,fn)=>events.set(key,fn),body:{classList:{remove(){}}}}
+ const window={eclipse:{on:(key,fn)=>handlers.set(key,fn),visible(){},visibilityState:()=>new Promise(resolve=>{resolveNative=resolve})},addEventListener(){}}
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../electron/eclipse/renderer.js'),'utf8'),{document,window,EclipseModel:require('../electron/eclipse/model.cjs'),requestAnimationFrame:()=>{scheduled.add(++sequence);return sequence},cancelAnimationFrame:id=>scheduled.delete(id),setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{timer=fn}})
+ handlers.get('active')(false);assert.equal(scheduled.size,0)
+ timer();resolveNative(true);await Promise.resolve();assert.equal(scheduled.size,1,'current native window state restarts the loop without a show event')
+ timer();handlers.get('active')(false);resolveNative(true);await Promise.resolve();assert.equal(scheduled.size,0,'older query cannot undo a newer native hide')
 })

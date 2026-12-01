@@ -101,6 +101,13 @@ module.exports = async ({win, root, mode}) => {
     const until=async(fn,label)=>{for(let i=0;i<160;i++){if(await fn())return;await sleep(50)}throw Error(label)}
     await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
     await until(()=>find()?.isSimpleFullScreen()||find()?.isFullScreen(),'explicit Eclipse start opens fullscreen')
+    for(let i=0;i<3;i++){
+      const scene=find();scene.hide()
+      await until(()=>scene.webContents.executeJavaScript('!window.eclipseMetrics().visible'),'hidden scene stops')
+      scene.show();scene.focus()
+      await until(()=>scene.webContents.executeJavaScript('window.eclipseMetrics().visible'),'shown scene resumes')
+    }
+    results.push({nativeHideShowCycles:3})
     find().webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'})
     await until(()=>!find(),'Escape closes Eclipse')
     await until(()=>run(`document.querySelector('.eclipse-preferences [aria-label="Start Eclipse"]')!==null`),'Eclipse button resets')

@@ -645,15 +645,15 @@
     },
     {
       "file": "electron/eclipse/preload.cjs",
-      "sha256": "c22b66400f3976b6205e500cb6f1e9bb8aa3a7a75b9fe109db4e6efcf6a7d8d9"
+      "sha256": "a170234c98fe3ff6404dc6fcb95dd55f7fc37b83486046879a261ec58781d6f5"
     },
     {
       "file": "electron/eclipse/renderer.js",
-      "sha256": "cf5746a0e10c57317e7a0df0eaa76255034468549e6a052ed19d750ac5ea35da"
+      "sha256": "ff0cf4958dedb0b630f2fdbe6615c711e66fea61a9eaa0933a74bb54e2466495"
     },
     {
       "file": "electron/eclipse/service.cjs",
-      "sha256": "0e950abf9182dd98fc415aa26f4245c5ef876b86dd3da746661c99251f9923ff"
+      "sha256": "d995f54e5e55afa160c704c167d6e5c96fe78b0d6ea4cb4291eaad19e3e24bce"
     },
     {
       "file": "electron/eclipse/style.css",
@@ -2057,7 +2057,7 @@
     },
     {
       "file": "scripts/eclipse-window.test.cjs",
-      "sha256": "568752fed9b65d8f4ffac4c93cf425ddac0abe8f9f467b4a2a27477a537de53d"
+      "sha256": "025c1555614ba81e0a21c400ebc20a0a44ae1203fb49d7a3848a26b5f9940ada"
     },
     {
       "file": "scripts/eclipse.test.cjs",
@@ -2229,7 +2229,7 @@
     },
     {
       "file": "scripts/interface-review.cjs",
-      "sha256": "c39a879bef10fb76c42e8e1a7b4d165e2e0ff70c3cdca6e93ab7c8a5f42b52d8"
+      "sha256": "9df2d0792207d113c69e362011bef4101c156b88b6783b0da7ad2c89501d71b1"
     },
     {
       "file": "scripts/isolated-media-keys.cjs",

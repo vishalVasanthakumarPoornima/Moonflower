@@ -34,6 +34,7 @@ function register(ipcMain,getMain){
   if(desktop){next.setIgnoreMouseEvents(true);next.showInactive()}else {if(process.platform==='darwin')next.setSimpleFullScreen(true);else next.setFullScreen(true);next.show();next.focus()}
   send('eclipse:visibility',true);return true
  })
+ ipcMain.handle('eclipse:visibilityState',e=>e.sender===window?.webContents&&!window.isDestroyed()&&window.isVisible()&&!window.isMinimized())
  ipcMain.handle('eclipse:close',e=>{if(authorized(e))close()})
  ipcMain.on('eclipse:frame',(e,frame)=>{if(!authorized(e)||!window||window.isDestroyed()||Date.now()-last<12)return;last=Date.now();window.webContents.send('eclipse:frame',frame)})
  ipcMain.on('eclipse:command',(e,command)=>{if(e.sender!==window?.webContents)return;if(command?.action==='close')close();else if(['togglePlay','prev','next','seek','preset'].includes(command?.action))send('eclipse:command',command)})
