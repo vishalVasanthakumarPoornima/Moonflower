@@ -5,7 +5,7 @@
   "files": [
     {
       "file": ".github/workflows/source-checks.yml",
-      "sha256": "43c5b63f04b44ee99710801d121257490a9e9c09ce13c1e93bc5652b60eb579e"
+      "sha256": "c5e502b881bceb5ce29201b730e60a10f3068bea639fdfd0beb2d837c294b60c"
     },
     {
       "file": ".gitignore",
@@ -17,7 +17,7 @@
     },
     {
       "file": "AGENTS.md",
-      "sha256": "7b74402417d08252fd3af2b1a59dc54d37eb40acfa224795fa8e2b7fd6c29b9e"
+      "sha256": "54a3e252db9042885a047d607ee5f7a4fafa8a5f6d63b65d3c6fbefc3cf7b6a6"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1521,7 +1521,7 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "bb438ec826861174097f29f595ca40ab56e5b95dff956b4c278869d4dbe84ffa"
+      "sha256": "98490da80fca4f3f7baa18102d9669802af76bdf915157ccb1a8d679e33dacea"
     },
     {
       "file": "package.json",
