@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react'
-import { readEclipse,saveEclipse } from '../eclipse/preferences'
+import { eclipsePreferencesChanged,readEclipse,saveEclipse } from '../eclipse/preferences'
 import { EclipseLaunchButton } from './EclipseEntry'
 import WorkspaceHeading from './WorkspaceHeading'
 const groups=[
@@ -13,9 +13,14 @@ const groups=[
 export default function EclipseSettings(){
   const [value,setValue]=useState(readEclipse),[displays,setDisplays]=useState([]),[note,setNote]=useState('Changes apply the next time you start Eclipse.')
   useEffect(()=>{let live=true;window.electron?.eclipseEnvironment?.().then(v=>{if(live)setDisplays(v?.displays||[])}).catch(()=>{});return()=>{live=false}},[])
+  useEffect(()=>{
+    const refresh=()=>setValue(readEclipse())
+    window.addEventListener(eclipsePreferencesChanged,refresh)
+    return()=>window.removeEventListener(eclipsePreferencesChanged,refresh)
+  },[])
   const update=(key,v)=>{
     const next={...readEclipse(),[key]:v}
-    try{saveEclipse(next);setValue(next);setNote('Saved on this Mac. Changes apply the next time you start Eclipse.');if(key==='enabled'&&!v)import('../eclipse/controller').then(engine=>engine.closeEclipse()).catch(()=>{})}
+    try{saveEclipse(next);setNote('Saved on this Mac. Changes apply the next time you start Eclipse.');if(key==='enabled'&&!v)import('../eclipse/controller').then(engine=>engine.closeEclipse()).catch(()=>{})}
     catch{setNote('Could not save. Please try the change again.')}
   }
   return <div className="eclipse-preferences page-canvas" data-eclipse-settings>

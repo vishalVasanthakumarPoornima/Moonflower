@@ -3,7 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('no
 const root=path.resolve(__dirname,'..'),mode=process.argv[2]||'fast'
 function run(args,env={}){execFileSync(process.execPath,args,{cwd:root,stdio:'inherit',env:{...process.env,...env}})}
 const files=fs.readdirSync(path.join(root,'scripts')).filter(f=>/\.test\.(mjs|cjs)$/.test(f)).map(f=>'scripts/'+f).sort()
-if(!['fast','focused','full','release'].includes(mode))throw Error('Usage: node scripts/verify-moonflower.cjs fast|focused [test paths...]|full|release')
+const dmg = mode === 'release' && process.argv.includes('--dmg')
+if(!['fast','focused','full','release'].includes(mode))throw Error('Usage: node scripts/verify-moonflower.cjs fast|focused [test paths...]|full|release [--dmg]')
 if(mode==='focused'){
  const selected=process.argv.slice(3);if(!selected.length||selected.some(f=>!files.includes(f)))throw Error('Provide existing scripts/*.test.mjs or .cjs paths')
  run(['--test',...selected]);return
@@ -23,8 +24,13 @@ if(mode==='release'){
  if(process.platform!=='darwin')throw Error('Release interaction checks require macOS')
  run(['scripts/build-haptics.cjs'])
  for(const test of ['all','beta','interface','interface-restart'])run(['scripts/launch-isolated.cjs','--outer-sandbox-only','--test='+test])
- run(['scripts/package-moonflower.cjs','--app-only'])
- run(['scripts/launch-moonflower.cjs','--standalone','--smoke'])
- run(['scripts/launch-moonflower.cjs','--standalone','--smoke','--boot-only'])
+ run(['scripts/package-moonflower.cjs', ...(dmg ? [] : ['--app-only'])])
+ const packaged = ['scripts/launch-moonflower.cjs','--standalone','--smoke']
+ if (dmg) {
+  run(['scripts/verify-moonflower-image.cjs'])
+  packaged.push('--from-dmg')
+ }
+ run([...packaged, ...(dmg ? ['--fresh-profile','--soak'] : [])])
+ run([...packaged,'--boot-only'])
  console.log('Review fresh JSON receipts and screenshots. Physical sound/haptics and forced-termination Dock checks require manual acceptance. No DMG published.')
 }

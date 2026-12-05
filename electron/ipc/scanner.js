@@ -747,6 +747,31 @@ function addArtistFallback(db, artist) {
   return { ...artist, image_path: firstTrack?.artwork_path || null }
 }
 
+function getAllArtists(db) {
+  // Each artist/track pair is unique. Exclude missing playlist tracks before
+  // counting, and resolve fallback artwork in the same SQLite statement.
+  const rows = db.prepare(`
+    SELECT a.*, COUNT(*) AS track_count,
+      CASE WHEN COALESCE(a.image_path, '') = '' THEN (
+        SELECT cover.artwork_path
+        FROM artist_track_links cover_link
+        JOIN tracks cover ON cover.id = cover_link.track_id
+        WHERE cover_link.artist_id = a.id
+          AND cover.file_path NOT LIKE 'ghost://%' AND cover.artwork_path IS NOT NULL
+        ORDER BY cover.play_count DESC LIMIT 1
+      ) END AS fallback_artwork
+    FROM artists a
+    JOIN artist_track_links atl ON atl.artist_id = a.id
+    JOIN tracks t ON t.id = atl.track_id AND t.file_path NOT LIKE 'ghost://%'
+    GROUP BY a.id
+    ORDER BY a.name
+  `).all()
+  return rows.map(({ fallback_artwork, ...artist }) => ({
+    ...artist,
+    image_path: artist.image_path || fallback_artwork || null,
+  }))
+}
+
 const { searchLyricsEntries } = require('../lyrics/librarySearch')
 
 /**
@@ -1488,11 +1513,7 @@ function registerScannerHandlers(ipcMain) {
   })
   ipcMain.handle('tracks:reportError', (_, trackId, message) => { try { return require('../trackErrors').recordTrackError(getDB(), trackId, message) } catch { return false } })
   ipcMain.handle('tracks:clearError', (_, trackId) => { try { return require('../trackErrors').clearTrackError(getDB(), trackId) } catch { return false } })
-  ipcMain.handle('scanner:getArtists', () => {
-    const db = getDB()
-    const artists = db.prepare(`SELECT a.*, COUNT(DISTINCT atl.track_id) as track_count FROM artists a LEFT JOIN artist_track_links atl ON atl.artist_id = a.id LEFT JOIN tracks t ON t.id = atl.track_id AND t.file_path NOT LIKE 'ghost://%' GROUP BY a.id HAVING COUNT(DISTINCT t.id) > 0 ORDER BY a.name`).all()
-    return artists.map(artist => addArtistFallback(db, artist))
-  })
+  ipcMain.handle('scanner:getArtists', () => getAllArtists(getDB()))
   ipcMain.handle('scanner:getArtistsPage', (_, opts = {}) => {
     const db = getDB()
     return getArtistsPage(db, opts)

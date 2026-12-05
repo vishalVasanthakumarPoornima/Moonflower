@@ -2,6 +2,7 @@ import {usePlayerStore} from '../store/player'
 import {api} from '../api'
 import {trackFullArtURL} from '../onlineTracks'
 import {getAnalyser} from '../visualizers/audio'
+import {readEclipse,saveEclipse} from './preferences'
 let stop=null,opening=false
 export function eclipseActive(){return !!stop}
 export async function openEclipse(options) {
@@ -10,19 +11,24 @@ export async function openEclipse(options) {
 async function activate(options) {
  stop?.();const bridge=window.electron;if(!bridge?.eclipseOpen)return false
  await bridge.eclipseClose();
- let live=true,visible=true,timer,analyser,source,bytes,lastTrack,lyrics=null,art=null,sequence=0,previousBass=0,smoothed={bass:0,mid:0,high:0},lastTime=-1,sentLyrics,sentTrack,sentOptions
+ let live=true,visible=true,ready=false,timer,analyser,source,bytes,lastTrack,lyrics=null,art=null,sequence=0,previousBass=0,smoothed={bass:0,mid:0,high:0},lastTime=-1,sentLyrics,sentTrack,sentOptions
  let power=await bridge.eclipseEnvironment();const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const cleanups=[]
  stop=()=>{live=false;clearTimeout(timer);cleanups.forEach(fn=>fn?.());if(source&&analyser)try{source.disconnect(analyser)}catch{};analyser?.disconnect();stop=null;window.dispatchEvent(new CustomEvent('moonflower:eclipse-state',{detail:false}))}
- cleanups.push(bridge.onEclipse('closed',()=>stop?.()),bridge.onEclipse('visibility',value=>{visible=value}),bridge.onEclipse('power',value=>{power=value}),bridge.onEclipse('command',c=>{const state=usePlayerStore.getState();if(c.action==='preset'&&['orbit','theater','fusion'].includes(c.value)){options.preset=c.value;try{const saved=JSON.parse(localStorage.getItem('moonflower-eclipse')||'{}');localStorage.setItem('moonflower-eclipse',JSON.stringify({...saved,preset:c.value}))}catch{};return}if(c.action==='seek'&&Number.isFinite(c.value))state.setProgressWithAudioUpdate(Math.max(0,Math.min(state.duration||state.currentTrack?.duration||0,c.value)));else if(['togglePlay','next','prev'].includes(c.action))state[c.action]()}))
+ const setVisibility=value=>{
+  if(visible===value)return
+  visible=value
+  clearTimeout(timer)
+  if(visible&&ready)tick()
+ }
+ cleanups.push(bridge.onEclipse('closed',()=>stop?.()),bridge.onEclipse('visibility',setVisibility),bridge.onEclipse('power',value=>{power=value}),bridge.onEclipse('command',c=>{const state=usePlayerStore.getState();if(c.action==='preset'&&['orbit','theater','fusion'].includes(c.value)){options.preset=c.value;try{saveEclipse({...readEclipse(),preset:c.value})}catch{};return}if(c.action==='seek'&&Number.isFinite(c.value))state.setProgressWithAudioUpdate(Math.max(0,Math.min(state.duration||state.currentTrack?.duration||0,c.value)));else if(['togglePlay','next','prev'].includes(c.action))state[c.action]()}))
  const refresh=()=>{lastTrack=undefined};window.addEventListener('lokal:lyrics-changed',refresh);cleanups.push(()=>window.removeEventListener('lokal:lyrics-changed',refresh))
- const opened=await bridge.eclipseOpen(options).catch(()=>false);if(!opened){stop?.();return false}
+ const opened=await bridge.eclipseOpen(options).catch(()=>false);if(!opened||!live){stop?.();return false}
  window.dispatchEvent(new CustomEvent('moonflower:eclipse-state',{detail:true}))
- const tick=()=>{
-  if(!live)return
+ function tick(){
+  if(!live||!visible)return
   const constrained=options.batterySaver&&(power?.battery||['serious','critical'].includes(power?.thermal))
   const fps=constrained?30:options.fps;timer=setTimeout(tick,usePlayerStore.getState().isPlaying?1000/fps:150)
-  if(!visible)return
   const s=usePlayerStore.getState(),track=s.currentTrack
   art=trackFullArtURL(track)
   if(track?.id!==lastTrack){lastTrack=track?.id;lyrics=null;art=trackFullArtURL(track);const seq=++sequence;if(track)api.getLyrics(track.id,track.title,track.artist,track.album,track.duration,track.file_path).then(value=>{if(live&&seq===sequence)lyrics=value}).catch(()=>{})}
@@ -40,6 +46,7 @@ async function activate(options) {
   const metadata={};if(lyrics!==sentLyrics){metadata.lyrics=lyrics;sentLyrics=lyrics}if(trackKey!==sentTrack){metadata.track=track?{id:track.id,title:track.title,artist:track.artist,art}:null;sentTrack=trackKey}if(optionKey!==sentOptions){metadata.options=visualOptions;sentOptions=optionKey}
   bridge.eclipseFrame({...metadata,playing,position,duration:s.duration||track?.duration||0,spectrum,bands:smoothed,transient,analysis:!!analyser&&playing})
  }
+ ready=true
  tick();return true
 }
 export async function closeEclipse(){await window.electron?.eclipseClose();stop?.()}

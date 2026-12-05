@@ -11,8 +11,9 @@ module.exports = async ({win, root, mode}) => {
   const haptics=require('../electron/native/moonflower-haptics.node')
   const nativeBefore=haptics.status()
   if(typeof nativeBefore.detected!=='boolean'||typeof nativeBefore.enabled!=='boolean')throw Error('Native haptic status contract')
-  haptics.enable(false);haptics.pulse()
-  if(haptics.status().enabled)throw Error('Native haptics disable failed')
+  haptics.enable(false)
+  if(haptics.pulse()!==false||haptics.status().enabled)throw Error('Native haptics disable failed')
+  haptics.enable(nativeBefore.enabled)
   results.push({nativeHaptics:{loaded:true,disabledPulseSafe:true,detected:nativeBefore.detected,physicalOutputVerified:false}})
 
   const panels = visible => run(`import('/src/store/player.js').then(({usePlayerStore:s})=>s.setState({showRightSidebar:${visible}}))`)
@@ -28,6 +29,14 @@ module.exports = async ({win, root, mode}) => {
     await sleep(100)
   }
   const capture = async name => fs.writeFileSync(path.join(folder,name+'.png'), (await win.webContents.capturePage()).toPNG())
+  const inventory = section => run(`[...document.querySelectorAll('main button,main input,main select,main summary,main a[href],main [role="switch"],main [role="slider"]')]
+    .filter(control=>control.getClientRects().length)
+    .map(control=>({
+      section:${JSON.stringify(section)},
+      kind:control.getAttribute('role')||control.type||control.localName,
+      name:(control.getAttribute('aria-label')||control.title||control.labels?.[0]?.textContent||control.textContent||control.placeholder||'').trim(),
+      disabled:!!control.disabled||control.getAttribute('aria-disabled')==='true',
+    }))`)
   const geometry = async (view,inspector=false) => {
     const value = await run(`(()=>{const main=document.querySelector('main'),sidebar=document.querySelector('[data-moon-collection]');return {
       view:${JSON.stringify(view)},inspector:${inspector},width:innerWidth,height:innerHeight,mainWidth:main.clientWidth,sidebarWidth:sidebar.clientWidth,
@@ -57,13 +66,26 @@ module.exports = async ({win, root, mode}) => {
       await navigate(view);await capture(`${view.toLowerCase()}-inspector-960`);await geometry(view,true)
     }
     // Exercise all general categories at the narrowest remaining page width.
-    for(const category of ['Library','Appearance','Integrations','Touch & privacy','Storage & data','About']){
+    const controls = []
+    for(const category of ['Playback','Library','Addons','Appearance','Integrations','Touch & privacy','Storage & data','About']){
       await run(`[...document.querySelectorAll('.moon-settings-categories button')].find(b=>b.textContent.trim()===${JSON.stringify(category)}).click()`)
-      await sleep(200);await geometry('Settings / '+category,true)
+      await sleep(200)
+      await geometry('Settings / '+category,true)
+      controls.push(...await inventory(category))
     }
+    await navigate('Eclipse')
+    controls.push(...await inventory('Eclipse'))
+    fs.writeFileSync(path.join(folder,`controls-${mode}.json`),JSON.stringify(controls,null,2))
+    const unlabeled = controls.filter(control => !control.name)
+    if (unlabeled.length) throw Error('Rendered controls without a name: '+JSON.stringify(unlabeled))
     await panels(false);await resize(1280,800)
     const nativeClick=async selector=>{
-      const point=await run(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)throw Error('Missing native click target');el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`)
+      let point
+      for(let attempt=0;attempt<60&&!point;attempt++){
+        point=await run(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el||el.disabled)return null;el.scrollIntoView({block:'center',behavior:'instant'});const r=el.getBoundingClientRect(),x=Math.round(r.x+r.width/2),y=Math.round(r.y+r.height/2);return el.contains(document.elementFromPoint(x,y))?{x,y}:null})()`)
+        if(!point)await sleep(50)
+      }
+      if(!point)throw Error('Native click target unavailable: '+selector)
       win.webContents.sendInputEvent({type:'mouseDown',...point,button:'left',clickCount:1})
       win.webContents.sendInputEvent({type:'mouseUp',...point,button:'left',clickCount:1})
       await sleep(300)
@@ -73,6 +95,24 @@ module.exports = async ({win, root, mode}) => {
     for(const keyCode of 'haptic')win.webContents.sendInputEvent({type:'char',keyCode})
     await sleep(300)
     if(!await run(`document.querySelector('input[placeholder="Search settings"]').value==='haptic'&&!!document.querySelector('[aria-label="Haptic Feedback"]')`))throw Error('Native settings search interaction')
+    const feedback = '[aria-label="Haptic Feedback"]'
+    const initialFeedback = await run('window.electron.hapticsStatus()')
+    if (!initialFeedback.available) throw Error('Packaged native feedback bridge unavailable')
+    if (mode==='interface-restart' && !initialFeedback.preference) throw Error('Haptic opt-in did not survive process restart')
+    await nativeClick(feedback)
+    const changedFeedback = await run('window.electron.hapticsStatus()')
+    if (changedFeedback.preference === initialFeedback.preference ||
+        await run(`document.querySelector('${feedback}').checked`) !== changedFeedback.preference) {
+      throw Error('Native Haptic Feedback click did not update the saved preference and checkbox')
+    }
+    await nativeClick(feedback)
+    if ((await run('window.electron.hapticsStatus()')).preference !== initialFeedback.preference) {
+      throw Error('Second Haptic Feedback click did not restore the preference')
+    }
+    const retainOptIn = mode === 'interface'
+    if (initialFeedback.preference !== retainOptIn) await nativeClick(feedback)
+    if ((await run('window.electron.hapticsStatus()')).preference !== retainOptIn) throw Error('Haptic restart fixture was not saved')
+    results.push({nativeHapticToggle:true, restartOptIn:mode==='interface-restart', hardwareDetected:changedFeedback.detected})
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'A',modifiers:['meta']})
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'Backspace'})
     results.push({nativeMouseNavigation:true,nativeKeyboardSettingsSearch:true})
@@ -100,7 +140,11 @@ module.exports = async ({win, root, mode}) => {
     const find=()=>require('electron').BrowserWindow.getAllWindows().find(w=>w!==win&&w.webContents.getURL().includes('/eclipse/index.html'))
     const until=async(fn,label)=>{for(let i=0;i<160;i++){if(await fn())return;await sleep(50)}throw Error(label)}
     await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
-    await until(()=>find()?.isSimpleFullScreen()||find()?.isFullScreen(),'explicit Eclipse start opens fullscreen')
+    await until(()=>find()?.isFullScreen(),'explicit Eclipse start opens fullscreen')
+    const previousPreset = await run(`document.querySelector('[aria-label="Eclipse preset"]').value`)
+    const nextPreset = previousPreset === 'fusion' ? 'orbit' : 'fusion'
+    await find().webContents.executeJavaScript(`const presetSelect=document.getElementById('preset');presetSelect.value=${JSON.stringify(nextPreset)};presetSelect.dispatchEvent(new Event('change'))`)
+    await until(()=>run(`document.querySelector('[aria-label="Eclipse preset"]').value===${JSON.stringify(nextPreset)}`),'live preset updates the open Settings page')
     for(let i=0;i<3;i++){
       const scene=find();scene.hide()
       await until(()=>scene.webContents.executeJavaScript('!window.eclipseMetrics().visible'),'hidden scene stops')
@@ -114,13 +158,13 @@ module.exports = async ({win, root, mode}) => {
     await run(`document.querySelector('[aria-label="Use as desktop background"]').click()`)
     await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
     await until(()=>find()?.isVisible(),'explicit desktop start opens window')
-    if(find().isSimpleFullScreen()||find().isFullScreen())throw Error('Desktop became fullscreen')
+    if(find().isFullScreen())throw Error('Desktop became fullscreen')
     await run(`document.querySelector('[data-main-navigation] [aria-label="Exit Eclipse"]').click()`)
     await until(()=>!find(),'sidebar stops desktop Eclipse')
     await run(`document.querySelector('[aria-label="Use as desktop background"]').click()`)
     for(const termination of ['renderer-crash','destroy']){
       await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
-      await until(()=>find()?.isSimpleFullScreen()||find()?.isFullScreen(),'repeat fullscreen '+termination)
+      await until(()=>find()?.isFullScreen(),'repeat fullscreen '+termination)
       const target=find()
       if(termination==='renderer-crash')target.webContents.forcefullyCrashRenderer();else target.destroy()
       await until(()=>!find(),'Eclipse teardown '+termination)

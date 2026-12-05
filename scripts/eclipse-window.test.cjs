@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 
-test('Eclipse native visibility reports hide/resume; foreign IPC cannot control it', async () => {
+test('Eclipse reports native visibility and retains metadata when dropping extra frames', async () => {
   const handles = new Map(), listeners = new Map(), windows = []
   const owner = Object.assign(new EventEmitter(), {isDestroyed: () => false, send() {}})
   class Window extends EventEmitter {
@@ -17,8 +17,7 @@ test('Eclipse native visibility reports hide/resume; foreign IPC cannot control 
     isVisible() { return true }
     isMinimized() { return false }
     async loadFile() {}
-    isSimpleFullScreen() { return false }
-    setSimpleFullScreen() {}
+    isFullScreen() { return false }
     setFullScreen() {}
     show() { this.emit('show') }
     focus() {}
@@ -31,9 +30,10 @@ test('Eclipse native visibility reports hide/resume; foreign IPC cannot control 
     app: new EventEmitter()
   }
   const module = {exports: {}}
+  let now = 100
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../electron/eclipse/service.cjs'), 'utf8'), {
     require: name => name === 'electron' ? electron : name === './model.cjs' ? require('../electron/eclipse/model.cjs') : require(name),
-    module, __dirname: path.join(__dirname, '../electron/eclipse'), process
+    module, __dirname: path.join(__dirname, '../electron/eclipse'), process, setTimeout, clearTimeout, Date: {now: () => now}
   })
   module.exports.register({handle: (key, fn) => handles.set(key, fn), on: (key, fn) => listeners.set(key, fn)}, () => ({webContents: owner, getBounds: () => ({})}))
   assert.equal(await handles.get('eclipse:open')({sender: {}}, {}), false)
@@ -42,6 +42,21 @@ test('Eclipse native visibility reports hide/resume; foreign IPC cannot control 
   const window = windows[0]
   assert.equal(handles.get('eclipse:visibilityState')({sender:{}}),false)
   assert.equal(handles.get('eclipse:visibilityState')({sender:window.webContents}),true)
+  const frame = listeners.get('eclipse:frame')
+  const forwarded = () => packets.filter(([channel])=>channel==='eclipse:frame').map(([,value])=>JSON.parse(JSON.stringify(value)))
+  frame({sender:owner},{position:1})
+  now+=5
+  frame({sender:owner},{lyrics:{type:'synced'},position:2})
+  frame({sender:owner},{track:{id:'new-track'},position:2.1})
+  assert.deepEqual(forwarded(),[{position:1}])
+  now+=12
+  frame({sender:owner},{position:2.2})
+  assert.deepEqual(forwarded().at(-1),{lyrics:{type:'synced'},track:{id:'new-track'},position:2.2})
+  now+=5
+  frame({sender:owner},{lyrics:null,position:2.3})
+  now+=12
+  frame({sender:owner},{position:2.4})
+  assert.deepEqual(forwarded().at(-1),{lyrics:null,position:2.4})
   for (const [event, expected] of [['show', true], ['hide', false], ['show', true], ['minimize', false], ['restore', true]]) {
     window.emit(event)
     assert.deepEqual(packets.at(-1), ['eclipse:active', expected])
@@ -78,9 +93,8 @@ test('Eclipse renderer cancels hidden animation and restarts after native and do
   assert.deepEqual(reports, [true, false, false, true])
 })
 
-test('macOS Eclipse restores saved presentation before every teardown and replacement', async () => {
+test('macOS Eclipse uses native fullscreen and cleans up every teardown and replacement', async () => {
   const handles = new Map(), listeners = new Map(), windows = []
-  let presentation = 64
   const owner = Object.assign(new EventEmitter(), {isDestroyed: () => false, send() {}})
   class Window extends EventEmitter {
     constructor(options) {
@@ -89,16 +103,19 @@ test('macOS Eclipse restores saved presentation before every teardown and replac
     }
     isDestroyed() { return !!this.destroyed }
     async loadFile() {}
-    isSimpleFullScreen() { return !!this.full }
-    setSimpleFullScreen(flag) {
-      if (flag) { this.saved = presentation; presentation = 3 }
-      else presentation = this.saved
+    setSimpleFullScreen() { assert.fail('App-owned presentation flags must not be used') }
+    isFullScreen() { return !!this.full }
+    setFullScreen(flag) {
       this.full = flag
+      if (!flag) this.emit('leave-full-screen')
     }
     show() {} focus() {} setIgnoreMouseEvents() {} showInactive() {}
-    close() { this.emit('close'); this.destroy() }
+    close() {
+      let prevented = false
+      this.emit('close', { preventDefault: () => { prevented = true } })
+      if (!prevented) this.destroy()
+    }
     destroy() {
-      assert.equal(this.full || false, false, 'fullscreen must exit before native destruction')
       this.destroyed = true; this.emit('closed')
     }
   }
@@ -107,7 +124,7 @@ test('macOS Eclipse restores saved presentation before every teardown and replac
   const electron = {BrowserWindow: Window, screen, app, powerMonitor: Object.assign(new EventEmitter(), {isOnBatteryPower: () => false})}
   const module = {exports: {}}
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../electron/eclipse/service.cjs'), 'utf8'), {
-    module, __dirname, process: {platform: 'darwin'},
+    module, __dirname, process: {platform: 'darwin'}, setTimeout, clearTimeout,
     require: name => name === 'electron' ? electron : name === './model.cjs' ? require('../electron/eclipse/model.cjs') : require(name)
   })
   module.exports.register({handle: (key, fn) => handles.set(key, fn), on: (key, fn) => listeners.set(key, fn)}, () => ({webContents: owner, getBounds: () => ({})}))
@@ -117,17 +134,18 @@ test('macOS Eclipse restores saved presentation before every teardown and replac
     else screen.getAllDisplays = () => [{id: 1, bounds: {}}]
     if (!screen.getAllDisplays().length) { screen.getAllDisplays = () => [{id: 1, bounds: {}}]; await open(); screen.getAllDisplays = () => [] }
     else await open()
-    assert.equal(presentation, 3)
-    exit()
-    assert.equal(presentation, 64)
+    const window = windows.at(-1)
+    assert.equal(window.full, true)
+    await exit()
+    assert.equal(window.destroyed, true)
     assert.equal(owner.listenerCount('destroyed'), 0)
   }
   screen.getAllDisplays = () => [{id: 1, bounds: {}}]
   for (let i = 0; i < 10; i++) await open()
   await open({desktop: true})
-  assert.equal(presentation, 64, 'desktop window must not change presentation')
+  assert.equal(windows.at(-1).full, undefined, 'desktop window stays windowed')
   assert.equal(windows.at(-1).options.type, 'desktop')
-  handles.get('eclipse:close')({sender: owner})
+  await handles.get('eclipse:close')({sender: owner})
 })
 
 test('Eclipse reconciles a missed native show and ignores stale visibility replies',async()=>{

@@ -1,14 +1,22 @@
 // Run the built app without installing, registering URLs or using personal data.
 const fs=require('node:fs'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process')
 const project=path.resolve(__dirname,'..'),sandbox=path.resolve(project,'../sandbox'),root=path.join(sandbox,'moonflower-package')
-let disposableBundleDirectory
 let app=path.join(project,'release-moonflower/mac-arm64/Moonflower.app/Contents/MacOS/Moonflower')
 const release=require('./artifact-lock.cjs').acquire(path.join(project,'release-moonflower'),'review launch')
 if(!fs.existsSync(app))throw Error('Build Moonflower first')
 const standalone=process.argv.includes('--standalone')
 if(standalone){fs.mkdirSync(root,{recursive:true});const saved=path.join(root,'standalone-last.txt');let destination
  if(process.argv.includes('--reuse-standalone')){destination=fs.readFileSync(saved,'utf8');if(!destination.startsWith(root+'/standalone-')||fs.realpathSync(destination)!==destination)throw Error('Unexpected standalone bundle')}
- else{destination=path.join(fs.mkdtempSync(path.join(root,'standalone-')),'Moonflower.app');let source=path.resolve(app,'../../..'),mount
+ else{
+ const disposableBundleDirectory=fs.mkdtempSync(path.join(root,'standalone-'))
+ destination=path.join(disposableBundleDirectory,'Moonflower.app')
+ if(!process.argv.includes('--retain-bundle'))process.on('exit',()=>{
+  try{
+   fs.rmSync(disposableBundleDirectory,{recursive:true,force:true})
+   if(fs.existsSync(saved)&&fs.readFileSync(saved,'utf8')===destination)fs.unlinkSync(saved)
+  }catch(error){console.error('Disposable bundle cleanup:',error.message)}
+ })
+ let source=path.resolve(app,'../../..'),mount
  try{
   if(process.argv.includes('--from-dmg')){
    mount=fs.mkdtempSync('/private/tmp/moonflower-install-')
@@ -19,7 +27,6 @@ if(standalone){fs.mkdirSync(root,{recursive:true});const saved=path.join(root,'s
   fs.cpSync(source,destination,{recursive:true,verbatimSymlinks:true})
  }finally{if(mount){spawnSync('/usr/bin/hdiutil',['detach',mount],{encoding:'utf8'});fs.rmdirSync(mount)}}
  fs.writeFileSync(saved,destination)}
- disposableBundleDirectory=path.dirname(destination)
  app=path.join(destination,'Contents/MacOS/Moonflower')}
 
 for(const dir of ['data','music','tmp','logs'])fs.mkdirSync(path.join(root,dir),{recursive:true})
@@ -48,4 +55,4 @@ const bundle=path.resolve(app,'../../..');const hash=file=>require('crypto').cre
 const launchStarted=Date.now()
 const child=spawn('/usr/bin/sandbox-exec',[...profile,app,'--no-sandbox','--enable-logging=stderr'],{cwd:standalone?root:project,env,stdio:'inherit'})
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal))
-child.on('error',error=>console.error('Packaged launch error:',error.message));child.on('exit',(code,signal)=>{if(code!==0)console.error('Packaged child exit:',{code,signal});let result=code??1;if(result===0&&process.argv.includes('--smoke')){try{const s=JSON.parse(fs.readFileSync(path.join(root,'logs/smoke.json'),'utf8'));if(!s.ok||s.runId!==require('crypto').createHash('sha256').update(token).digest('hex').slice(0,16))throw Error('Missing fresh smoke receipt');console.log('Fresh packaged receipt:',{ok:s.ok,elapsedMs:Date.now()-launchStarted,runId:s.runId})}catch(e){console.error(e.message);result=1}}if(result===0&&disposableBundleDirectory&&!process.argv.includes('--retain-bundle')&&!process.argv.includes('--reuse-standalone')){fs.rmSync(disposableBundleDirectory,{recursive:true,force:true});try{fs.unlinkSync(path.join(root,'standalone-last.txt'))}catch{}}process.exitCode=result})
+child.on('error',error=>{console.error('Packaged launch error:',error.message);process.exitCode=1});child.on('exit',(code,signal)=>{if(code!==0)console.error('Packaged child exit:',{code,signal});let result=code??1;if(result===0&&process.argv.includes('--smoke')){try{const s=JSON.parse(fs.readFileSync(path.join(root,'logs/smoke.json'),'utf8'));if(!s.ok||s.runId!==require('crypto').createHash('sha256').update(token).digest('hex').slice(0,16))throw Error('Missing fresh smoke receipt');console.log('Fresh packaged receipt:',{ok:s.ok,elapsedMs:Date.now()-launchStarted,runId:s.runId})}catch(e){console.error(e.message);result=1}}process.exitCode=result})

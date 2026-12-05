@@ -1,9 +1,28 @@
 #!/usr/bin/env python3
 """Fetch pinned upstream artifacts; retain original notices and reproducible source inputs."""
-import base64, concurrent.futures, hashlib, io, json, re, shutil, tarfile, tomllib, urllib.request
+import base64, concurrent.futures, hashlib, io, json, re, shutil, subprocess, sys, tarfile, tomllib, urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+VERSION=json.loads((ROOT/'package.json').read_text())['version']
 DOC=ROOT/'docs/third-party-licenses'; OUT=ROOT/'release-moonflower/corresponding-source'; OUT.mkdir(parents=True,exist_ok=True)
+def write_source_archive(manifest):
+ for name in ['SOURCE_AND_RELINK.md','native-notices.txt','provenance.json','MIT-canonical.txt']:
+  shutil.copy2(DOC/name,OUT/name)
+ (OUT/'declarations').mkdir(exist_ok=True)
+ for p in DOC.glob('*.metadata.json'):shutil.copy2(p,OUT/'declarations'/p.name)
+ source_name=f'Moonflower-{VERSION}-corresponding-source'
+ source_asset=OUT.parent/f'{source_name}.tar.gz'
+ with tarfile.open(source_asset,'w:gz',compresslevel=6) as tar:
+  files=[OUT/r['file'] for r in manifest['files']]+[OUT/n for n in ['manifest.json','chromium-DEPS','SOURCE_AND_RELINK.md','native-notices.txt','provenance.json','MIT-canonical.txt']]+list((OUT/'declarations').iterdir())
+  for p in files:tar.add(p,arcname=f'{source_name}/{p.relative_to(OUT)}',recursive=False)
+ print('Corresponding-source release asset:',source_asset.stat().st_size,'bytes',flush=True)
+
+if sys.argv[1:] == ['--archive-only']:
+ subprocess.run(['node', str(ROOT/'scripts/verify-release-compliance.cjs')], check=True)
+ write_source_archive(json.loads((OUT/'manifest.json').read_text()))
+ sys.exit(0)
+if sys.argv[1:]:
+ sys.exit('Usage: prepare-release-compliance.py [--archive-only]')
 def fetch(url):
  return urllib.request.urlopen(url,timeout=120).read()
 def save(name,url):
@@ -151,13 +170,4 @@ manifest={'electron':electron,'chromium':chromium,'ffmpegRevision':ffmpeg,'libvi
 print('Source archive count:',len(records),'errors:',errors,flush=True)
 if errors:raise SystemExit(1)
 
-# Host source on the same release as the binary; never include test audio fixtures.
-for name in ['SOURCE_AND_RELINK.md','native-notices.txt','provenance.json','MIT-canonical.txt']:
- shutil.copy2(DOC/name,OUT/name)
-(OUT/'declarations').mkdir(exist_ok=True)
-for p in DOC.glob('*.metadata.json'):shutil.copy2(p,OUT/'declarations'/p.name)
-source_asset=OUT.parent/'Moonflower-14.3.0-corresponding-source.tar.gz'
-with tarfile.open(source_asset,'w:gz',compresslevel=6) as tar:
- files=[OUT/r['file'] for r in records]+[OUT/n for n in ['manifest.json','chromium-DEPS','SOURCE_AND_RELINK.md','native-notices.txt','provenance.json','MIT-canonical.txt']]+list((OUT/'declarations').iterdir())
- for p in files:tar.add(p,arcname='Moonflower-14.3.0-corresponding-source/'+str(p.relative_to(OUT)),recursive=False)
-print('Corresponding-source release asset:',source_asset.stat().st_size,'bytes',flush=True)
+write_source_archive(manifest)

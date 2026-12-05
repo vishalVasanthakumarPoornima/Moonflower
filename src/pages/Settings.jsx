@@ -1701,7 +1701,7 @@ activeCategory === 'data' ? usersTried
         </Row>
         <Row label={t("Minimum Length")} desc={t("Leave out files shorter than this when scanning, like sound effects or samples. 0 keeps everything.")}>
           <div className="flex items-center gap-2">
-            <input type="number" min={0} max={300} value={settings.min_duration ?? 0} onChange={e => set('min_duration', e.target.value)}
+            <input type="number" aria-label={t("Minimum Length")} min={0} max={300} value={settings.min_duration ?? 0} onChange={e => set('min_duration', e.target.value)}
               className="w-16 bg-card border border-border rounded-lg px-2 py-1.5 text-xs text-white text-center outline-none focus:border-accent/50" />
             <span className="text-xs text-muted">{t("sec")}</span>
           </div>
@@ -1830,7 +1830,7 @@ activeCategory === 'data' ? usersTried
         {crossfade.mode === 'crossfade' && (
         <Row label={t("Crossfade")} desc={t("Start the next song this many seconds before the current one ends. Skipping doesn't fade.")}>
           <div className="flex items-center gap-2">
-            <input type="range" min={1} max={20} step={0.5} value={crossfade.beforeEnd}
+            <input type="range" aria-label={t("Crossfade")} min={1} max={20} step={0.5} value={crossfade.beforeEnd}
               onChange={e => set('crossfade_seconds', e.target.value)} className="w-24 accent-accent" />
             <span className="text-xs text-muted w-10">{crossfade.beforeEnd}s</span>
           </div>
@@ -1839,20 +1839,21 @@ activeCategory === 'data' ? usersTried
         {crossfade.mode === 'crossfade' && crossfade.beforeEnd > CROSSFADE_MIN_S && (<>
           <Row label={t("Fade in")} desc={t("How long the next song takes to reach full volume.")}>
             <div className="flex items-center gap-2">
-              <input type="range" min={0} max={10} step={0.1} value={crossfade.fadeIn}
+              <input type="range" aria-label={t("Fade in")} min={0} max={10} step={0.1} value={crossfade.fadeIn}
                 onChange={e => set('crossfade_fade_in', e.target.value)} className="w-24 accent-accent" />
               <span className="text-xs text-muted w-10">{crossfade.fadeIn.toFixed(1)}s</span>
             </div>
           </Row>
           <Row label={t("Fade out")} desc={t("How long the current song takes to fade away. It stops at the end of the song either way.")}>
             <div className="flex items-center gap-2">
-              <input type="range" min={0.5} max={20} step={0.5} value={crossfade.fadeOut}
+              <input type="range" aria-label={t("Fade out")} min={0.5} max={20} step={0.5} value={crossfade.fadeOut}
                 onChange={e => set('crossfade_fade_out', e.target.value)} className="w-24 accent-accent" />
               <span className="text-xs text-muted w-10">{crossfade.fadeOut.toFixed(1)}s</span>
             </div>
           </Row>
           <Row label={t("Fade curve")} desc={t("Logarithmic fades evenly to the ear. Linear stays loud, then drops off near the end.")}>
             <select
+              aria-label={t("Fade curve")}
               value={crossfade.curve}
               onChange={e => set('crossfade_curve', e.target.value)}
               className="bg-card border border-border rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-accent/50"
@@ -2246,6 +2247,7 @@ activeCategory === 'data' ? usersTried
               <span className="text-xs text-muted">A</span>
               <input
                 type="range"
+                aria-label={t("Text Size")}
                 min="0.7"
                 max="1.5"
                 step="0.05"
@@ -2309,7 +2311,8 @@ activeCategory === 'data' ? usersTried
                     <span>{Math.round((themeOverrides['--bg-overlay'] || 0) * 100)}%</span>
                   </div>
                   <input 
-                    type="range" 
+                    type="range"
+                    aria-label={t("Background Fade / Overlay")}
                     min="0" 
                     max="1" 
                     step="0.05"
@@ -2327,6 +2330,7 @@ activeCategory === 'data' ? usersTried
                   </div>
                   <input 
                     type="range" min="0" max="50" step="1"
+                    aria-label={t("Background Blur")}
                     value={parseInt(themeOverrides['--bg-blur'] || '0')} onChange={handleBlurChange}
                     className="w-full accent-accent h-1 bg-elevated rounded-lg appearance-none cursor-pointer"
                   />
@@ -2334,8 +2338,9 @@ activeCategory === 'data' ? usersTried
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="text-[10px] text-muted uppercase tracking-wider block mb-1.5">{t("Image Fit")}</label>
+                    <label htmlFor="settings-background-fit" className="text-[10px] text-muted uppercase tracking-wider block mb-1.5">{t("Image Fit")}</label>
                     <select 
+                      id="settings-background-fit"
                       value={themeOverrides['--bg-size'] || 'cover'}
                       onChange={(e) => saveOverride('--bg-size', e.target.value)}
                       className="w-full bg-elevated border border-border rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-accent/50"
@@ -2346,8 +2351,9 @@ activeCategory === 'data' ? usersTried
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted uppercase tracking-wider block mb-1.5">{t("Position")}</label>
+                    <label htmlFor="settings-background-position" className="text-[10px] text-muted uppercase tracking-wider block mb-1.5">{t("Position")}</label>
                     <select 
+                      id="settings-background-position"
                       value={themeOverrides['--bg-position'] || 'center'}
                       onChange={(e) => saveOverride('--bg-position', e.target.value)}
                       className="w-full bg-elevated border border-border rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-accent/50"

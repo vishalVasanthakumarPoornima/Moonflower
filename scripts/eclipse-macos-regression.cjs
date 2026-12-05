@@ -4,26 +4,43 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),asse
 const {spawn,execFileSync,spawnSync}=require('node:child_process')
 if(process.platform!=='darwin')throw Error('macOS only')
 if(process.argv.includes('--worker')) {
- const {app,BrowserWindow}=require('electron')
+ const {app,BrowserWindow,ipcMain}=require('electron')
  const root=process.env.MOONFLOWER_PRESENTATION_TEST_ROOT
  app.setPath('userData',path.join(root,'profile'));app.disableHardwareAcceleration()
  app.whenReady().then(async()=>{
   const probe=require(path.join(root,'probe.node')),before=probe.read()
   const handles=new Map(),listeners=new Map()
-  const main=new BrowserWindow({show:false,webPreferences:{sandbox:true}})
-  require('../electron/eclipse/service.cjs').register({handle:(key,fn)=>handles.set(key,fn),on:(key,fn)=>listeners.set(key,fn)},()=>main)
-  const open=async options=>{await handles.get('eclipse:open')({sender:main.webContents},options||{});return BrowserWindow.getAllWindows().find(w=>w!==main)}
-  const restored=()=>assert.equal(probe.read(),before,'original Cocoa presentation options restored')
+  const main=new BrowserWindow({show:true,webPreferences:{sandbox:true}})
+  app.focus({steal:true})
+  require('../electron/eclipse/service.cjs').register({
+   handle:(key,fn)=>{handles.set(key,fn);ipcMain.handle(key,fn)},
+   on:(key,fn)=>{listeners.set(key,fn);ipcMain.on(key,fn)},
+  },()=>main)
+  const until=async(check,label)=>{
+   const deadline=Date.now()+8000
+   while(!check()){
+    if(Date.now()>=deadline)throw Error(label)
+    await new Promise(r=>setTimeout(r,50))
+   }
+  }
+  const open=async options=>{
+   await handles.get('eclipse:open')({sender:main.webContents},options||{})
+   const window=BrowserWindow.getAllWindows().find(w=>w!==main)
+   if(!options?.desktop)await until(()=>window.isFullScreen(),`native fullscreen did not enter after ${evidence.cycles} completed cycles`)
+   return window
+  }
+  const restored=()=>until(()=>probe.read()===before,'original Cocoa presentation options did not return')
   const evidence={baseline:before,cycles:0}
   if(process.argv.includes('--legacy')) {const w=new BrowserWindow({show:false,frame:false});w.setSimpleFullScreen(true);w.destroy();fs.writeFileSync(path.join(root,'legacy.json'),JSON.stringify({before,after:probe.read()}));app.quit();return}
-  if(process.argv.includes('--quit')) {await open();app.once('will-quit',()=>{restored();fs.writeFileSync(path.join(root,'quit.json'),'true')});app.quit();return}
+  if(process.argv.includes('--quit')) {await open();app.once('will-quit',()=>{assert.equal(probe.read(),before);fs.writeFileSync(path.join(root,'quit.json'),'true')});app.quit();return}
   if(process.argv.includes('--kill')) {await open();fs.writeFileSync(path.join(root,'kill-ready.json'),JSON.stringify({pid:process.pid,presentation:probe.read()}));return}
-  for(let i=0;i<10;i++) {const w=await open();assert(w.isSimpleFullScreen());handles.get('eclipse:close')({sender:main.webContents});restored();evidence.cycles++}
-  let w=await open();w.close();restored()
-  w=await open();w.webContents.forcefullyCrashRenderer();await new Promise(r=>w.once('closed',r));restored()
-  w=await open({desktop:true});assert(w.isVisible());assert(!w.isSimpleFullScreen());restored();handles.get('eclipse:close')({sender:main.webContents})
-  await open();app.emit('before-quit',{preventDefault(){}});restored()
-  await open();const gone=new Promise(r=>main.webContents.once('destroyed',r));main.destroy();await gone;restored()
+  for(let i=0;i<10;i++) {const w=await open();assert(w.isFullScreen());await handles.get('eclipse:close')({sender:main.webContents});await restored();evidence.cycles++}
+  let w=await open();const closed=new Promise(r=>w.once('closed',r));w.close();await closed;await restored()
+  w=await open();w.destroy();await restored();await new Promise(r=>setTimeout(r,750))
+  w=await open();w.webContents.forcefullyCrashRenderer();await new Promise(r=>w.once('closed',r));await restored()
+  w=await open({desktop:true});assert(w.isVisible());assert(!w.isFullScreen());await restored();handles.get('eclipse:close')({sender:main.webContents})
+  await open();app.emit('before-quit',{preventDefault(){}});await restored();await new Promise(r=>setTimeout(r,750))
+  await open();const gone=new Promise(r=>main.webContents.once('destroyed',r));main.destroy();await gone;await restored()
   evidence.ok=true;fs.writeFileSync(path.join(root,'native.json'),JSON.stringify(evidence));app.quit()
  }).catch(error=>{console.error(error);app.exit(1)})
 } else {

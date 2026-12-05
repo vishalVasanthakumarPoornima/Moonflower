@@ -8,9 +8,9 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-Download **[Moonflower-14.3.0-arm64.dmg](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.0-beta.1)** from the **14.3.0 beta** release. Checksums and the separate corresponding-source archive are on the same release page. See [release verification and limitations](docs/PUBLIC_LAUNCH.md).
+Download **[Moonflower-14.3.1-arm64.dmg](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.1-beta.1)** from the **14.3.1 beta** release. Checksums and the separate corresponding-source archive are on the same release page. See [release verification and limitations](docs/PUBLIC_LAUNCH.md).
 
-Moonflower uses code from [FFmpeg](https://ffmpeg.org) under LGPL 2.1 or later; its [corresponding source is supplied with the release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.0-beta.1), alongside libvips and other third-party sources. See [third-party licensing](THIRD_PARTY.md).
+Moonflower uses code from [FFmpeg](https://ffmpeg.org) under LGPL 2.1 or later; its [corresponding source is supplied with the release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.1-beta.1), alongside libvips and other third-party sources. See [third-party licensing](THIRD_PARTY.md).
 
 Requires an **Apple Silicon Mac and macOS 13 Ventura or later**. Testing uses macOS 27.2; older supported systems have not all been physically tested. Intel, Windows and Linux are not release targets.
 
@@ -50,7 +50,7 @@ Desktop-background Eclipse is **experimental**: Finder wallpaper and Spaces can 
 
 No paid service is required. Inherited paid/extraction media routes are disabled by the free-only policy; metadata, playlist links and optional integrations are not promises of streaming access. Open Music labels are uploader-supplied: users must review provenance and attribution/share-alike requirements.
 
-Moonflower does not add telemetry or automatically upload your library/diagnostics. Optional lookup, radio, scrobbling, account, remote-control and presence features communicate with their chosen services when enabled/used. Physical media keys, Force Touch, battery/thermal transitions, screen-reader coverage and overnight operation are not all certified by software tests.
+Moonflower does not add telemetry or automatically upload your library/diagnostics. Optional lookup, radio, scrobbling, third-party sign-in, remote-control and presence features communicate with their chosen services when enabled/used. Physical media keys, Force Touch, battery/thermal transitions, screen-reader coverage and overnight operation are not all certified by software tests.
 
 ## Build from source
 
@@ -58,6 +58,7 @@ Developers need an Apple Silicon Mac, Node.js **22.12+** (tested with 22.22.3), 
 
 ```sh
 npm ci
+npx --no-install install-electron
 npx node-gyp install --target=44.9.1 --dist-url=https://electronjs.org/headers
 python3 scripts/prepare-release-compliance.py
 npm run package:moonflower

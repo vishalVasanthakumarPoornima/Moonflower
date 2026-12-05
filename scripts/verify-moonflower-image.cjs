@@ -18,5 +18,8 @@ try{
  const tree=bundle=>{const rows=[];function walk(dir){for(const name of fs.readdirSync(dir).sort()){const file=path.join(dir,name),relative=path.relative(bundle,file),s=fs.lstatSync(file);if(s.isSymbolicLink())rows.push([relative,'link',fs.readlinkSync(file)]);else if(s.isDirectory())walk(file);else rows.push([relative,'file',s.mode&511,hash(file)])}}walk(bundle);return {files:rows.length,sha256:crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex')}};const bundleTree=tree(app);if(bundleTree.sha256!==tree(mounted).sha256)throw Error('Complete app bundle tree differs in DMG');
  const info=run('/usr/bin/plutil',['-extract','CFBundleShortVersionString','raw','-o','-',path.join(mounted,'Contents/Info.plist')],{encoding:'utf8'}).trim();if(info!==version)throw Error('Wrong image version')
  const result={ok:true,version,architecture:'arm64',signing:'ad-hoc',notarized:false,readOnlyMount:true,applicationsLink:'/Applications',installed:false,bundleTree,checks,dmgSha256:hash(dmg)}
- fs.writeFileSync(path.join(root,'docs/development',version==='14.3.0'?'public-evidence':version.includes('eclipse')?'eclipse-evidence':'rc-evidence','dmg.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2))
+ const logs=path.resolve(root,'../sandbox/moonflower-package/logs')
+ fs.mkdirSync(logs,{recursive:true})
+ fs.writeFileSync(path.join(logs,`dmg-${version}.json`),JSON.stringify(result,null,2))
+ console.log(JSON.stringify(result,null,2))
 }finally{if(attached)run('/usr/bin/hdiutil',['detach',mount],{stdio:'pipe'});fs.rmdirSync(mount)}

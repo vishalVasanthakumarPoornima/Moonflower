@@ -1,11 +1,11 @@
 {
-  "version": "14.3.0",
+  "version": "14.3.1",
   "history": "Independent reviewed export; private development history intentionally excluded",
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
     {
       "file": ".github/workflows/source-checks.yml",
-      "sha256": "fcf55e3dd13ce2b1fffeae2d9f58437ce4ccc1fbbef2c47868cc744b3fb48e6c"
+      "sha256": "b2a084c316e3b57afd1b3afa9945a78593b2b6e99e5b0c0cc7cf17680b086f69"
     },
     {
       "file": ".gitignore",
@@ -17,7 +17,7 @@
     },
     {
       "file": "AGENTS.md",
-      "sha256": "5b445d14bbed4fac76c18eead2a652080b073be3760ff2600bd36b40bfd71d6d"
+      "sha256": "adab5debbccf070c4cf35e67dd1862b5309b8d1b68ab743d9831d9c54519d255"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -25,7 +25,7 @@
     },
     {
       "file": "INSTALL.md",
-      "sha256": "d02b358dbd1458bb706ab97be9917bbafd39dd22005bc0186f6161e46a6c9d69"
+      "sha256": "8594a7a6bdcab6d195cd3c1d18d066d79dc1f899f9bd597144365f527804a6ae"
     },
     {
       "file": "LICENSE",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "372e160e9be37fadebf9bae3c62540633d91d8fdc83cddf4afd9991900cd6a98"
+      "sha256": "060c39870c4b936da7c58c5e2cbb1d0490aa0b35e0066e5a3bccb8bf793a12fb"
     },
     {
       "file": "SECURITY.md",
@@ -45,7 +45,7 @@
     },
     {
       "file": "THIRD_PARTY.md",
-      "sha256": "f7da8dad585d17ce107b82ede5c7bd8ae5fe6edf486daf4ed2f16548ef06f299"
+      "sha256": "40252bbed7d3bb64607e4587b6fd81759021f83ad2a404be7e76e36591772052"
     },
     {
       "file": "addons/yandex-music.sflx",
@@ -349,7 +349,7 @@
     },
     {
       "file": "docs/third-party-licenses/SOURCE_AND_RELINK.md",
-      "sha256": "00eca918e767ebb526620ca57af84354fbf881c6440d3548c4418cf60fc3172d"
+      "sha256": "401c635264e2c16f45e9ef32c4683019940482bc8fdcf0d976f39f4b54191ea4"
     },
     {
       "file": "docs/third-party-licenses/babel-runtime-6.26.0.txt",
@@ -653,7 +653,7 @@
     },
     {
       "file": "electron/eclipse/service.cjs",
-      "sha256": "d995f54e5e55afa160c704c167d6e5c96fe78b0d6ea4cb4291eaad19e3e24bce"
+      "sha256": "7394c4580e9d2fab70ff24e945a4dfb03abf11e211335fcd1da920ccc6eb594f"
     },
     {
       "file": "electron/eclipse/style.css",
@@ -821,7 +821,7 @@
     },
     {
       "file": "electron/ipc/scanner.js",
-      "sha256": "6f35716efe156c94945e02954d3e91b865e7b346e87c956a7b2caa7c37ddb8c3"
+      "sha256": "b94a48874e7ef0890ddf83929357f1f8fb9b2af117b8109eb90678d0a8a0f026"
     },
     {
       "file": "electron/ipc/scannerMetadata.js",
@@ -1409,7 +1409,7 @@
     },
     {
       "file": "electron/qualityServices.js",
-      "sha256": "080a525fd59bcec38690cbb467019e98ab1c04369302222de45a5ae9e22ea6a8"
+      "sha256": "da56169467e7274e760c72af87122ed9dc704dd18d50256c015e8a7de29200c6"
     },
     {
       "file": "electron/radio/browser.js",
@@ -1429,7 +1429,7 @@
     },
     {
       "file": "electron/reviewEclipse.js",
-      "sha256": "4d2250609e2c022839ea09a110070d568b225e01bf3acdd77de1508f19fa7d7b"
+      "sha256": "f5f85f95fc2e179f75ad918b550a35b3d299b18092b441a40adbe19799c41a08"
     },
     {
       "file": "electron/reviewScan.js",
@@ -1505,7 +1505,7 @@
     },
     {
       "file": "native/haptics/feedback.mm",
-      "sha256": "bd51db9c21c4be7af9da193e1ca627e879b32d8fc413aaa8fa4b705c8d481d83"
+      "sha256": "cb8c0f6abfa0565ed05f8ccbe1bca0f5534ed8c060e7a4ad20dbebc2170a666b"
     },
     {
       "file": "native/smtc-bridge/Cargo.toml",
@@ -1521,11 +1521,11 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "98490da80fca4f3f7baa18102d9669802af76bdf915157ccb1a8d679e33dacea"
+      "sha256": "94ad25dbe2b77a986f47463574f623e04bc6f3a6c5739b79e72c910ebdbde0d3"
     },
     {
       "file": "package.json",
-      "sha256": "7fbf36333066452addb665a7e75d2dbbded6501b112b85206232b8b2fe2c1420"
+      "sha256": "a397c2fb32e1928aef8cf608aa679f11841ed65aa955167d53e2a7a82116ebdc"
     },
     {
       "file": "postcss.config.mjs",
@@ -2053,11 +2053,11 @@
     },
     {
       "file": "scripts/eclipse-macos-regression.cjs",
-      "sha256": "eb22b6371c2f3b42074cd4cd0ed3517d84a0db8f53a6fe22c5aca4ac28058557"
+      "sha256": "7bb3795b057397c1411cf78d9a2a2930505752457b698e764e9e522fccc09022"
     },
     {
       "file": "scripts/eclipse-window.test.cjs",
-      "sha256": "025c1555614ba81e0a21c400ebc20a0a44ae1203fb49d7a3848a26b5f9940ada"
+      "sha256": "4c97f8369e6b9ae40fa7460ccb62f69bcaad62386078565affd777ab0891e784"
     },
     {
       "file": "scripts/eclipse.test.cjs",
@@ -2229,7 +2229,7 @@
     },
     {
       "file": "scripts/interface-review.cjs",
-      "sha256": "9df2d0792207d113c69e362011bef4101c156b88b6783b0da7ad2c89501d71b1"
+      "sha256": "4e13b6470330ea3cf2def161ba55ccfe7e0a25dd24a54451834b8c72931467cc"
     },
     {
       "file": "scripts/isolated-media-keys.cjs",
@@ -2277,7 +2277,7 @@
     },
     {
       "file": "scripts/launch-moonflower.cjs",
-      "sha256": "76367329bfdedc0dc1971bf7420a4566f2be6c7b8fa83d867be9d9c1fc2648b7"
+      "sha256": "8a4f1fe52193ccaf81e345bdf703a4bc54041e32e4dbce12e694bed0c18f2afd"
     },
     {
       "file": "scripts/library-device-preference.test.mjs",
@@ -2425,7 +2425,7 @@
     },
     {
       "file": "scripts/moonflower-haptics.test.cjs",
-      "sha256": "42ae70f0899acc8d934c892cfed193364eb528a9415f14cd9065943ffafbd414"
+      "sha256": "540f3b6a7bfec3498ee9d96fa0c398c416f332f6e2e107641a7beec0d4fbfec3"
     },
     {
       "file": "scripts/moonflower.test.mjs",
@@ -2657,7 +2657,7 @@
     },
     {
       "file": "scripts/prepare-release-compliance.py",
-      "sha256": "009fd4ba13b091d68c9a7437cce0fb7d7777fc494be20dcbd4ff72c6b8907217"
+      "sha256": "6f2e117c6b15cf60425f11182f879d0fa71f1115b0cdcb72662b217ea0808ad2"
     },
     {
       "file": "scripts/provider-lab.cjs",
@@ -2913,11 +2913,11 @@
     },
     {
       "file": "scripts/verify-moonflower-image.cjs",
-      "sha256": "298aadbd855f36288f11c2f4a56a4985cb691eb6d0704874e832705e137ec387"
+      "sha256": "7d7b1ba1debea297998b7595ec59d38277fc49c861205133d1f472e295566907"
     },
     {
       "file": "scripts/verify-moonflower.cjs",
-      "sha256": "e96a423a68b557e984406065d586ea8a7dba9cc97306a4772aba02bfc8159ef3"
+      "sha256": "4380a177ea4dc7d043255b37d751f1d24c6e1450a97475aa326f1c9d3763682c"
     },
     {
       "file": "scripts/verify-public-persistence.cjs",
@@ -2941,7 +2941,7 @@
     },
     {
       "file": "scripts/vite-isolated.mjs",
-      "sha256": "b011631aeb64c485ff4d88aa61b04939a58b5781b1ac4447b16d54bdafb9a319"
+      "sha256": "00d2354951acd853bfa87c91d7627beddcf8dc082ebfb028e94a89b1292a4d20"
     },
     {
       "file": "scripts/volume-wheel.test.mjs",
@@ -3385,7 +3385,7 @@
     },
     {
       "file": "src/components/EclipseSettings.jsx",
-      "sha256": "e2296b8c457b0aa2e4866a3fc90d4f1c0a916fe1d7afa0e88a0c3aea8b9357ab"
+      "sha256": "71460b6ebae31f0c10f3e97a66e742c6435b85847edd7c387f076a288645ab9b"
     },
     {
       "file": "src/components/EqualizerModal.jsx",
@@ -3537,7 +3537,7 @@
     },
     {
       "file": "src/components/MoonPreferences.jsx",
-      "sha256": "f541f1856d6aacf7fa3f95c6491b9d087464c6cf386f61822107ea0f8924819c"
+      "sha256": "f210f9cb9a14fe89a9c9776debe7b2974238e37b140b712f2e68c023c519a7f6"
     },
     {
       "file": "src/components/MoonflowerWelcome.jsx",
@@ -3825,11 +3825,11 @@
     },
     {
       "file": "src/eclipse/controller.js",
-      "sha256": "1807104448178ef729ae406401f1854df3f4593d8faabd1694a4ff12c80b9d14"
+      "sha256": "f73e256822180bec82c5e6f3d622e5344282cb10f1509e7e56a59de760aee76f"
     },
     {
       "file": "src/eclipse/preferences.js",
-      "sha256": "f113ac289653d2889db0552984dfc960d0ac3d85ca47c6cf2eced64c6b69c07a"
+      "sha256": "52b8cfbfe3c38d07c794e88d12c225a73e7e3ad7e1e399038967616d64358719"
     },
     {
       "file": "src/findOnSources.js",
@@ -3889,7 +3889,7 @@
     },
     {
       "file": "src/interactionHaptics.mjs",
-      "sha256": "6a4a8c01dc5468377c2c8bf4293e8ada6ab7c566d1da62e23ef6629fc11e6c05"
+      "sha256": "617fb39e67e2e37da81a9b6d6eeae86bf0e070f2c492357d52738b708b2b4205"
     },
     {
       "file": "src/libraryHelpers.js",
@@ -4081,7 +4081,7 @@
     },
     {
       "file": "src/pages/Settings.jsx",
-      "sha256": "c6ccc9a98115812044e26595c6e6bfe5c9f789af62eb92739e76cf3cfe2999bd"
+      "sha256": "c56aaec54848a77d32a4e4da8b9f1e604352d23d26ab36e8a8a8091405522ace"
     },
     {
       "file": "src/pages/SpotifyPlaylist.jsx",
@@ -4161,7 +4161,7 @@
     },
     {
       "file": "src/qualityQA.js",
-      "sha256": "4a663c31d760565de6242a30686270e958a3d7a107e7cd214d4a5c304de318ff"
+      "sha256": "223fd58136fb694ddab2a7b6249e0e7a49712f120b66eec6a660d3389cd3d2e7"
     },
     {
       "file": "src/queuePrefetch.js",
