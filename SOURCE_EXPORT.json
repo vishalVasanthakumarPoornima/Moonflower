@@ -5,7 +5,7 @@
   "files": [
     {
       "file": ".github/workflows/source-checks.yml",
-      "sha256": "b2a084c316e3b57afd1b3afa9945a78593b2b6e99e5b0c0cc7cf17680b086f69"
+      "sha256": "d1c8568ec4eca29033aff456f23d20f1c4ccb7114b4bd2c388496961e2774fd2"
     },
     {
       "file": ".gitignore",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "060c39870c4b936da7c58c5e2cbb1d0490aa0b35e0066e5a3bccb8bf793a12fb"
+      "sha256": "d7ff6fa0d44c462bc656a8b6a0d4b41439269a9835af0a1122a7fad32608782d"
     },
     {
       "file": "SECURITY.md",

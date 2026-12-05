@@ -13,6 +13,15 @@ jobs:
           cache: npm
       - name: Install audio fixture tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Prepare Node and Electron headers
+        run: |
+          node_gyp_version=$(node -p "require('./package-lock.json').packages['node_modules/node-gyp'].version")
+          electron_version=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
+          # Warm the caches with node-gyp's supported archive reader and upstream checksum verification.
+          # The project's newer tar override no longer supports node-gyp's streaming extraction API.
+          npm exec --yes --package="node-gyp@$node_gyp_version" -- node-gyp install
+          npm exec --yes --package="node-gyp@$node_gyp_version" -- node-gyp install \
+            --target="$electron_version" --dist-url=https://electronjs.org/headers --devdir="$HOME/.electron-gyp"
       - run: npm ci --legacy-peer-deps=false
       - run: npx --no-install install-electron
       - run: node scripts/verify-moonflower.cjs full

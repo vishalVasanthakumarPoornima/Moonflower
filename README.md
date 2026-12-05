@@ -57,9 +57,10 @@ Moonflower does not add telemetry or automatically upload your library/diagnosti
 Developers need an Apple Silicon Mac, Node.js **22.12+** (tested with 22.22.3), npm, Python **3.11+** for compliance source preparation, and Apple's Xcode Command Line Tools. End users do not need these tools.
 
 ```sh
+npm exec --yes --package=node-gyp@12.4.0 -- node-gyp install
+npm exec --yes --package=node-gyp@12.4.0 -- node-gyp install --target=44.9.1 --dist-url=https://electronjs.org/headers --devdir="$HOME/.electron-gyp"
 npm ci
 npx --no-install install-electron
-npx node-gyp install --target=44.9.1 --dist-url=https://electronjs.org/headers
 python3 scripts/prepare-release-compliance.py
 npm run package:moonflower
 ```
