@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "moonlit-glass",
+  "version": 1,
+  "scene": "garden",
+  "colors": {
+    "sky": "#143241",
+    "rim": "#f6b79c",
+    "wire": "#88ead2"
+  },
+  "density": 0.8,
+  "drift": 0.65
+}

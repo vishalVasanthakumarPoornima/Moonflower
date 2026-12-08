@@ -23,7 +23,8 @@ run(['scripts/check-electron-syntax.cjs']);run(['--test',...files])
 if(mode==='release'){
  if(process.platform!=='darwin')throw Error('Release interaction checks require macOS')
  run(['scripts/build-haptics.cjs'])
- for(const test of ['all','beta','interface','interface-restart'])run(['scripts/launch-isolated.cjs','--outer-sandbox-only','--test='+test])
+ for(const test of ['all','beta','interface','interface-restart','visual-studio'])run(['scripts/launch-isolated.cjs','--outer-sandbox-only','--test='+test])
+ run(['scripts/collect-visual-study.cjs'])
  run(['scripts/package-moonflower.cjs', ...(dmg ? [] : ['--app-only'])])
  const packaged = ['scripts/launch-moonflower.cjs','--standalone','--smoke']
  if (dmg) {

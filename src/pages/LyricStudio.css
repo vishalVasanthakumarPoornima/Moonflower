@@ -1,0 +1,133 @@
+.lyric-studio {
+  display: grid;
+  gap: 16px;
+  min-height: 100%;
+  grid-auto-rows: max-content;
+  padding: clamp(16px, 3vw, 36px);
+}
+.studio-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.studio-header h1 { font-size: clamp(1.5rem, 4vw, 2.35rem); font-weight: 650; letter-spacing: -.048em; }
+.studio-header p { color: var(--muted, #83849b); margin-top: 4px; }
+.studio-actions, .studio-customize { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.studio-actions button, .studio-header select, .studio-customize select {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: inherit;
+  background: transparent;
+}
+.studio-customize { gap: 12px 18px; }
+.studio-customize label, .studio-header label { display: inline-flex; align-items: center; gap: 7px; font-size: .83rem; }
+.studio-customize input { accent-color: currentColor; width: min(75px, 18vw); }
+.studio-customize input[type=color] { width: 28px; height: 24px; }
+.studio-stage {
+  --studio-background: #110e20;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: clamp(285px, calc(100vh - 285px), 660px);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--studio-background);
+  color: var(--studio-ink);
+}
+.studio-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 105%, #3b2a5e, transparent 67%);
+}
+.studio-verse {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3vh, 26px);
+  width: min(100%, 59rem);
+  margin-inline: auto;
+  padding: clamp(18px, 5vw, 66px);
+  font-family: var(--studio-font);
+  text-align: center;
+}
+.studio-upper .studio-verse { align-content: start; }
+.studio-lower .studio-verse { align-content: end; }
+.studio-current {
+  max-width: 100%;
+  color: var(--studio-ink);
+  font-size: calc(clamp(1.6rem, 4.25vw, 3.85rem) * var(--studio-size));
+  font-weight: 520;
+  line-height: 1.12;
+  letter-spacing: -.038em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  opacity: calc(1 - var(--arrive, 0) * .32);
+  transform: translateY(calc(var(--arrive, 0) * 22px));
+}
+.studio-word {
+  background: linear-gradient(100deg, var(--studio-accent) var(--fill), var(--studio-ink) var(--fill));
+  color: transparent;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.studio-context { font-size: calc(clamp(.9rem, 2vw, 1.5rem) * var(--studio-size)); opacity: .66; overflow-wrap: anywhere; }
+.studio-conversation { --studio-background: #16162c; }
+.studio-conversation .studio-scene { background: linear-gradient(156deg, #172838, #21152f 58%, #151628); }
+.studio-conversation .studio-verse { justify-items: start; text-align: start; }
+.studio-conversation .studio-verse > p { padding: .56em .78em; background: #222b46; border-radius: .75em .75em .75em .13em; }
+.studio-conversation .studio-verse .studio-current { justify-self: end; background: #38244f; border-radius: .75em .75em .13em .75em; font-size: calc(clamp(1.35rem, 3.1vw, 2.8rem) * var(--studio-size)); }
+.studio-notification { --studio-background: #171225; }
+.studio-notification .studio-scene { background: radial-gradient(ellipse at 72% 26%, #503b5e, transparent 58%), linear-gradient(130deg, #1f2941, #171225 64%); }
+.studio-notification .studio-verse { gap: 8px; }
+.studio-notification .studio-verse > p {
+  width: min(100%, 35rem);
+  padding: .55em .8em;
+  border: 1px solid #ffffff29;
+  border-radius: 12px;
+  background: #201b32e8;
+  text-align: start;
+}
+.studio-notification .studio-current { font-size: calc(clamp(1.25rem, 3vw, 2.5rem) * var(--studio-size)); }
+.studio-map { --studio-background: #142425; }
+.studio-map .studio-scene {
+  opacity: .74;
+  background:
+    linear-gradient(112deg, transparent 35%, #bcd3b09c 35.3%, transparent 35.7%, transparent 58%, #bcd3b066 58.3%, transparent 58.7%),
+    repeating-radial-gradient(ellipse at 84% 76%, transparent 0 22px, #96ab8e3a 24px, transparent 26px 40px),
+    linear-gradient(135deg, #112a27, #22262c);
+}
+.studio-map .studio-current { border-left: 3px solid var(--studio-accent); background: #0c1d1ded; padding: .55em .72em; text-align: start; }
+.studio-map .studio-context { background: #0c1d1d; border-radius: 5px; padding: .28em .6em; }
+.studio-floating .studio-scene { background: radial-gradient(ellipse at 54% 57%, #29263e, transparent 65%); }
+.studio-floating .studio-current { font-weight: 400; }
+.studio-placeholder { color: #c5bfd0; font-family: system-ui, sans-serif; font-size: 1rem; }
+.studio-untimed { max-height: 42vh; overflow: auto; text-align: start; font-size: calc(1.3rem * var(--studio-size)); padding-inline: .5em; }
+.studio-untimed p + p { margin-top: .55em; }
+.studio-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; color: #d6cce7; font-size: .8rem; }
+.studio-status .studio-actions { flex-wrap: nowrap; }
+.studio-status button:hover { background: #ffffff20; }
+.studio-status button:disabled { opacity: .45; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-current { opacity: 1; transform: none; }
+}
+@media (forced-colors: active) {
+  .studio-word { background: none; color: CanvasText; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-conversation .studio-current { transform: translate(calc(var(--arrive, 0) * 26px), calc(var(--arrive, 0) * 10px)); }
+  .studio-notification .studio-current { transform: translateY(calc(var(--arrive, 0) * -12px)) scale(calc(1 - var(--arrive, 0) * .045)); }
+  .studio-map .studio-current { transform: translateX(calc(var(--arrive, 0) * -14px)); }
+  .studio-kinetic .studio-current {
+    transform: perspective(700px) translate3d(0, calc(var(--arrive, 0) * 32px), calc(var(--arrive, 0) * -110px)) rotateX(calc(var(--arrive, 0) * -16deg));
+    text-shadow: 0 16px 45px #080516;
+  }
+  .studio-kinetic .studio-word { filter: drop-shadow(0 0 calc(var(--lift, 0) * 8px) color-mix(in srgb, var(--studio-accent) 45%, transparent)); }
+  .studio-floating .studio-current { transform: translateY(calc(var(--arrive, 0) * 9px)); }
+}

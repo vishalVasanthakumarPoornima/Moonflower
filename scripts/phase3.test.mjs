@@ -44,6 +44,23 @@ test('jump progressively, cycle duplicate occurrences, expire, and leave large s
   assert.deepEqual(rows,original)
   assert.equal(nextJump(rows,nextJump(rows,null,'z',0),'z',50).index,48000)
 })
+test('type-ahead ranks normalized exact, prefix and substring titles in the supplied order', () => {
+  const rows = ['Before I Feel It', 'Feel It Again', 'Féel—It', 'Feel It', 'Mellow'].map(title=>({title}))
+  let state
+  for (const [i, key] of Array.from('feel itx').entries()) state=nextJump(rows,state,key,i*40)
+  assert.equal(state.query,'feel itx')
+  assert.equal(state.index,-1)
+  state=nextJump(rows,state,'Backspace',400)
+  assert.equal(state.index,2)
+  for (const [i,index] of [3,1,0,2].entries()) {
+    state=nextJump(rows,state,'F3',450+i*40)
+    assert.equal(state.index,index)
+  }
+  state=nextJump(rows,null,'m',700)
+  state=nextJump(rows,state,'e',750)
+  state=nextJump(rows,state,'l',800)
+  assert.equal(nextJump(rows,state,'l',840).query,'mell')
+})
 test('scoped metadata search keeps only supplied rows, duplicates, and order',()=>{
  const rows=[{id:1,title:'A',artist:'Band',album:'Film'},{id:2,title:'B',artist:'Other'}, {id:1,title:'A',artist:'Band',album:'Film'}]
  assert.deepEqual(filterPlaylistTracks(rows,'BAND film'),[rows[0],rows[2]])

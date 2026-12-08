@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),name=process.argv[2]||'Moonflower'
 if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name))throw Error('Use a plain export directory name')
 const destination=path.join(root,'public-export',name)
 if(fs.existsSync(destination))throw Error('Export exists; preserve/review it before creating another')
-const roots=new Set(['src','electron','server','native','addons','scripts','public','receiver'])
+const roots=new Set(['src','electron','server','native','addons','scripts','public','receiver','visual-packs'])
 const top=new Set(['AGENTS.md','README.md','LICENSE','INSTALL.md','CONTRIBUTING.md','SECURITY.md','PROVENANCE.md','THIRD_PARTY.md','package.json','package-lock.json','index.html','.gitignore','.gitattributes','vite.config.js','vite.config.mjs','postcss.config.js','postcss.config.mjs','tailwind.config.js','tailwind.config.mjs','.nvmrc','radios.json','eslint.config.js'])
 const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean)
 const rows=[]

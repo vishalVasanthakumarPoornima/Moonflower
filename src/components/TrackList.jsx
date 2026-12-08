@@ -1,6 +1,6 @@
 import { beginTrackDrag, trackDrag, endTrackDrag, reorderOccurrences, edgeScrollSpeed } from '../trackDrag'
 import { activeTrackList, typingIsProtected } from '../trackTyping'
-import { nextJump } from '../trackJump'
+import { JUMP_TIMEOUT_MS, jumpIsActive, nextJump, normalizeJumpTitle } from '../trackJump'
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, Pause, Heart, Plus, Camera, FolderOpen, Trash2, Music, LibraryBig, Clock, ListEnd, GripVertical, X, Check, Edit2, Search, Download, AlertCircle, Gem, Disc3, User, ListMinus, MoreHorizontal, Globe, Radio, ChevronUp, ChevronDown } from 'lucide-react'
@@ -210,7 +210,8 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   const anyLiked = useMemo(() => tracks.some(track => likedIds.has(track.id)), [tracks, likedIds])
   const actionSlots = (showPlayNext ? 1 : 0) + (anyStreamed || resolveTracks ? 1 : 0) + (showAddToQueue ? 1 : 0) + (onQuickAdd ? 1 : 0) + 4
   const layout = trackColumnLayout(listWidth, columns, { playlist: !!playlistId && !!onReorder, actionSlots, likedTrack: anyLiked, extraColumns, fullResolution: fullResolutionTags })
-  const mergedTracks = tracks.map(track => trackOverrides[track.id] ? { ...track, ...trackOverrides[track.id] } : track)
+  const mergedTracks = useMemo(() => tracks.map(track => trackOverrides[track.id] ? { ...track, ...trackOverrides[track.id] } : track), [tracks, trackOverrides])
+  const jumpTitles = useMemo(() => mergedTracks.map(track => normalizeJumpTitle(track.title)), [mergedTracks])
   const navigate = useNavigate()
   const menu = useContextMenu()
   // The row whose ⋯ opened the menu (its aria-expanded), until the menu closes.
@@ -230,25 +231,63 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   })
   const jumpRef = useRef(null)
   const keyboardWindowRef = useRef(false)
-  useEffect(()=>{if(totalTracks<=LARGE_LIST_STEP)return;const release=()=>{keyboardWindowRef.current=false};const key=e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))release()};window.addEventListener('wheel',release,{capture:true,passive:true});window.addEventListener('pointerdown',release,true);window.addEventListener('resize',release);window.addEventListener('keydown',key,true);return()=>{window.removeEventListener('wheel',release,true);window.removeEventListener('pointerdown',release,true);window.removeEventListener('resize',release);window.removeEventListener('keydown',key,true)}},[mergedTracks.length])
-  const [jumpIndex, setJumpIndex] = useState(-1)
-  useEffect(() => { jumpRef.current = null; keyboardWindowRef.current=false; setJumpIndex(-1) }, [tracks])
+  const [jump, setJump] = useState(null)
+  const [jumpTarget, setJumpTarget] = useState(null)
+  const totalTracks = mergedTracks.length
+  const isLargeList = totalTracks > LARGE_LIST_STEP
+  useEffect(() => {
+    if (!isLargeList) return
+    const release = () => { keyboardWindowRef.current = false }
+    const key = event => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) release()
+    }
+    window.addEventListener('wheel', release, {capture: true, passive: true})
+    window.addEventListener('pointerdown', release, true)
+    window.addEventListener('resize', release)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      window.removeEventListener('wheel', release, true)
+      window.removeEventListener('pointerdown', release, true)
+      window.removeEventListener('resize', release)
+      window.removeEventListener('keydown', key, true)
+    }
+  }, [isLargeList])
+  useEffect(() => {
+    jumpRef.current = null
+    keyboardWindowRef.current = false
+    setJump(null)
+    setJumpTarget(null)
+  }, [mergedTracks])
+  useEffect(() => {
+    if (!jump?.query) return
+    const timer = setTimeout(() => {
+      jumpRef.current = null
+      setJump(null)
+    }, Math.max(0, JUMP_TIMEOUT_MS - (Date.now() - jump.at)))
+    return () => clearTimeout(timer)
+  }, [jump])
   useLayoutEffect(() => {
-    if (jumpIndex < 0) return
-    listRef.current?.querySelector(`[data-jump-index="${jumpIndex}"]`)?.scrollIntoView({ block: 'nearest' })
-  }, [jumpIndex, windowRange])
+    if (!jumpTarget || jumpTarget.rows !== mergedTracks) return
+    listRef.current?.querySelector(`[data-jump-index="${jumpTarget.index}"]`)
+      ?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'})
+  }, [jumpTarget, mergedTracks])
   const onJumpKey = event => {
     if (typingIsProtected(event)) return
-    if (event.key !== 'F3' && (event.key.length !== 1 || ((!jumpRef.current?.query || Date.now() - jumpRef.current.at >= 900) && event.key === ' '))) return
+    const active = jumpIsActive(jumpRef.current)
+    const editing = event.key === 'Backspace' || event.key === 'F3'
+    if (editing ? !active : (Array.from(event.key).length !== 1 || (!active && event.key === ' '))) return
     event.preventDefault()
     event.stopPropagation()
-    const next = nextJump(mergedTracks, jumpRef.current, event.key)
-    keyboardWindowRef.current = next.index>=0
+    const next = nextJump(mergedTracks, jumpRef.current, event.key, Date.now(), jumpTitles)
     jumpRef.current = next
+    setJump(next)
     if (next.index < 0) return
+    keyboardWindowRef.current = isLargeList
     selection.set([rowIdentity(mergedTracks[next.index])])
-    setJumpIndex(next.index)
-    setWindowRange({ start: Math.max(0, next.index - WINDOW_OVERSCAN), end: Math.min(mergedTracks.length, next.index + WINDOW_OVERSCAN + 1) })
+    setJumpTarget({index: next.index, rows: mergedTracks})
+    if (isLargeList) {
+      setWindowRange({start: Math.max(0, next.index - WINDOW_OVERSCAN), end: Math.min(totalTracks, next.index + WINDOW_OVERSCAN + 1)})
+    }
   }
   // Capture before app-wide typing/shortcut listeners. Navigation begins from
   // the normal page focus; callers need not click or Tab into a row first.
@@ -263,8 +302,6 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   })
   const selectedIds = selection.selected
   const selectedTracks = () => mergedTracks.filter(track => selectedIds.has(String(rowIdentity(track))))
-  const totalTracks = mergedTracks.length
-  const isLargeList = totalTracks > LARGE_LIST_STEP
   // Clamp against the current length: the stored range can outlive a list
   // that shrank (refresh, removal) until the next scroll recomputes it.
   const windowStart = isLargeList ? Math.min(windowRange.start, Math.max(0, totalTracks - 1)) : 0
@@ -875,7 +912,11 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   }
 
   return (
-    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump; repeat a letter or press F3 to cycle" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': layout.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
+    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump; press F3 for the next match" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': layout.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
+      {jump?.query && <div data-track-jump-indicator role="status" aria-live="polite"
+        className="pointer-events-none fixed bottom-24 right-5 z-50 max-w-[min(18rem,80vw)] truncate rounded-md border border-border bg-elevated px-3 py-1.5 text-sm text-foreground shadow-lg">
+        <span className="whitespace-pre">{jump.query}</span>{jump.index < 0 && <span className="ml-2 text-muted">No match</span>}
+      </div>}
       <SelectionBar
         open={selection.count > 1}
         label={t('{count} selected', { count: selection.count })}

@@ -6,10 +6,32 @@ import { LanguageProvider } from '../src/i18n.jsx'
 import { api } from '../src/api.js'
 import { useSearchStore } from '../src/store/search.js'
 import { usePlayerStore } from '../src/store/player.js'
+import { JUMP_TIMEOUT_MS } from '../src/trackJump.js'
 const sleep = ms => new Promise(r=>setTimeout(r,ms))
 const check = (ok,msg)=>{if(!ok)throw Error(msg)}
 async function until(fn,label){for(let i=0;i<150;i++){if(fn())return;await sleep(30)}throw Error(label+' selected='+[...document.querySelectorAll('[aria-selected="true"]')].map(n=>n.getAttribute('data-jump-index')).join(',')+' mounted='+[...document.querySelectorAll('[data-jump-index]')].slice(0,2).map(n=>n.getAttribute('data-jump-index')).join(',')+' zebra='+!!document.querySelector('[data-jump-index="4200"]'))}
 const key=(el,key,options={})=>el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,...options}))
+export function mountNativeJumpFixture() {
+ const tracks = Array.from({length:5000}, (_, i) => ({id:`native-song-${i}`, title:`Song ${i}`, artist:'Navigation fixture', duration:12}))
+ tracks[400].title = 'I Feel It Coming'
+ tracks[1300].title = 'Feel It Again'
+ tracks[4200].title = 'Féel—It'
+ tracks[4830].title = 'Feel It'
+ const host = document.createElement('div')
+ host.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:var(--color-surface)'
+ document.body.append(host)
+ const appRoot = document.getElementById('root')
+ const oldDisplay = appRoot.style.display
+ appRoot.style.display = 'none'
+ const root = createRoot(host)
+ root.render(React.createElement(MemoryRouter,null,React.createElement(LanguageProvider,null,React.createElement(TrackList,{tracks,reduceMotion:true}))))
+ document.activeElement?.blur()
+ return () => {
+   root.unmount()
+   host.remove()
+   appRoot.style.display = oldDisplay
+ }
+}
 export async function run(){
  const snapshot=usePlayerStore.getState();const queue=snapshot.queue;const current=snapshot.currentTrack
  const host=document.createElement('div');host.style.cssText='position:fixed;inset:0;z-index:9999;overflow:auto;background:black';document.body.append(host)
@@ -26,8 +48,8 @@ export async function run(){
  key(document.body,'z');await until(()=>host.querySelector('[data-jump-index="4200"][aria-selected="true"]'),'deep virtual jump selected')
  await sleep(100);const row=host.querySelector('[data-jump-index="4200"]');check(row.getBoundingClientRect().bottom>0&&row.getBoundingClientRect().top<innerHeight,'jump scrolls into view')
  key(list,'z');await until(()=>host.querySelector('[data-jump-index="4800"][aria-selected="true"]'),'cycle virtual match')
- // Start a fresh burst: virtualized cycle rendering can exceed the 900 ms typing timeout under instrumentation.
- await sleep(950);key(list,'z');key(list,'e');await until(()=>host.querySelector('[data-jump-index="4200"][aria-selected="true"]'),'progressive title')
+ // Start a fresh burst: virtualized cycle rendering can exceed the typing timeout under instrumentation.
+ await sleep(JUMP_TIMEOUT_MS + 50);key(list,'z');key(list,'e');await until(()=>host.querySelector('[data-jump-index="4200"][aria-selected="true"]'),'progressive title')
  check(host.querySelectorAll('[data-jump-index]').length<500,'bounded virtual rows')
  host.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-100}));host.scrollTop=0;host.dispatchEvent(new Event('scroll'));await until(()=>host.querySelector('[data-jump-index="0"]'),'manual scroll releases keyboard virtual window')
  check(usePlayerStore.getState().queue===queue&&usePlayerStore.getState().currentTrack===current,'navigation leaves queue and playback unchanged')
@@ -51,7 +73,7 @@ export async function run(){
  key(document.body,'/');await sleep(30)
  check(page.isConnected,'printable slash in a title must not open Global Search')
  check(useSearchStore.getState().query===beforeSearch,'Global Search query unchanged')
- await sleep(950)
+ await sleep(JUMP_TIMEOUT_MS + 50)
  const playing=usePlayerStore.getState().isPlaying
  key(document.body,' ',{code:'Space'})
  await until(()=>usePlayerStore.getState().isPlaying!==playing,'Space playback shortcut after jump timeout')

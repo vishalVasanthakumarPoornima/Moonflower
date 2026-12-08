@@ -99,7 +99,7 @@ test('macOS Eclipse uses native fullscreen and cleans up every teardown and repl
   class Window extends EventEmitter {
     constructor(options) {
       super(); this.options = options; windows.push(this)
-      this.webContents = Object.assign(new EventEmitter(), {send() {}, setWindowOpenHandler() {}})
+      this.webContents = Object.assign(new EventEmitter(), {send() {}, setWindowOpenHandler() {}, backgroundThrottling: true})
     }
     isDestroyed() { return !!this.destroyed }
     async loadFile() {}
@@ -107,9 +107,16 @@ test('macOS Eclipse uses native fullscreen and cleans up every teardown and repl
     isFullScreen() { return !!this.full }
     setFullScreen(flag) {
       this.full = flag
-      if (!flag) this.emit('leave-full-screen')
+      this.emit(flag ? 'enter-full-screen' : 'leave-full-screen')
     }
-    show() {} focus() {} setIgnoreMouseEvents() {} showInactive() {}
+    show() { this.visible = true; this.emit('show') }
+    isVisible() { return this.visible }
+    isMinimized() { return false }
+    isFocused() { return this.focused }
+    focus() { this.focused = true; this.emit('focus') }
+    blur() { this.focused = false; this.emit('blur') }
+    hide() { this.visible = false; this.emit('hide') }
+    setIgnoreMouseEvents() {} showInactive() {}
     close() {
       let prevented = false
       this.emit('close', { preventDefault: () => { prevented = true } })
@@ -142,6 +149,19 @@ test('macOS Eclipse uses native fullscreen and cleans up every teardown and repl
   }
   screen.getAllDisplays = () => [{id: 1, bounds: {}}]
   for (let i = 0; i < 10; i++) await open()
+  const scene = windows.at(-1)
+  assert.equal(scene.webContents.backgroundThrottling, false)
+  app.emit('browser-window-focus', {}, scene)
+  app.emit('did-resign-active')
+  scene.blur()
+  assert.equal(scene.webContents.backgroundThrottling, true, 'an unfocused window observes Chromium occlusion')
+  app.emit('did-become-active')
+  assert.equal(scene.webContents.backgroundThrottling, false, 'native reactivation resumes the focused fullscreen window')
+  scene.hide()
+  assert.equal(scene.webContents.backgroundThrottling, true, 'a hidden window remains throttled')
+  scene.blur()
+  app.emit('did-become-active')
+  assert.equal(scene.isFocused(), false, 'an activation without previous Eclipse focus leaves the regular window alone')
   await open({desktop: true})
   assert.equal(windows.at(-1).full, undefined, 'desktop window stays windowed')
   assert.equal(windows.at(-1).options.type, 'desktop')

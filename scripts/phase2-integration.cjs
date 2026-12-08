@@ -3,6 +3,14 @@ const fs = require('node:fs')
 const path = require('node:path')
 module.exports = ({ app, root, mediaKeys }) => {
   const mode = process.env.LOKAL_TEST_PHASE
+  if(mode==='visual-studio'){
+    const packs=require('../electron/visualPacks/store.cjs'),create=packs.createStore
+    packs.createStore=options=>create({...options,fetcher:async url=>{
+      const asset='https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.0-beta.1/moonlit-glass-1.json'
+      if(url!==asset)return new Response(null,{status:404})
+      return new Response(fs.readFileSync(path.join(__dirname,'../visual-packs/moonlit-glass-1.json')))
+    }})
+  }
   let menuBarController
   if (['menubar', 'all'].includes(mode)) {
     const module = require('../electron/menuBar/controller')
@@ -20,6 +28,25 @@ module.exports = ({ app, root, mediaKeys }) => {
     win.webContents.once('did-finish-load', async () => {
       try {
         if(mode.startsWith('interface')){evidence.review=await require('./interface-review.cjs')({win,root,mode});evidence.ok=true;finish();return}
+        if(mode==='eclipse-activation'){
+          const run=script=>win.webContents.executeJavaScript(script,true)
+          evidence.activation=await require('../electron/reviewEclipseActivation.js')({root,runId:evidence.runId,
+            open:display=>run(`import('/src/eclipse/controller.js').then(module=>module.openEclipse({enabled:true,display:${JSON.stringify(String(display.id))}}))`),
+            close:()=>run("import('/src/eclipse/controller.js').then(module=>module.closeEclipse())")})
+          evidence.ok=true;finish();return
+        }
+        if(['eclipse-soak','audio-boundaries'].includes(mode)){
+          evidence.soak=await require('./eclipse-soak-diagnostics.cjs')({win,root,audioOnly:mode==='audio-boundaries'})
+          evidence.ok=true;finish();return
+        }
+        if(mode==='track-jump'){
+          evidence.navigation=await require('./native-track-jump.cjs')({win,root})
+          evidence.ok=true;finish();return
+        }
+        if(['visual-studio','ambient','ambient-background'].includes(mode)){
+          evidence.visuals=await require('./visual-studio-review.cjs')({win,root,ambientOnly:mode!=='visual-studio',backgroundProbe:mode==='ambient-background'})
+          evidence.ok=true;finish();return
+        }
         if(mode==='beta'){
           evidence.results=await win.webContents.executeJavaScript(`import('/scripts/beta-regression-renderer.mjs').then(m=>m.run(${JSON.stringify({music:path.join(root,'music')})}))`,true)
           const geometry=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('[role="slider"][aria-label="Position"]').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),width:r.width,height:r.height}})()`)
@@ -39,6 +66,7 @@ module.exports = ({ app, root, mediaKeys }) => {
           require('../electron/ipc/db').getDB().prepare("INSERT OR REPLACE INTO tracks (id, file_path, file_hash, title, artist, duration) VALUES (?, ?, ?, ?, ?, ?)").run('phase2-corrupt', corrupt, 'phase2-corrupt', 'Corrupt test audio', 'Generated fixture', 12)
         }
         evidence.results = await win.webContents.executeJavaScript(`import('/scripts/phase2-renderer-test.mjs').then(m => m.run(${JSON.stringify({ mode, music: path.join(root, 'music') })}))`, true)
+        if(mode==='all')evidence.nativeJump=await require('./native-track-jump.cjs')({win,root})
         evidence.phase3 = await win.webContents.executeJavaScript(`import('/scripts/phase3-renderer-test.mjs').then(m => m.run())`, true)
         evidence.trackDrag = await win.webContents.executeJavaScript(`import('/scripts/track-drag-renderer-test.mjs').then(m => m.run())`, true)
         evidence.phase4 = await win.webContents.executeJavaScript(`import('/scripts/phase4-renderer-test.mjs').then(m => m.run({keepOpen:true}))`, true)

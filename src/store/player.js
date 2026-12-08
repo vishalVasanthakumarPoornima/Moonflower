@@ -570,15 +570,23 @@ export const usePlayerStore = create((set, get) => ({
           playHistory: [nextTrack.id],
           futureHistory: []
         })
+      } else {
+        set({ isPlaying: false })
       }
       return
     }
-    
-    if (!queue.length) return
+
+    if (!queue.length) {
+      set({ isPlaying: false })
+      return
+    }
     let idx
     if (queueIndex < queue.length - 1) idx = queueIndex + 1
     else if (repeat === 'all') idx = 0
-    else return
+    else {
+      set({ isPlaying: false })
+      return
+    }
     
     const nextTrack = queue[idx]
     const newHistory = [...playHistory, nextTrack.id]

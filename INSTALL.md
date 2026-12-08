@@ -1,8 +1,8 @@
 # Install Moonflower
 
-Requires an Apple Silicon Mac with macOS 13 Ventura or later. Download the beta from the [official GitHub Release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.1-beta.1).
+Requires an Apple Silicon Mac with macOS 13 Ventura or later. Download the beta from the [official GitHub Release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.0-beta.1).
 
-1. Download **Moonflower-14.3.1-arm64.dmg**, the recommended release asset.
+1. Download **Moonflower-14.4.0-arm64.dmg**.
 2. Open the DMG in Finder.
 3. Drag **Moonflower.app** onto **Applications**. Keep Lokal.app separately.
 4. Eject the disk image and open Moonflower from Applications.

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "moonlit-glass",
+      "version": 1,
+      "name": "Moonlit Glass",
+      "description": "Sea-glass terraces beneath a warm eclipsed moon.",
+      "engine": 1,
+      "scene": "garden",
+      "colors": [
+        "#143241",
+        "#f6b79c",
+        "#88ead2"
+      ],
+      "size": 200,
+      "sha256": "f6a49efc5dd99c7507b9f2653d28484f9adb8dacc339484b8943359b9edbdca7",
+      "release": "v14.4.0-beta.1"
+    }
+  ]
+}

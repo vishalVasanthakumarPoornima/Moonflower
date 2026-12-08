@@ -37,7 +37,9 @@ env.LOKAL_SMOKE_RUN_ID = require('node:crypto').randomUUID()
 if (responsibleApp) env.LOKAL_DEV_APP_IDENTITY = JSON.stringify(responsibleApp)
 const mediaProbe = process.argv.includes('--media-key-probe')
 const testMode = process.argv.find(arg => arg.startsWith('--test='))?.slice(7)
-if (testMode && !['startup', 'baseline', 'playback', 'flac', 'menubar', 'all', 'scanbench', 'scanprofile', 'beta', 'interface-before', 'interface', 'interface-restart'].includes(testMode)) throw Error('Unknown integration test mode')
+if (testMode && !['startup', 'baseline', 'playback', 'flac', 'menubar', 'all', 'scanbench', 'scanprofile', 'track-jump', 'eclipse-activation', 'eclipse-soak', 'audio-boundaries', 'visual-studio', 'ambient', 'ambient-background', 'beta', 'interface-before', 'interface', 'interface-restart'].includes(testMode)) throw Error('Unknown integration test mode')
+if (['visual-studio', 'ambient', 'ambient-background'].includes(testMode)) require('./visual-music-fixture.cjs')(root)
+if (testMode === 'visual-studio') require('./visual-music-fixture.cjs')(root,{filename:'Moonflower quiet study.wav',calm:true})
 if (testMode === 'beta') {
   // Sparse, silent 20-minute PCM WAV: no copyrighted media or large source asset.
   const file=path.join(root,'music/Long seek.wav'), samples=1200*8000, header=Buffer.alloc(44)

@@ -2,7 +2,7 @@
 
 Moonflower is MIT-licensed. Its dependencies retain their own licenses. This release uses FFmpeg under LGPL 2.1 or later and libvips plus other libraries under LGPL 3 or later. No EULA restricts modification, reverse engineering for debugging modifications, or replacing/relinking these libraries.
 
-The beta's GitHub Release includes `Moonflower-14.3.1-corresponding-source.tar.gz`, next to the DMG, at https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.1-beta.1 . It contains upstream source archives, build recipes, patches, npm source archives, and a SHA-256 manifest. These sources are provided directly, without an account, fee or written-offer requirement. The licenses and notices also ship inside Moonflower.app/Contents/Resources/third-party. Electron/Chromium's supplied notices remain in the app bundle.
+Download `Moonflower-<version>-corresponding-source.tar.gz` alongside the DMG for the same version on [Moonflower Releases](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases). It contains upstream source archives, build recipes, patches, npm source archives, and a SHA-256 manifest. These sources are provided directly, without an account, fee or written-offer requirement. The licenses and notices also ship inside Moonflower.app/Contents/Resources/third-party. Electron/Chromium's supplied notices remain in the app bundle.
 
 ## What is preserved
 

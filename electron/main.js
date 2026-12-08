@@ -626,7 +626,9 @@ app.whenReady().then(async () => {
   catch (e) { console.error('registerNetworkLibraryHandlers:', e.message) }
   require('./openMusic').register(ipcMain,app)
   require('./qualityServices').register(ipcMain,app)
-  require('./eclipse/service.cjs').register(ipcMain,()=>mainWindow)
+  const visualPacks = require('./visualPacks/service.cjs').register(ipcMain, app, () => mainWindow)
+  const eclipse = require('./eclipse/service.cjs').register(ipcMain,()=>mainWindow,visualPacks)
+  require('./ambient/service.cjs').register(ipcMain,()=>mainWindow)
   registerNativeOutput(ipcMain, () => mainWindow)
   try { registerThumbarHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerThumbarHandlers:', e.message) }
   try { registerSmtcHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerSmtcHandlers:', e.message) }
@@ -995,7 +997,7 @@ ipcMain.handle('updater:install', () => updateInstaller.install())
 
   // macOS: its window back from the Dock (hidden helper windows don't count).
   app.on('activate', () => {
-    if (!mainWindow || mainWindow.isDestroyed()) createWindow()
+    if (!eclipse.restoreForeground(true) && (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized() || !mainWindow.isVisible())) showFromTray()
     try {
       const db = require('./ipc/db').getDB()
       const plural = db.prepare("SELECT value FROM settings WHERE key = 'music_folders'").get()?.value

@@ -14,3 +14,5 @@
 - Lockfiles must work with default peer resolution. A local global `legacy-peer-deps=true` once hid missing packaging peers. Regenerate locks in a disposable directory without node_modules using `npm install --package-lock-only --ignore-scripts --legacy-peer-deps=false`; inspect pinned-version changes and validate a clean CI install. Never rewrite the working Electron dependency installation just to repair a lockfile.
 
 - Full decoder tests require FFmpeg and FFprobe on PATH (`FFMPEG_PATH` can select the phase-4 fixture encoder). CI provisions the existing audio toolchain; missing tools must fail visibly rather than silently skipping decoder evidence.
+
+- Visual features use the isolated `--test=visual-studio` mode for real clock, multi-display overlays, GPU frame timings and fixture-only pack downloads. Run `node scripts/collect-visual-study.cjs` after a successful receipt to encode original footage and clean up capture frames. Keep the private comparison video and QA media outside the source export.

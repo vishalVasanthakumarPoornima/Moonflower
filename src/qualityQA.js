@@ -75,3 +75,40 @@ export async function eclipseFixture(kind){const data=await api.getTracks({limit
 
 let eclipseArtSnapshot=null
 export function eclipseArtwork(restore=false){const track=usePlayerStore.getState().currentTrack;if(typeof restore==='string'){usePlayerStore.setState({currentTrack:{...track,artwork_path:restore,artwork_url:null}});return track.id}if(restore){usePlayerStore.setState({currentTrack:{...track,...eclipseArtSnapshot}});eclipseArtSnapshot=null}else{eclipseArtSnapshot={artwork_path:track.artwork_path,artwork_url:track.artwork_url};usePlayerStore.setState({currentTrack:{...track,artwork_path:null,artwork_url:null}})}return track.id}
+
+export async function visualStudio() {
+ const sidebar=(label)=>{const link=document.querySelector(`[data-nav-label="${label}"]`);check(link,label+' navigation');link.click()}
+ const {eclipseClose}=window.electron
+ await eclipseClose()
+ usePlayerStore.setState({showFullscreen:false,showLyricsFullscreen:false})
+ await until(()=>!document.querySelector('[data-fullscreen-player-overlay]'),'main player fullscreen view closed')
+ await eclipsePlayback()
+ await eclipseFixture('words')
+ sidebar('Lyric Studio')
+ await until(()=>document.querySelectorAll('.studio-word').length>=2,'packaged Studio word timing')
+ const studio=document.querySelector('.studio-header select')
+ studio.value='map'
+ studio.dispatchEvent(new Event('change',{bubbles:true}))
+ await until(()=>document.querySelector('.studio-map'),'packaged map style')
+ return {style:studio.value,words:document.querySelectorAll('.studio-word').length}
+}
+export async function playVisualSoak() {
+ const data=await api.getTracks({limit:100})
+ const track=(Array.isArray(data)?data:data.items).find(item=>item.file_path?.endsWith('/Moonflower render soak.wav'))
+ check(track?.duration>=150,'continuous generated visual soak audio')
+ const state=usePlayerStore.getState()
+ state.setCrossfadeOptions({mode:'off',gapless:false})
+ state.playQueue([track],0,fixtureContext)
+ await until(()=>visualAudioClock().time>.2&&!visualAudioClock().paused,'continuous fixture playing')
+ return track.id
+}
+export function visualAudioClock(){
+ const state=usePlayerStore.getState()
+ const audio=state.activeAudioElement==='cf'?state.cfAudioRef?.current:state.audioRef?.current
+ return {track:state.currentTrack?.id,time:audio?.currentTime??0,paused:audio?.paused??true,readyState:audio?.readyState,ended:audio?.ended??false}
+}
+export async function visualAmbient(enabled) {
+ const {updateAmbient}=await import('./ambient/controller')
+ await updateAmbient({enabled,display:'all',palette:'fixed',color:'#b683ff',batterySaver:false})
+ return enabled
+}

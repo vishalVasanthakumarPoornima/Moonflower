@@ -18,8 +18,11 @@ import { MemoryRouter as Router, Routes, Route, Navigate, useLocation, useNaviga
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Sidebar from './components/Sidebar'
 import PlayerBar from './components/PlayerBar'
+import { startAmbient } from './ambient/controller'
 import EclipseSettings from './components/EclipseSettings'
 import ScanActivity from './components/ScanActivity'
+const AmbientSettings = lazy(() => import('./components/AmbientSettings'))
+const LyricStudio = lazy(() => import('./pages/LyricStudio'))
 const OpenMusic = lazy(() => import('./pages/OpenMusic'))
 import AtmosTransport from './components/AtmosTransport'
 import TitleBar from './components/TitleBar'
@@ -359,6 +362,8 @@ function AnimatedRoutes() {
         <Route path="/quality" element={<PageTransition gated><Quality /></PageTransition>} />
         <Route path="/radio" element={<PageTransition gated><Radio /></PageTransition>} />
         <Route path="/recap" element={<PageTransition gated><Recap /></PageTransition>} />
+        <Route path="/ambient" element={<PageTransition><AmbientSettings /></PageTransition>} />
+        <Route path="/lyric-studio" element={<PageTransition><LyricStudio /></PageTransition>} />
         <Route path="/eclipse" element={<PageTransition><EclipseSettings /></PageTransition>} />
         <Route path="/settings" element={<PageTransition gated><Settings /></PageTransition>} />
       </Routes></Suspense>
@@ -489,6 +494,7 @@ export default function App() {
   const lastRemoteStateRef = useRef('')
   const menuBarUnmutedVolume = useRef(0.8)
   useEffect(() => startMenuBarPublisher(usePlayerStore, window.electron), [])
+  useEffect(() => startAmbient(), [])
   const streamRecoveryRef = useRef({ track: null, pending: false, failed: [] })
   // Library → Songs with errors: a song that failed to play is noted, and
   // the note goes once it plays again.
@@ -679,7 +685,9 @@ export default function App() {
   // own pauses go through the store, not through these events.
   // Online radio: the radio player pauses the element itself while it
   // reconnects; a real pause goes through the store (play/pause, media keys).
-  const ignoreElementPause = (el) => !!el?.error || el?.readyState === 0 || el?.dataset.fallbackPending === '1' ||
+  // Chromium fires pause before ended at natural EOF. The ended handler
+  // advances the queue or stops playback, so leave the output open until it runs.
+  const ignoreElementPause = (el) => !!el?.ended || !!el?.error || el?.readyState === 0 || el?.dataset.fallbackPending === '1' ||
     usePlayerStore.getState().currentTrack?.atmosNative || isStationTrack(usePlayerStore.getState().currentTrack)
   const smtcKeepAliveRef = useRef(null)
   const gainNodeRef = useRef(null)

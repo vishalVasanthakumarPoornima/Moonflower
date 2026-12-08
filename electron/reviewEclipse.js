@@ -35,7 +35,30 @@ module.exports=async function(main,root){
  // Repeated transition/cleanup, including a forcibly destroyed visual renderer.
  window.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});await until(()=>!find(),'Escape destroys window');check((await exec('window.__moonflowerQA.eclipseSnapshot()')).playing,'audio continues after Escape')
  for(let i=0;i<3;i++){window=await open({preset:'fusion',reducedMotion:i===0,fps:60});await sleep(350);if(i===0)check((await sample(window)).reduced,'Reduced Motion');if(i===2){await sleep(1200);result.sixtyFps=await sample(window);check(result.sixtyFps.frames>30,'60 FPS option renders frames')};if(i===1){window.webContents.forcefullyCrashRenderer();await until(()=>!find(),'visual crash cleaned up');check((await exec('window.__moonflowerQA.eclipseSnapshot()')).playing,'audio survives visual renderer crash')}else {await visualExec(window,"document.getElementById('exit').click()",true);await until(()=>!find(),'on-screen exit')}}
- window=await open({preset:'fusion',reducedMotion:false,fps:30});await sleep(500);const soakBaseline=app.getAppMetrics().map(p=>({pid:p.pid,type:p.type,cpu:p.cpu.percentCPUUsage,memory:p.memory}));const start=Date.now(),soak=[];while(Date.now()-start<120000){await sleep(1000);soak.push(await sample(window))}check(soak.every(s=>s.frames>0&&s.playing),'120 second real playback visualization soak');result.soak={baseline:soakBaseline,seconds:120,samples:soak.length,tracks:[...new Set(soak.map(s=>s.track))],first:soak[0],last:soak.at(-1)}
+ window=await open({preset:'fusion',reducedMotion:false,fps:30})
+ await sleep(500)
+ const soakBaseline=app.getAppMetrics().map(p=>({pid:p.pid,type:p.type,cpu:p.cpu.percentCPUUsage,memory:p.memory}))
+ const start=Date.now(),soak=[],interruptions=[]
+ let hidden=0
+ let previous=await sample(window)
+ while(soak.length<120&&Date.now()-start<190000){
+  await sleep(1000)
+  const current=await sample(window)
+  const focused=window.isFocused()
+  if(current.visible) {
+   soak.push(current)
+   if(previous.visible&&(!current.playing||current.frames<=previous.frames))interruptions.push({phase:'visible frames',position:current.position,frames:current.frames,focused})
+  } else if(focused) {
+   interruptions.push({phase:'focused but occluded',position:current.position,frames:current.frames,throttled:window.webContents.backgroundThrottling})
+  } else {
+   hidden++
+   if(!previous.visible&&current.frames!==previous.frames)interruptions.push({phase:'occluded renderer drew',frames:current.frames})
+  }
+  previous=current
+ }
+ result.soak={baseline:soakBaseline,seconds:120,elapsedMs:Date.now()-start,samples:soak.length,hidden,
+  tracks:[...new Set(soak.map(s=>s.track))],first:soak[0],last:soak.at(-1),interruptions}
+ check(soak.length===120&&!interruptions.length,'120 seconds of visible playback with rendering suspended during native occlusion')
  result.metrics.push({stage:'soak',sample:await sample(window),processes:app.getAppMetrics().map(p=>({pid:p.pid,type:p.type,cpu:p.cpu.percentCPUUsage,memory:p.memory}))})
  result.visualProcessId=window.webContents.getOSProcessId();await exec('window.electron.eclipseClose()');await until(()=>!find(),'final GPU window destroyed');await sleep(400);check((await exec('window.__moonflowerQA.eclipseSnapshot()')).playing,'playback after cleanup');result.cleanupProcesses=app.getAppMetrics().map(p=>({pid:p.pid,type:p.type,memory:p.memory}))
  const environment=await exec('window.electron.eclipseEnvironment()');result.displayChecks=[];for(const display of environment.displays){window=await open({preset:'orbit',desktop:false,display:display.id});await until(()=>window.isFullScreen(),'native fullscreen on selected display');result.displayChecks.push({id:display.id,bounds:window.getBounds(),fullscreen:window.isFullScreen()});check(result.displayChecks.at(-1).fullscreen&&String(require('electron').screen.getDisplayMatching(window.getBounds()).id)===display.id,'fullscreen display '+display.id);await exec('window.electron.eclipseClose()');await until(()=>!find(),'display window closed')}

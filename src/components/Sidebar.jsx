@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { readViewState, writeViewState } from '../statePersistence.mjs'
 import { usePanelWidths, usePanelWidth, PanelResizeHandle } from '../panelWidths.jsx'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Plus, Heart, LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Sparkles, Import, MoreHorizontal, RefreshCw, ListMusic, Eye, EyeOff, Search, Download, Settings, ChevronRight, Music2, Clapperboard } from 'lucide-react'
+import { Plus, Heart, LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Sparkles, Import, MoreHorizontal, RefreshCw, ListMusic, Eye, EyeOff, Search, Download, Settings, ChevronRight, Music2, Clapperboard, Mic2, Lightbulb } from 'lucide-react'
 import { useAppStore } from '../store/player'
 import { api, peekSettings } from '../api'
 import { SIDEBAR_ITEMS, sidebarNavOrder, splitSidebarNav } from '../sidebarNav'
@@ -474,6 +474,8 @@ export default function Sidebar() {
 
       </div>
       <div className="sidebar-bottom px-3">
+        <NavItem icon={Mic2} label={t('Lyric Studio')} collapsed={collapsed} active={isNavItemActive('/lyric-studio')} onClick={()=>nav('/lyric-studio')}/>
+        {window.electron?.platform === 'darwin' && <NavItem icon={Lightbulb} label={t('Ambient lighting')} collapsed={collapsed} active={isNavItemActive('/ambient')} onClick={()=>nav('/ambient')}/>}
         <EclipseEntry collapsed={collapsed}/>
         <NavItem icon={Settings} label={t('Settings')} collapsed={collapsed} active={isNavItemActive('/settings')} onClick={()=>nav('/settings')}/>
       {!api.isElectron && <div className="sidebar-account flex-shrink-0">

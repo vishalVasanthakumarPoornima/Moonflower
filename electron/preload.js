@@ -10,7 +10,14 @@ window.addEventListener('message', event => {
 })
 
 contextBridge.exposeInMainWorld('electron', {
-  eclipseOpen:options=>invoke('eclipse:open',options), eclipseClose:()=>invoke('eclipse:close'), eclipseEnvironment:()=>invoke('eclipse:environment'), eclipseFrame:frame=>ipcRenderer.send('eclipse:frame',frame), onEclipse:(name,fn)=>['closed','command','visibility','power'].includes(name)?on('eclipse:'+name,(_,value)=>fn(value)):()=>{},
+  eclipseOpen:options=>invoke('eclipse:open',options), eclipseClose:()=>invoke('eclipse:close'), eclipseBackground:choice=>invoke('eclipse:background',choice), eclipseEnvironment:()=>invoke('eclipse:environment'), eclipseFrame:frame=>ipcRenderer.send('eclipse:frame',frame), eclipseOptions:options=>ipcRenderer.send('eclipse:options',options), eclipseQueue:queue=>ipcRenderer.send('eclipse:queue',queue), onEclipse:(name,fn)=>['closed','command','visibility','power'].includes(name)?on('eclipse:'+name,(_,value)=>fn(value)):()=>{},
+  ambientEnvironment:()=>invoke('ambient:environment'), ambientConfigure:settings=>invoke('ambient:configure',settings),
+  ambientFrame:frame=>ipcRenderer.send('ambient:frame',frame),
+  onAmbient:(name,fn)=>['state','error'].includes(name)?on('ambient:'+name,(_,value)=>fn(value)):()=>{},
+  visualPacks: {
+    ...Object.fromEntries(['list','refresh','install','remove','cancel'].map(action=>[action,id=>invoke('visualPacks:'+action,id)])),
+    onProgress: fn => on('visualPacks:progress', (_, payload) => fn(payload)),
+  },
   isElectron: true,reviewMode:process.env.MOONFLOWER_PACKAGE_SANDBOX==='1',
   hapticsStatus:()=>invoke('haptics:status'),hapticsEnable:v=>invoke('haptics:enable',v),hapticsSelection:()=>invoke('haptics:selection'),exportDiagnostics:()=>invoke('diagnostics:export'),
   scanStatus:()=>invoke('scanner:status'),

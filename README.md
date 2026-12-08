@@ -8,9 +8,9 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-Download **[Moonflower-14.3.1-arm64.dmg](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.1-beta.1)** from the **14.3.1 beta** release. Checksums and the separate corresponding-source archive are on the same release page. See [release verification and limitations](docs/PUBLIC_LAUNCH.md).
+The **14.4.0 beta** release includes the Apple Silicon DMG, checksums, Moonlit Glass, and the corresponding-source archive. [Download Moonflower 14.4.0](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.0-beta.1)
 
-Moonflower uses code from [FFmpeg](https://ffmpeg.org) under LGPL 2.1 or later; its [corresponding source is supplied with the release](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.3.1-beta.1), alongside libvips and other third-party sources. See [third-party licensing](THIRD_PARTY.md).
+Moonflower uses FFmpeg under LGPL 2.1 or later. The release supplies its corresponding source alongside libvips and other third-party sources. [Third-party licensing](THIRD_PARTY.md)
 
 Requires an **Apple Silicon Mac and macOS 13 Ventura or later**. Testing uses macOS 27.2; older supported systems have not all been physically tested. Intel, Windows and Linux are not release targets.
 
@@ -40,9 +40,13 @@ This build is **ad-hoc signed, without Developer ID signing or notarization**. A
 
 Choose scene, sensitivity, lighting, motion, detail, 30/60 FPS and battery saving in Settings. Escape, the on-screen Exit button or the main Eclipse button closes the visual window without stopping playback. Effects analyze existing playback; they do not use a microphone or simulated music responses.
 
-![Moonflower listening studio](docs/screenshots/studio.png)
-![Eclipse Fusion](docs/screenshots/eclipse-fusion.png)
-![Lyric Theater](docs/screenshots/eclipse-theater.png)
+### New in 14.4
+
+- **Eclipse 3D** adds three real-time WebGL environments. Use **Background** in fullscreen to switch between Umbra Garden, Penumbra Passage, Astral Tide, the cinematic sequence, and installed packs. Movement and lighting follow decoded audio, and the cinematic sequence can use a rhythmic onset or a quieter passage to begin a dissolve. Shuffle, repeat, seeking and the queue stay synchronized with the main player.
+- **Lyric Studio** offers distinct animated layouts outside fullscreen. It uses the media clock and the timestamps available in each lyric source.
+- **Ambient lighting** can follow local playback on one or several displays. Floating lyrics and lighting are separately controlled.
+- **Visual packs** apply downloadable palettes and scene variations to built-in geometry. A verified installed pack opens offline.
+- **Title navigation** accepts a phrase as you type, including spaces. Backspace corrects the search and F3 cycles matching tracks in the current list.
 
 ## Limits and privacy
 

@@ -44,19 +44,40 @@ function install(){
  menuModule.createMenuBarController=options=>(menuController=createMenu(options))
  // The optional core soak adds two minutes after Eclipse's own two-minute soak
  // and the full appearance journey. Keep a bounded budget for both workloads.
- const reviewBudget=process.env.MOONFLOWER_REVIEW_SOAK==='1'?600000:360000
- const timer=setTimeout(()=>{fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:false,error:'timeout'}));app.exit(1)},reviewBudget)
+ const runId=require('crypto').createHash('sha256').update(process.env.MOONFLOWER_REVIEW_TOKEN).digest('hex').slice(0,16)
+ const visualProbe=process.env.MOONFLOWER_REVIEW_VISUAL_PROBE==='1'
+ const activationProbe=process.env.MOONFLOWER_REVIEW_ACTIVATION_PROBE==='1'
+ const reviewBudget=process.env.MOONFLOWER_REVIEW_SOAK==='1'?780000:360000
+ const timer=setTimeout(()=>{fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:false,runId,error:'timeout'}));app.exit(1)},reviewBudget)
  app.once('browser-window-created',(_,win)=>win.webContents.once('did-finish-load',async()=>{
   try{
    await new Promise(r=>setTimeout(r,1200))
-   if(process.env.MOONFLOWER_REVIEW_BOOT_ONLY==='1'){const state={ok:true,bootOnly:true,runId:require('crypto').createHash('sha256').update(process.env.MOONFLOWER_REVIEW_TOKEN).digest('hex').slice(0,16),name:app.getName(),appPath:app.getAppPath(),nativeLoaded:typeof require(path.join(__dirname,'native',`audio-output.${process.platform}-${process.arch}.node`)).getDevices==='function'};if(!state.nativeLoaded)throw Error('Native module unavailable');fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify(state,null,2));clearTimeout(timer);app.quit();return}
+   if(process.env.MOONFLOWER_REVIEW_BOOT_ONLY==='1'){const state={ok:true,bootOnly:true,runId,name:app.getName(),appPath:app.getAppPath(),nativeLoaded:typeof require(path.join(__dirname,'native',`audio-output.${process.platform}-${process.arch}.node`)).getDevices==='function'};if(!state.nativeLoaded)throw Error('Native module unavailable');fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify(state,null,2));clearTimeout(timer);app.quit();return}
+   if(visualProbe){
+    await win.webContents.executeJavaScript(`(async()=>{await window.electron.saveSettings({min_duration:'0',auto_update:'0'});await window.electron.scanFolder(${JSON.stringify(path.join(root,'music'))})})()`,true)
+    const details=await require('./reviewAdvancedVisuals')(win,root)
+    fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:details.ok,runId,visualProbe:true,details},null,2))
+    clearTimeout(timer)
+    app.quit()
+    return
+   }
+   if(activationProbe){
+    const run=script=>win.webContents.executeJavaScript(script,true)
+    const details=await require('./reviewEclipseActivation')({root,runId,
+     open: display=>run(`window.__moonflowerQA.eclipseOpen(${JSON.stringify({enabled:true,display:String(display.id),scene:'garden'})})`),
+     close: ()=>run('window.electron.eclipseClose()')})
+    fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:true,runId,activationProbe:true,details},null,2))
+    clearTimeout(timer)
+    app.quit()
+    return
+   }
    const onboarding=await require('./reviewWelcome')(win,root)
    const dbBefore=require('./ipc/db').getDB();const previous=dbBefore.prepare("SELECT value FROM settings WHERE key='moonflower_review_marker'").get()?.value
    const persistedTracks=dbBefore.prepare('SELECT COUNT(*) AS count FROM tracks').get().count
    const state=await win.webContents.executeJavaScript(`(async()=>{await window.electron.saveSettings({min_duration:'0',auto_update:'0',phone_remote_enabled:'0'});await window.electron.scanFolder(${JSON.stringify(path.join(root,'music'))});const result=await window.electron.getTracks({limit:100});const tracks=Array.isArray(result)?result:result.items;[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Library')?.click();return {title:document.title,tracks:tracks.length,body:document.body.innerText.includes('Moonflower'),userData:'isolated'}})()`)
    state.onboarding=onboarding
    const art=path.join(root,'data/artwork/rc-moonflower.png');fs.mkdirSync(path.dirname(art),{recursive:true});fs.copyFileSync(path.join(process.resourcesPath,'public/moonflower.png'),art);dbBefore.prepare("UPDATE tracks SET artwork_path=?,album='Midnight Signals',artist='Moonflower Sessions' WHERE file_path LIKE ?").run(art,path.join(root,'music')+'/%')
-   state.runId=require('crypto').createHash('sha256').update(process.env.MOONFLOWER_REVIEW_TOKEN).digest('hex').slice(0,16)
+   state.runId=runId
    state.appPath=app.getAppPath();state.standalone=state.appPath.startsWith(root+'/standalone-');try{fs.readFileSync(path.join(project,'package.json'));state.checkoutReadable=true}catch{state.checkoutReadable=false}
    state.relaunch={previousMarker:previous||null,tracksBeforeScan:persistedTracks};dbBefore.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES ('moonflower_review_marker','phase5')").run()
    state.navigation=await win.webContents.executeJavaScript(`(async()=>{let found=false;for(let i=0;i<40;i++){const button=document.querySelector('[data-tour="library"]')||[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Library');if(button){found=true;button.click()}await new Promise(r=>setTimeout(r,250));if(document.querySelector('[data-track-row]'))return {found,rows:true}}return {found,rows:false,buttons:[...document.querySelectorAll('button')].slice(0,25).map(b=>b.textContent.trim()),main:document.querySelector('main')?.innerText.slice(0,200)}})()`,true)
@@ -98,13 +119,14 @@ function install(){
    else{state.quality=await win.webContents.executeJavaScript(`(async()=>{for(let i=0;i<50&&!window.__moonflowerQA;i++)await new Promise(r=>setTimeout(r,100));return window.__moonflowerQA.run()})()`,true)
    state.eclipse=await require('./reviewEclipse')(win,root)
    state.visuals=await require('./reviewVisuals')(win,root)
+   if(process.env.MOONFLOWER_REVIEW_SOAK==='1')state.advancedVisuals=await require('./reviewAdvancedVisuals')(win,root)
    }
    if(process.env.MOONFLOWER_REVIEW_SOAK==='1'){const metrics=()=>app.getAppMetrics().map(p=>({type:p.type,cpu:p.cpu.percentCPUUsage,memory:p.memory}));state.soakBefore=metrics();state.soak=await win.webContents.executeJavaScript('window.__moonflowerQA.soak(120)',true);state.soakAfter=metrics()}
    state.theme=await win.webContents.executeJavaScript(`getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()`)
    win.show();await new Promise(r=>setTimeout(r,500));try{fs.writeFileSync(path.join(root,'logs/packaged.png'),(await win.webContents.capturePage()).toPNG())}catch(error){state.captureError=error.message}
    const db=require('./ipc/db').getDB();state.databaseQuickCheck=db.pragma('quick_check',{simple:true});state.database=db.name;state.name=app.getName();state.nativeLoaded=typeof require(path.join(__dirname,'native',`audio-output.${process.platform}-${process.arch}.node`)).getDevices==='function';state.ok=(!state.standalone||!state.checkoutReadable)&&state.databaseQuickCheck==='ok'&&state.onboarding.ok&&(!state.soak||state.soak.ok)&&(state.focusedSoak||(state.eclipse.ok&&state.visuals.ok&&state.quality.ok))&&state.scanReview.ok&&state.menuBar.accepted&&state.menuBar.hasTrack&&state.menuBar.paused&&state.nativeLoaded&&state.body&&state.tracks>=2&&state.audio&&db.name===path.join(root,'data/lokal.db')
    fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify(state,null,2));clearTimeout(timer);process.exitCode=state.ok?0:1;app.quit()
-  }catch(error){clearTimeout(timer);let ui;try{ui=await win.webContents.executeJavaScript(`({dialogs:[...document.querySelectorAll('[role="dialog"]')].map(d=>({title:d.getAttribute('aria-label'),text:d.innerText.slice(0,250)})),focus:document.activeElement?.outerHTML?.slice(0,400),inert:document.getElementById('root')?.inert})`);fs.writeFileSync(path.join(root,'logs/failure.png'),(await win.webContents.capturePage()).toPNG())}catch{};fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:false,error:error.message,ui}));app.exit(1)}
+  }catch(error){clearTimeout(timer);let ui;try{ui=await win.webContents.executeJavaScript(`({dialogs:[...document.querySelectorAll('[role="dialog"]')].map(d=>({title:d.getAttribute('aria-label'),text:d.innerText.slice(0,250)})),focus:document.activeElement?.outerHTML?.slice(0,400),inert:document.getElementById('root')?.inert})`);fs.writeFileSync(path.join(root,'logs/failure.png'),(await win.webContents.capturePage()).toPNG())}catch{};fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:false,runId,error:error.message,ui}));app.exit(1)}
  }))
 }
 module.exports={install}
