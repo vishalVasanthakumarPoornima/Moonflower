@@ -7,7 +7,7 @@ function register(ipcMain, getMain) {
   const {app, BrowserWindow, screen, powerMonitor} = require('electron')
   const overlays = new Map()
   let settings = defaults, owner, sleep = false, locked = false, freshUntil = 0, latest
-  let quitting = false, timeout, lastSample = -Infinity
+  let quitting = false, eclipseFullscreen = false, timeout, lastSample = -Infinity
 
   const environment = () => ({
     supported: process.platform === 'darwin',
@@ -28,7 +28,7 @@ function register(ipcMain, getMain) {
     if (!record.win.isDestroyed()) record.win.destroy()
   }
   function visible(record) {
-    if (!record.ready || record.win.isDestroyed()) return
+    if (eclipseFullscreen || !record.ready || record.win.isDestroyed()) return
     if (latest?.playing && Date.now() < freshUntil && ((settings.enabled && latest.lighting) || (settings.lyrics && latest.lyric))) {
       if (!record.win.isVisible()) record.win.showInactive()
     } else if (record.win.isVisible()) record.win.hide()
@@ -88,11 +88,21 @@ function register(ipcMain, getMain) {
       if (!record) {
         make(display)
       } else {
-        record.win.setBounds(display.workArea)
+        if (!eclipseFullscreen) record.win.setBounds(display.workArea)
         if (record.ready) record.win.webContents.send('ambient:options', settings)
       }
     }
     notify()
+  }
+  function setEclipseFullscreen(fullscreen) {
+    if (quitting || fullscreen === eclipseFullscreen) return
+    // Ordering an ambient window in or out can switch macOS back to its
+    // desktop Space, even with showInactive(). Keep existing overlays in
+    // place during Eclipse and let their renderers handle playback changes.
+    eclipseFullscreen = fullscreen
+    if (fullscreen) return
+    reconcile()
+    for (const record of overlays.values()) visible(record)
   }
   function reset() {
     settings = defaults
@@ -139,7 +149,15 @@ function register(ipcMain, getMain) {
       const expire = () => {
         timeout = null
         if (Date.now() < freshUntil) timeout = setTimeout(expire, Math.max(10, freshUntil - Date.now()))
-        else for (const record of overlays.values()) visible(record)
+        else {
+          if (latest?.playing) {
+            latest = {...latest, playing: false}
+            for (const record of overlays.values()) {
+              if (record.ready) record.win.webContents.send('ambient:frame', latest)
+            }
+          }
+          for (const record of overlays.values()) visible(record)
+        }
       }
       timeout = setTimeout(expire, 850)
     } else if (wasPlaying && !frame.playing) {
@@ -157,6 +175,7 @@ function register(ipcMain, getMain) {
   powerMonitor.on('lock-screen', () => { locked = true; latest = null; reconcile() })
   powerMonitor.on('unlock-screen', () => { locked = false; reconcile() })
   app.on('before-quit', () => { quitting = true; reset() })
+  return {setEclipseFullscreen}
 }
 
 module.exports = {register}

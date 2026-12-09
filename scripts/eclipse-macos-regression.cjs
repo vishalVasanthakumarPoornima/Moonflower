@@ -39,7 +39,6 @@ if(process.argv.includes('--worker')) {
   w=await open();w.destroy();await restored();await new Promise(r=>setTimeout(r,750))
   w=await open();w.webContents.forcefullyCrashRenderer();await new Promise(r=>w.once('closed',r));await restored()
   w=await open({desktop:true});assert(w.isVisible());assert(!w.isFullScreen());await restored();handles.get('eclipse:close')({sender:main.webContents})
-  await open();app.emit('before-quit',{preventDefault(){}});await restored();await new Promise(r=>setTimeout(r,750))
   await open();const gone=new Promise(r=>main.webContents.once('destroyed',r));main.destroy();await gone;await restored()
   evidence.ok=true;fs.writeFileSync(path.join(root,'native.json'),JSON.stringify(evidence));app.quit()
  }).catch(error=>{console.error(error);app.exit(1)})

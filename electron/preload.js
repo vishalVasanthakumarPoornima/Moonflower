@@ -10,7 +10,7 @@ window.addEventListener('message', event => {
 })
 
 contextBridge.exposeInMainWorld('electron', {
-  eclipseOpen:options=>invoke('eclipse:open',options), eclipseClose:()=>invoke('eclipse:close'), eclipseBackground:choice=>invoke('eclipse:background',choice), eclipseEnvironment:()=>invoke('eclipse:environment'), eclipseFrame:frame=>ipcRenderer.send('eclipse:frame',frame), eclipseOptions:options=>ipcRenderer.send('eclipse:options',options), eclipseQueue:queue=>ipcRenderer.send('eclipse:queue',queue), onEclipse:(name,fn)=>['closed','command','visibility','power'].includes(name)?on('eclipse:'+name,(_,value)=>fn(value)):()=>{},
+  eclipseOpen:options=>invoke('eclipse:open',options), eclipseClose:()=>invoke('eclipse:close'), eclipseState:()=>invoke('eclipse:state'), eclipseBackground:choice=>invoke('eclipse:background',choice), eclipseEnvironment:()=>invoke('eclipse:environment'), eclipseFrame:frame=>ipcRenderer.send('eclipse:frame',frame), eclipseOptions:options=>ipcRenderer.send('eclipse:options',options), eclipseQueue:queue=>ipcRenderer.send('eclipse:queue',queue), onEclipse:(name,fn)=>['state','closed','command','visibility','power'].includes(name)?on('eclipse:'+name,(_,value)=>fn(value)):()=>{},
   ambientEnvironment:()=>invoke('ambient:environment'), ambientConfigure:settings=>invoke('ambient:configure',settings),
   ambientFrame:frame=>ipcRenderer.send('ambient:frame',frame),
   onAmbient:(name,fn)=>['state','error'].includes(name)?on('ambient:'+name,(_,value)=>fn(value)):()=>{},

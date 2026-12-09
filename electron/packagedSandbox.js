@@ -63,7 +63,9 @@ function install(){
    }
    if(activationProbe){
     const run=script=>win.webContents.executeJavaScript(script,true)
-    const details=await require('./reviewEclipseActivation')({root,runId,
+    const probe=require('./reviewEclipseActivation')
+    const check=process.env.MOONFLOWER_REVIEW_AUTOMATED_ACTIVATION==='1'?probe.automated:probe
+    const details=await check({root,runId,main:win,
      open: display=>run(`window.__moonflowerQA.eclipseOpen(${JSON.stringify({enabled:true,display:String(display.id),scene:'garden'})})`),
      close: ()=>run('window.electron.eclipseClose()')})
     fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify({ok:true,runId,activationProbe:true,details},null,2))

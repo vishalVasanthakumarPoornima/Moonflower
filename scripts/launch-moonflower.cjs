@@ -38,6 +38,8 @@ const check=spawnSync('/usr/bin/sandbox-exec',[...profile,'/bin/cat',canary],{en
 for(const file of ['Tone A.wav','Tone B.wav','Normal.flac','Malformed artwork.flac'])if(!fs.existsSync(path.join(root,'music',file)))fs.copyFileSync(path.join(sandbox,'music',file),path.join(root,'music',file))
 const visualProbe=process.argv.includes('--visual-probe')
 const activationProbe=process.argv.includes('--activation-probe')
+const automatedActivation=process.argv.includes('--automated-activation')
+if(automatedActivation&&!activationProbe)throw Error('Use --automated-activation with --activation-probe')
 if((visualProbe||activationProbe)&&(!standalone||!process.argv.includes('--smoke')))throw Error('Use --standalone --smoke with a packaged probe')
 if(visualProbe&&activationProbe)throw Error('Select one packaged probe per launch')
 const withVisualSoak=visualProbe||process.argv.includes('--soak')
@@ -56,6 +58,7 @@ if(process.argv.includes('--fresh-profile')){
 }
 const env=Object.fromEntries(['PATH','HOME','USER','LOGNAME','LANG'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]))
 Object.assign(env,{MOONFLOWER_REVIEW_ACTIVATION_PROBE:activationProbe?'1':'0',MOONFLOWER_REVIEW_VISUAL_PROBE:visualProbe?'1':'0',TMPDIR:path.join(root,'tmp'),MOONFLOWER_REVIEW_TOKEN:token,MOONFLOWER_PROFILE:'1',MOONFLOWER_REVIEW_BOOT_ONLY:process.argv.includes('--boot-only')?'1':'0',MOONFLOWER_REVIEW_SOAK:(process.argv.includes('--soak')||process.argv.includes('--soak-only'))?'1':'0',MOONFLOWER_REVIEW_SOAK_ONLY:process.argv.includes('--soak-only')?'1':'0',MOONFLOWER_PACKAGE_SANDBOX:'1',MOONFLOWER_CHECKOUT_ROOT:project,MOONFLOWER_REVIEW_ROOT:root,MOONFLOWER_PACKAGE_SMOKE:process.argv.includes('--smoke')?'1':'0'})
+if(automatedActivation)env.MOONFLOWER_REVIEW_AUTOMATED_ACTIVATION='1'
 const verification=spawnSync('/usr/bin/codesign',['--verify','--deep','--strict',path.resolve(app,'../../..')],{encoding:'utf8'});if(verification.status!==0)throw Error('Packaged signature preflight failed: '+verification.stderr)
 const bundle=path.resolve(app,'../../..');const hash=file=>require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');if(standalone&&hash(path.join(bundle,'Contents/Resources/app.asar'))!==hash(path.join(project,'release-moonflower/mac-arm64/Moonflower.app/Contents/Resources/app.asar')))throw Error('Standalone app is stale; copy the fresh build first')
 const launchStarted=Date.now()

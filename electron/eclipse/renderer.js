@@ -1,14 +1,32 @@
 /* Moonflower Eclipse orchestrates the original 2D presets and the procedural GPU scenes. */
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('cosmos'),ctx=canvas.getContext('2d',{alpha:false})
-let options=EclipseModel.normalize(),state={spectrum:[],bands:{bass:0,mid:0,high:0}},frame=0,last=0,rotation=0,lastId=null,lastArt=null,lastLine=null,lastLineRef=null,localPreset=null,artVersion=0,palette=[155,139,236],target=palette.slice(),idleTimer,frames=0,frameTimes=[],lastPacket=0,dirty=true,nextDraw=0,nativeActive=false
+let options=EclipseModel.normalize(),state={spectrum:[],bands:{bass:0,mid:0,high:0}},frame=0,last=0,rotation=0,lastId=null,lastArt=null,lastLine=null,lastLineRef=null,localPreset=null,artVersion=0,palette=[155,139,236],target=palette.slice(),idleTimer,frames=0,frameTimes=[],lastPacket=0,dirty=true,nextDraw=0
+let nativeView={visible:false,focusedFullscreen:false},settling=false,lastSpectrum=[],timerFrame=false
+const renderable=()=>EclipseModel.canRender(nativeView,document.hidden)
+const reaction=EclipseModel.createReaction()
 const gpuCanvas=$('gpu-scene'),gpu=window.EclipseGPU?.create(gpuCanvas,invalidate)
 let usingGPU=false,lyricOnset=null,frameStrength=0,qualityScale=1
+const hasLiveAudio=now=>state.playing&&state.analysis===true&&now-lastPacket<500
+function updateSignal(now){
+ const signal=state.signal==='live'&&!hasLiveAudio(now)?'waiting':state.signal
+ const label=EclipseModel.signalLabel(signal,options.reducedMotion,options.fps)
+ if($('signal').textContent!==label)$('signal').textContent=label
+}
 const sceneSequence=EclipseModel.createSceneSequence()
 const transitionCanvas=$('scene-transition')
 let transitionPending=false,transitionAnimation,lastGPUArgs,visualClock=0,previousClock=null
 const lyricMotion=()=>options.reducedMotion?0:options.motion*(.58+.32*(state.energy||0)+.10*(state.dynamics||0))
-function schedule(){if(!frame&&nativeActive&&!document.hidden)frame=requestAnimationFrame(draw)}
+function schedule(){
+ if(frame||!renderable())return
+ timerFrame=document.hidden
+ // In a focused native fullscreen Space, RAF itself can still be occluded.
+ frame=timerFrame?setTimeout(()=>draw(performance.now()),1000/options.fps):requestAnimationFrame(draw)
+}
+function cancelFrame(){
+ if(frame)(timerFrame?clearTimeout:cancelAnimationFrame)(frame)
+ frame=0
+}
 function invalidate(){dirty=true;schedule()}
 const stars=Array.from({length:150},(_,i)=>({x:((i*97+17)%997)/997,y:((i*263+37)%991)/991,r:.4+(i%4)*.3}))
 const time=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`
@@ -172,11 +190,15 @@ $('preset').onchange=e=>{localPreset=e.target.value;send('preset',localPreset);a
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   e.preventDefault()
+  if(e.repeat)return
   if(!scenePicker.hidden)setScenePicker(false)
   else if(!queuePanel.hidden)setQueueOpen(false)
   else send('close')
  }
- if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)){e.preventDefault();send('togglePlay')}
+ if(e.code==='Space'){
+  if(e.repeat){e.preventDefault();return}
+  if(!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)){e.preventDefault();send('togglePlay')}
+ }
 })
 window.eclipse.on('queue',updateQueue)
 window.eclipse.on('background',updateBackground)
@@ -203,7 +225,7 @@ function adoptOptions(value){
 window.eclipse.on('options',value=>{state={...state,options:value};adoptOptions(value);invalidate();wake()})
 window.eclipse.on('frame',packet=>{
  let value=packet
- dirty=dirty||value.playing!==state.playing||value.track!==undefined||value.lyrics!==undefined||value.options!==undefined||value.position!==state.position
+ dirty=dirty||value.playing!==state.playing||value.analysis!==state.analysis||value.track!==undefined||value.lyrics!==undefined||value.options!==undefined||value.position!==state.position
  if(value.options)adoptOptions(value.options)
  value={...state,...value};state=value;lastPacket=performance.now()
  const track=value.track
@@ -227,7 +249,7 @@ window.eclipse.on('frame',packet=>{
   seek.value=shown
   $('clock').textContent=time(shown)
  }
- $('signal').textContent=value.analysis?'LIVE AUDIO / '+Math.round(options.fps)+' FPS':'NO AUDIO SIGNAL'
+ updateSignal(lastPacket)
  const lyrics=value.lyrics,lines=lyrics?.lines||[],active=EclipseModel.lyricAt(lines,value.position,lyrics?.type==='synced')
  lyricOnset=active.line?.time??null
  document.body.classList.toggle('instrumental',!active.line)
@@ -295,12 +317,11 @@ function dissolveBackground(){
 }
 function draw(now){
  frame=0
- if(document.hidden||!nativeActive||(!state.playing&&!dirty))return
+ if(!renderable()||(!state.playing&&!dirty&&!settling))return
  const interval=1000/options.fps
  if(now<nextDraw-.5){schedule();return}
  nextDraw=now+interval-Math.max(0,(now-nextDraw)%interval)
  dirty=false
- if(state.playing)schedule()
  const delta=last?now-last:interval,dt=Math.min(.1,delta/1000)
  if(last){
   frameTimes.push(delta)
@@ -311,22 +332,31 @@ function draw(now){
    else if(frameStrength<1.05)qualityScale=Math.min(1,qualityScale+.04)
   }
  }
- last=state.playing?now:0
  frames++
  const rect=window.innerWidth?{width:window.innerWidth,height:window.innerHeight}:canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,options.quality==='high'?2:1.25),w=rect.width,h=rect.height
  if(transitionPending)dissolveBackground()
- const live=state.playing&&now-lastPacket<500
- const level=value=>live?Math.min(1,(value||0)*options.sensitivity):0
- const energy=level(state.energy),bass=level(state.bands?.bass),mid=level(state.bands?.mid),high=level(state.bands?.high)
- const dynamics=level(state.dynamics),beat=level(state.transient)
+ const live=hasLiveAudio(now)
+ updateSignal(now)
+ const level=value=>EclipseModel.visualSensitivity(value,options.sensitivity)
+ if(live)lastSpectrum=state.spectrum||[]
+ const reacting=reaction.advance(live?{
+  energy:level(state.energy),bass:level(state.bands?.bass),mid:level(state.bands?.mid),high:level(state.bands?.high),
+  dynamics:level(state.dynamics),beat:level(state.transient),signal:1,
+ }:null,dt)
+ const {energy,bass,mid,high,dynamics,beat,signal}=reaction.levels
+ settling=!live&&reacting
+ last=state.playing||settling?now:0
+ if(last)schedule()
  const position=state.position||0,track=state.track?.id
  const elapsed=previousClock&&previousClock.track===track?position-previousClock.position:Infinity
- if(elapsed<-.1||elapsed>1.5)visualClock=position*.58
- else if(elapsed>0)visualClock+=elapsed*(.43+energy*.82+dynamics*.10)
+ if(live&&!options.reducedMotion){
+  if(elapsed<-.1||elapsed>1.5)visualClock=position*.58
+  else if(elapsed>0)visualClock+=elapsed*(.43+energy*.82+dynamics*.10)
+ }
  previousClock={position,track}
  palette=palette.map((n,i)=>n+(target[i]-n)*Math.min(1,dt*1.5));const rgb=palette.map(Math.round).join(',');document.documentElement.style.setProperty('--glow',rgb)
  const chapters=sceneSequence({scene:options.scene,cinematic:options.cinematic&&!options.reducedMotion,
-  position,playing:!!state.playing,track,energy,onset:live&&!!state.onset})
+  position,playing:live,track,energy,onset:live&&!!state.onset})
  const gpuArgs={width:w,height:h,dpr,options,clock:visualClock,chapters,energy,bass,mid,high,beat,dynamics,palette,qualityScale}
  const rendered=gpu?.draw(gpuArgs)||false
  lastGPUArgs=rendered?gpuArgs:null
@@ -351,23 +381,29 @@ function draw(now){
  if(options.scene==='lunar'){ctx.strokeStyle='#879eca35';ctx.lineWidth=1;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(w*.5,h*1.7,w*(.75+i*.04),h*(.95+i*.02),0,0,Math.PI*2);ctx.stroke()}}
  const preset=localPreset||options.preset,box=$('sleeve').getBoundingClientRect(),cx=preset==='theater'?w*.5:box.x+box.width/2,cy=preset==='theater'?h*.45:box.y+box.height/2,r=preset==='theater'?Math.min(w,h)*.39:box.width/2+26
  ctx.lineWidth=1;ctx.strokeStyle=`rgba(${rgb},.25)`;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke()
- const spectrum=state.spectrum||[];for(let i=0;i<96;i++){const a=i/96*Math.PI*2-Math.PI/2,level=live?(spectrum[i]||0)*options.sensitivity:0,length=2+Math.min(1,level)*(options.reducedMotion?12:52*options.motion),rr=r+8+(live&&!options.reducedMotion?Math.min(12,(state.transient||0)*50*options.motion):0);ctx.lineWidth=preset==='theater'?1:2;ctx.strokeStyle=`rgba(${rgb},${.2+Math.min(1,level)*.65})`;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);ctx.lineTo(cx+Math.cos(a)*(rr+length),cy+Math.sin(a)*(rr+length));ctx.stroke()}
+ for(let i=0;i<96;i++){const a=i/96*Math.PI*2-Math.PI/2,magnitude=level(lastSpectrum[i])*signal,length=2+magnitude*(options.reducedMotion?12:52*options.motion),rr=r+8+(!options.reducedMotion?Math.min(12,beat*50*options.motion):0);ctx.lineWidth=preset==='theater'?1:2;ctx.strokeStyle=`rgba(${rgb},${.2+magnitude*.65})`;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);ctx.lineTo(cx+Math.cos(a)*(rr+length),cy+Math.sin(a)*(rr+length));ctx.stroke()}
  if(live&&!options.reducedMotion){rotation+=dt*(.012+mid*.025)*options.motion;if(options.rotation)$('art').style.transform=`rotate(${rotation}rad)`;ctx.fillStyle=`rgba(${rgb},${.2+energy*.5})`;for(let i=0;i<12;i++){const angle=i/12*Math.PI*2+rotation,rad=r+80+(i%3)*22+bass*20*options.motion;ctx.beginPath();ctx.arc(cx+Math.cos(angle)*rad,cy+Math.sin(angle)*rad,1+high*2,0,Math.PI*2);ctx.fill()}}
  if(options.reducedMotion||!options.rotation)$('art').style.transform='none'
  $('edge').style.boxShadow=`inset 0 0 ${80+energy*100}px rgba(${rgb},${options.lighting*(.1+energy*.25)})`
 }
-function visibility(){const active=nativeActive&&!document.hidden;window.eclipse.visible(active);if(!active){cancelAnimationFrame(frame);frame=0}else if(!frame){last=0;nextDraw=0;invalidate()}}
+function visibility(){
+ const active=renderable()
+ window.eclipse.visible(active)
+ if(frame&&timerFrame!==document.hidden)cancelFrame()
+ if(!active){cancelFrame();lastPacket=-Infinity;updateSignal(Infinity)}
+ else if(!frame){last=0;nextDraw=0;invalidate()}
+}
 let visibilityVersion=0
-window.eclipse.on('active',value=>{visibilityVersion++;nativeActive=!!value;visibility()})
+window.eclipse.on('active',value=>{visibilityVersion++;nativeView=value;visibility()})
 // macOS can coalesce native show/hide notifications. Reconcile with the
 // window itself so a missed show never leaves the animation stopped forever.
 if(window.eclipse.visibilityState)setInterval(()=>{
  const version=++visibilityVersion
- window.eclipse.visibilityState().then(value=>{if(version!==visibilityVersion)return;if(nativeActive!==!!value){nativeActive=!!value;visibility()}}).catch(()=>{})
+ window.eclipse.visibilityState().then(value=>{if(version!==visibilityVersion)return;if(nativeView.visible!==value.visible||nativeView.focusedFullscreen!==value.focusedFullscreen){nativeView=value;visibility()}}).catch(()=>{})
 },1000)
 document.addEventListener('visibilitychange',visibility)
 window.addEventListener('resize',invalidate);
-window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(idleTimer);transitionAnimation?.cancel();transitionCanvas.width=transitionCanvas.height=canvas.width=canvas.height=0;gpu?.dispose()})
+window.addEventListener('pagehide',()=>{cancelFrame();clearTimeout(idleTimer);transitionAnimation?.cancel();transitionCanvas.width=transitionCanvas.height=canvas.width=canvas.height=0;gpu?.dispose()})
 // Read-only counters for integration/performance observations, never audio simulation.
-window.eclipseMetrics=()=>({frames,nativeActive,documentHidden:document.hidden,visible:nativeActive&&!document.hidden,fpsLimit:options.fps,quality:options.quality,palette:palette.slice(),artwork:$('sleeve').classList.contains('has-art'),artScheme:(state.track?.art||'').split(':')[0],frameTimes:frameTimes.slice(),analysis:state.analysis,bands:state.bands,energy:state.energy,dynamics:state.dynamics,beat:state.transient,onset:state.onset,visualClock,playing:state.playing,position:state.position,track:state.track?.id,preset:localPreset||options.preset,background:sceneKey(selectedBackground),transitioning:!transitionCanvas.hidden,reduced:options.reducedMotion,lyrics:$('line').textContent,qualityScale,design:options.design?'custom':'built-in',backend:usingGPU?'webgl2':'canvas2d',gpu:gpu?.metrics(),canvasPixels:usingGPU?gpuCanvas.width*gpuCanvas.height:canvas.width*canvas.height})
+window.eclipseMetrics=()=>({frames,nativeActive:nativeView.visible,focusedFullscreen:nativeView.focusedFullscreen,documentHidden:document.hidden,visible:renderable(),settling,displayEnergy:reaction.levels.energy,fpsLimit:options.fps,quality:options.quality,palette:palette.slice(),artwork:$('sleeve').classList.contains('has-art'),artScheme:(state.track?.art||'').split(':')[0],frameTimes:frameTimes.slice(),analysis:hasLiveAudio(performance.now()),rms:state.rms,bands:state.bands,energy:state.energy,dynamics:state.dynamics,beat:state.transient,onset:state.onset,visualClock,playing:state.playing,position:state.position,track:state.track?.id,preset:localPreset||options.preset,background:sceneKey(selectedBackground),transitioning:!transitionCanvas.hidden,reduced:options.reducedMotion,lyrics:$('line').textContent,qualityScale,design:options.design?'custom':'built-in',backend:usingGPU?'webgl2':'canvas2d',gpu:gpu?.metrics(),canvasPixels:usingGPU?gpuCanvas.width*gpuCanvas.height:canvas.width*canvas.height})
 wake()

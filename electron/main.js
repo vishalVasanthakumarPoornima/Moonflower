@@ -92,52 +92,39 @@ function extractLastfmAuthToken(raw) {
 }
 
 function emitLastfmAuthToken(token) {
-  if (!token) return false
+  if (!token || quitting || isUpdating) return false
 
   pendingLastfmAuthToken = token
 
-  if (!mainWindow || mainWindow.isDestroyed()) return false
+  const target = activeMainWindow()
+  if (!target) return false
+  showFromTray()
+  if (activeMainWindow() !== target) return false
+  const contents = target.webContents
 
-  if (mainWindow.isMinimized()) mainWindow.restore()
-  mainWindow.show()
-  mainWindow.focus()
-
-  const sendToken = () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return
-    mainWindow.webContents.send('lastfm:auth-token', pendingLastfmAuthToken)
+  // The window's load handler drains pending requests for this renderer.
+  if (!contents.isDestroyed() && !contents.isLoading()) {
+    contents.send('lastfm:auth-token', pendingLastfmAuthToken)
     pendingLastfmAuthToken = ''
-  }
-
-  if (mainWindow.webContents.isLoading()) {
-    mainWindow.webContents.once('did-finish-load', sendToken)
-  } else {
-    sendToken()
   }
   console.log('[DEEPLINK] Authentication token received')
   return true
 }
 
 function emitOpenFilePath(filePath) {
-  if (!filePath) return false
+  if (!filePath || quitting || isUpdating) return false
 
   pendingOpenFilePath = filePath
 
-  if (!mainWindow || mainWindow.isDestroyed()) return false
+  const target = activeMainWindow()
+  if (!target) return false
+  showFromTray()
+  if (activeMainWindow() !== target) return false
+  const contents = target.webContents
 
-  if (mainWindow.isMinimized()) mainWindow.restore()
-  mainWindow.show()
-  mainWindow.focus()
-
-  const sendPath = () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return
-    mainWindow.webContents.send('player:openFile', pendingOpenFilePath)
+  if (!contents.isDestroyed() && !contents.isLoading()) {
+    contents.send('player:openFile', pendingOpenFilePath)
     pendingOpenFilePath = ''
-  }
-
-  if (mainWindow.webContents.isLoading()) {
-    mainWindow.webContents.once('did-finish-load', sendPath)
-  } else {
-    sendPath()
   }
   return true
 }
@@ -148,6 +135,7 @@ if (!gotTheLock) {
   app.quit()
 } else {
   app.on('second-instance', (event, commandLine, workingDirectory) => {
+    if (quitting || isUpdating || closingMainWindow) return
     const protocolUrl = commandLine.find(arg => typeof arg === 'string' && arg.startsWith(`${APP_PROTOCOL}://`))
     const token = extractLastfmAuthToken(protocolUrl || '')
     if (token) {
@@ -159,12 +147,13 @@ if (!gotTheLock) {
     }
     // No window: macOS keeps the app running without one, so it gets a new
     // one; opened again while quitting, there's nothing to show.
-    if (!mainWindow || mainWindow.isDestroyed()) {
-      if (!quitting && app.isReady()) createWindow()
+    const target = activeMainWindow()
+    if (!target) {
+      if (app.isReady()) createWindow()
       return
     }
-    if (mainWindow.isMinimized()) mainWindow.restore()
-    mainWindow.focus()
+    if (target.isMinimized()) target.restore()
+    if (activeMainWindow() === target) target.focus()
   })
 }
 autoUpdater.autoDownload = false
@@ -277,7 +266,11 @@ function savedWindowBackground() {
   return '#080D22'
 }
 
-let mainWindow
+let mainWindow, closingMainWindow
+function activeMainWindow() {
+  const target = mainWindow
+  return !quitting && !isUpdating && target && target !== closingMainWindow && !target.isDestroyed() ? target : null
+}
 const NORMAL_MIN_WIDTH = 960
 const NORMAL_MIN_HEIGHT = 640
 // Mini-player width stays fixed, while height starts at the measured
@@ -350,10 +343,13 @@ function closesToTray() {
 let tray = null
 let menuBar = null
 function showFromTray() {
-  if (!mainWindow || mainWindow.isDestroyed()) return createWindow()
-  if (mainWindow.isMinimized()) mainWindow.restore()
-  mainWindow.show()
-  mainWindow.focus()
+  if (quitting || isUpdating || closingMainWindow) return
+  const target = activeMainWindow()
+  if (!target) return createWindow()
+  if (target.isMinimized()) target.restore()
+  if (activeMainWindow() !== target) return
+  target.show()
+  if (activeMainWindow() === target) target.focus()
 }
 // The icon with the sticker in the theme's accent colour, sent by the page
 // (src/accentAppIcon.js); null until it arrives.
@@ -476,6 +472,7 @@ function setPreferredMediaKeys(enabled) {
 }
 
 function createWindow() {
+  if (quitting || isUpdating || closingMainWindow || activeMainWindow()) return
   const saved = loadWindowState()
   mainWindow = new BrowserWindow({
     icon: path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'..'), 'public', process.platform === 'win32' ? 'moonflower.ico' : 'moonflower.png'),
@@ -493,9 +490,15 @@ function createWindow() {
       backgroundThrottling: false,
     },
   })
-  mainWindow.webContents.on('render-process-gone', closeNativeOutput)
-  mainWindow.webContents.on('did-start-loading', closeNativeOutput)
+  const target = mainWindow, contents = target.webContents
+  contents.on('render-process-gone', closeNativeOutput)
+  contents.on('did-start-loading', closeNativeOutput)
   mainWindow.on('closed', () => {
+    if (closingMainWindow === target) closingMainWindow = null
+    if (mainWindow !== target) return
+    mainWindow = null
+    clearTimeout(saveWindowStateTimer)
+    saveWindowStateTimer = null
     closeNativeOutput()
     // The app ends with its window (macOS aside). Hidden helper windows (the
     // fast YouTube engine's sandbox, its attestation page, Spotify's canvas
@@ -504,7 +507,9 @@ function createWindow() {
     if (shouldQuitOnWindowClosed(process.platform, isUpdating)) app.quit()
   })
   attachFullscreenSleepBlocker(mainWindow, { app, powerSaveBlocker })
-  const sendVisibility = (hidden) => { if (!mainWindow.isDestroyed()) mainWindow.webContents.send('window:visibility', hidden) }
+  const sendVisibility = (hidden) => {
+    if (activeMainWindow() === target && !contents.isDestroyed()) contents.send('window:visibility', hidden)
+  }
   mainWindow.on('minimize', () => sendVisibility(true))
   mainWindow.on('hide', () => sendVisibility(true))
   mainWindow.on('restore', () => sendVisibility(false))
@@ -518,8 +523,11 @@ function createWindow() {
   // `quitting` in before-quit first, so it still quits.
   mainWindow.on('close', (event) => {
     flushSaveWindowState()
-    if (quitting || isUpdating || (!closesToTray() && !menuBar?.enabled)) return
-    if (hideToTray()) event.preventDefault()
+    if (!quitting && !isUpdating && (closesToTray() || menuBar?.enabled) && hideToTray()) {
+      event.preventDefault()
+      return
+    }
+    closingMainWindow = target
   })
   mainWindow.on('show', removeTray)
   if (saved?.maximized) mainWindow.maximize()
@@ -535,14 +543,15 @@ function createWindow() {
     log[logLevel](`[Renderer:${event.sourceId}:${event.lineNumber}] ${event.message}`)
   })
   
-  mainWindow.webContents.on('did-finish-load', () => {
-    mainWindow.webContents.send('perf-settings', loadPerformanceSettings())
+  contents.on('did-finish-load', () => {
+    if (activeMainWindow() !== target || contents.isDestroyed()) return
+    contents.send('perf-settings', loadPerformanceSettings())
     if (pendingLastfmAuthToken) {
-      mainWindow.webContents.send('lastfm:auth-token', pendingLastfmAuthToken)
+      contents.send('lastfm:auth-token', pendingLastfmAuthToken)
       pendingLastfmAuthToken = ''
     }
     if (pendingOpenFilePath) {
-      mainWindow.webContents.send('player:openFile', pendingOpenFilePath)
+      contents.send('player:openFile', pendingOpenFilePath)
       pendingOpenFilePath = ''
     }
   })
@@ -627,8 +636,8 @@ app.whenReady().then(async () => {
   require('./openMusic').register(ipcMain,app)
   require('./qualityServices').register(ipcMain,app)
   const visualPacks = require('./visualPacks/service.cjs').register(ipcMain, app, () => mainWindow)
-  const eclipse = require('./eclipse/service.cjs').register(ipcMain,()=>mainWindow,visualPacks)
-  require('./ambient/service.cjs').register(ipcMain,()=>mainWindow)
+  const ambient = require('./ambient/service.cjs').register(ipcMain,()=>mainWindow)
+  const eclipse = require('./eclipse/service.cjs').register(ipcMain,activeMainWindow,visualPacks,ambient)
   registerNativeOutput(ipcMain, () => mainWindow)
   try { registerThumbarHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerThumbarHandlers:', e.message) }
   try { registerSmtcHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerSmtcHandlers:', e.message) }
@@ -997,7 +1006,12 @@ ipcMain.handle('updater:install', () => updateInstaller.install())
 
   // macOS: its window back from the Dock (hidden helper windows don't count).
   app.on('activate', () => {
-    if (!eclipse.restoreForeground(true) && (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized() || !mainWindow.isVisible())) showFromTray()
+    if (quitting || isUpdating || closingMainWindow) return
+    if (!eclipse.restoreForeground(true)) {
+      const target = activeMainWindow()
+      if (!target || target.isMinimized() || !target.isVisible()) showFromTray()
+    }
+    if (quitting || isUpdating || closingMainWindow) return
     try {
       const db = require('./ipc/db').getDB()
       const plural = db.prepare("SELECT value FROM settings WHERE key = 'music_folders'").get()?.value
@@ -1059,6 +1073,7 @@ app.on('will-quit', () => {
 let discordCleared = false
 app.on('before-quit', (event) => {
   quitting = true
+  pendingLastfmAuthToken = pendingOpenFilePath = ''
   menuBar?.dispose(); menuBar = null
   removeTray()
   // During an update, the installer owns window shutdown, quit, and relaunch.

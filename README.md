@@ -8,17 +8,19 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-The **14.4.0 beta** release includes the Apple Silicon DMG, checksums, Moonlit Glass, and the corresponding-source archive. [Download Moonflower 14.4.0](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.0-beta.1)
+**Moonflower 14.4.0 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.0-beta.1/Moonflower-14.4.0-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.0-beta.1)
 
 Moonflower uses FFmpeg under LGPL 2.1 or later. The release supplies its corresponding source alongside libvips and other third-party sources. [Third-party licensing](THIRD_PARTY.md)
 
 Requires an **Apple Silicon Mac and macOS 13 Ventura or later**. Testing uses macOS 27.2; older supported systems have not all been physically tested. Intel, Windows and Linux are not release targets.
 
-1. Download the official DMG and open it in Finder.
+1. Download the official DMG, compare its SHA-256 with the release checksum, and open it in Finder.
 2. Drag **Moonflower.app** to **Applications**, then eject the disk image.
 3. Open Moonflower from Applications.
 4. If macOS blocks the unnotarized app and you trust the download, use **System Settings → Privacy & Security → Open Anyway** and confirm.
 5. Choose a music folder and start listening.
+
+After an upgrade, macOS may ask Moonflower to access its existing **Moonflower Safe Storage** Keychain item. If the prompt matches the verified app you just opened, choose **Allow** or **Allow Once**. [Installation and Keychain details](INSTALL.md)
 
 No Terminal, Node.js, Homebrew, Python, subscription, API key or separately installed audio tool is needed for basic playback. Moonflower keeps its preferences/database separate from Lokal and does not replace Lokal.
 
@@ -42,11 +44,19 @@ Choose scene, sensitivity, lighting, motion, detail, 30/60 FPS and battery savin
 
 ### New in 14.4
 
-- **Eclipse 3D** adds three real-time WebGL environments. Use **Background** in fullscreen to switch between Umbra Garden, Penumbra Passage, Astral Tide, the cinematic sequence, and installed packs. Movement and lighting follow decoded audio, and the cinematic sequence can use a rhythmic onset or a quieter passage to begin a dissolve. Shuffle, repeat, seeking and the queue stay synchronized with the main player.
+- **Eclipse 3D** adds three real-time WebGL environments. Use **Background** in fullscreen to switch between Umbra Garden, Penumbra Passage, Astral Tide, the cinematic sequence, and installed packs. Movement and lighting follow decoded audio even at zero player volume. Pause lets the scene settle while it stays fullscreen. The celestial sidebar toggle opens or closes Eclipse, and the Eclipse label opens Settings.
 - **Lyric Studio** offers distinct animated layouts outside fullscreen. It uses the media clock and the timestamps available in each lyric source.
 - **Ambient lighting** can follow local playback on one or several displays. Floating lyrics and lighting are separately controlled.
 - **Visual packs** apply downloadable palettes and scene variations to built-in geometry. A verified installed pack opens offline.
 - **Title navigation** accepts a phrase as you type, including spaces. Backspace corrects the search and F3 cycles matching tracks in the current list.
+
+### Screenshots
+
+![Umbra Garden in fullscreen with synchronized word-timed lyrics](docs/screenshots/eclipse-kinetic-14-4.jpg)
+
+![Lyric Studio displaying the Contour style with a demo track](docs/screenshots/lyric-studio-14-4.png)
+
+Captured in Moonflower 14.4 during development using demo material.
 
 ## Limits and privacy
 
@@ -83,3 +93,5 @@ The macOS integration harness uses owned generated audio and OS isolation. It is
 Moonflower and inherited Lokal source use the [MIT license](LICENSE); dependencies/assets retain their own terms. See [third-party information](THIRD_PARTY.md), [provenance](PROVENANCE.md) and the historical [upstream README](docs/UPSTREAM_README.md). Upstream documentation is not a Moonflower feature/support claim.
 
 Report reproducible bugs through the repository's Issues tab with version, macOS, Mac model and steps. Do not upload music, databases, credentials or raw private logs. See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+
+After 14.4, Moonflower is in maintenance mode. Updates focus on bug fixes, compatibility, and security.

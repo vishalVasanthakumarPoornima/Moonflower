@@ -56,5 +56,34 @@ function createSceneSequence(){
   }
  }
 }
-const model={defaults,normalize,lyricAt,bands,scenes,cinematicScenes,backgroundChoice,createSceneSequence}
+// Preserve changes at high sensitivity instead of clipping most live bins.
+function visualSensitivity(value,sensitivity=1){
+ const level=Math.max(0,Math.min(1,Number.isFinite(value)?value:0))
+ return sensitivity*level/(1+(sensitivity-1)*level)
+}
+function signalLabel(signal,reduced,fps){
+ if(signal==='live')return reduced?'LIVE AUDIO · REDUCED MOTION':'LIVE AUDIO / '+Math.round(fps)+' FPS'
+ return {paused:'PLAYBACK PAUSED',waiting:'WAITING FOR AUDIO',quiet:'QUIET AUDIO',
+  unavailable:'ANALYSIS UNAVAILABLE FOR THIS OUTPUT'}[signal]||'NO AUDIO SIGNAL'
+}
+// The focused native Space can be visible before Chromium clears occlusion.
+function canRender(view,documentHidden){
+ return view.visible&&(view.focusedFullscreen||!documentHidden)
+}
+function createReaction(){
+ const levels={energy:0,bass:0,mid:0,high:0,dynamics:0,beat:0,signal:0}
+ return {
+  levels,
+  advance(target,dt){
+   for(const key of Object.keys(levels)){
+    const next=target?.[key]||0
+    const time=next>levels[key] ? .09 : .24
+    const value=next+(levels[key]-next)*Math.exp(-dt/time)
+    levels[key]=value<.002?0:value
+   }
+   return Object.values(levels).some(value=>value>0)
+  },
+ }
+}
+const model={defaults,normalize,lyricAt,bands,scenes,cinematicScenes,backgroundChoice,createSceneSequence,visualSensitivity,signalLabel,canRender,createReaction}
 if(typeof module!=='undefined')module.exports=model;else window.EclipseModel=model

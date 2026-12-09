@@ -23,8 +23,9 @@ window.EclipseGPU = (() => {
     void main() {
       float pan = sin(time * (scene == 2 ? .28 : .13));
       float crane = sin(time * .08);
-      float camera = motion * (.68 + .32 * energy);
-      vec3 origin = vec3(pan * camera * (scene == 2 ? 1.4 : 2.1), 2.7 + crane * .45 * camera, 3.);
+      float camera = motion * (.52 + .48 * energy);
+      float sway = sin(time * .17) * dynamics * .34 * motion;
+      vec3 origin = vec3(pan * camera * (scene == 2 ? 1.4 : 2.1) + sway, 2.7 + crane * .48 * camera, 3.);
       float pitch = scene == 3 ? -.16 : scene == 2 ? -.025 : -.081;
       vec3 front = normalize(vec3(pan * .11 * camera, pitch + crane * .032 * camera, -1.));
       vec3 right = normalize(cross(front, vec3(0., 1., 0.)));
@@ -53,17 +54,18 @@ window.EclipseGPU = (() => {
         if (scene == 2) {
           float a = i * 2. * PI / 80. + .28 * sin(z * .08 + travelled * .032);
           float scallop = pow(.5 + .5 * cos(a * 8. + z * .09), 4.);
-          float r = 7. + sin(z * .34 + travelled * .15) * (.48 + .23 * bass) + scallop * (.65 + .27 * mid) + beat * .47;
+          float r = 7. + sin(z * .34 + travelled * .15) * (.48 + .46 * bass * motion) +
+            scallop * (.65 + .41 * mid * motion) + beat * .36 * motion;
           vec2 center = vec2(1.2 * sin(z * .071 + travelled * .046), .7 * sin(z * .089));
           point = vec3(center.x + r * cos(a), center.y + r * sin(a) + 2.2, z);
           coord.y += travelled / 1.4;
         } else {
-          float y = hills(lookup) * (1. + bass * .23);
+          float y = hills(lookup) * (1. + bass * .42 * motion);
           if (scene == 3) {
             float wave = sin(x * .32 + lookup.y * .24 + time * .56 * motion);
             float swell = sin(x * -.17 + lookup.y * .45 - time * .31 * motion);
-            y = (.94 * wave + (.49 + .23 * mid) * swell +
-              (.12 + .16 * treble) * sin(x * 1.4 + lookup.y * .72)) * (.48 + bass * .79);
+            y = (.94 * wave + (.49 + .34 * mid * motion) * swell +
+              (.12 + .24 * treble * motion) * sin(x * 1.4 + lookup.y * .72)) * (.52 + bass * .90 * motion);
           }
           point = vec3(x, y, z);
         }
@@ -76,13 +78,13 @@ window.EclipseGPU = (() => {
         seed = hash(float(bloom) + 440.);
         float z = -4. - float(bloom / 2) * 7.2 - seed * 2.9;
         float x = (mod(float(bloom), 2.) == 0. ? -1. : 1.) * (3.65 + seed * 2.3);
-        float base = hills(vec2(x, z - time * 2.4 * motion)) * (1. + bass * .23);
+        float base = hills(vec2(x, z - time * 2.4 * motion)) * (1. + bass * .42 * motion);
         float bloomHeight = .90 + seed * .8;
-        float lean = (.05 + mid * .16 + dynamics * .08) * sin(time * 1.4 + seed * 9.) * motion;
+        float lean = (.05 + mid * .23 + dynamics * .13) * sin(time * 1.4 + seed * 9.) * motion;
         float a = float(petal) * PI / 3. + seed * 8. + lean * 1.5;
         vec2 axis = vec2(cos(a), sin(a));
         float span = sin(t * PI);
-        float curl = pow(t, 1.3) * (.85 + .24 * energy);
+        float curl = pow(t, 1.3) * (.85 + (.21 * energy + .15 * mid) * motion);
         if (petal == 6) {
           point = vec3(x + t * lean + across * .025, base + bloomHeight * t, z);
         } else {
@@ -100,13 +102,13 @@ window.EclipseGPU = (() => {
           x = cos(a) * 6.;
           y = 2.2 + sin(a) * 6.;
         }
-        float flutter = (.35 + treble * .64) * sin(seed * 240. + time * .7) * motion;
+        float flutter = (.31 + treble * .98) * sin(seed * 240. + time * .7) * motion;
         point = vec3(x, y + flutter + beat * seed * motion * .32, z);
       }
       vec3 delta = point - origin;
       float depth = dot(delta, front);
       gl_Position = vec4(dot(delta, right) / (.55 * ratio), dot(delta, up) / .55, depth - .24, depth);
-      gl_PointSize = clamp((1. + seed * 4. + 2. * treble) * resolution.y / (140. * max(2., depth)), 1., 9.);
+      gl_PointSize = clamp((1. + seed * 4. + 2. * treble * motion) * resolution.y / (140. * max(2., depth)), 1., 9.);
     }`
   const fragment = `#version 300 es
     precision highp float;
@@ -141,15 +143,15 @@ window.EclipseGPU = (() => {
       float halo = exp(-max(0., distance - radius) * 10.);
       vec3 corona = mix(mix(vec3(1., .35, .51), accent, .3), designRim, custom);
       if (scene == 3 && custom == 0.) corona = vec3(.64, .94, .98);
-      col += corona * (halo * .18 + rim * (.43 + .13 * energy + mid * .19)) * (.66 + light * .42);
+      col += corona * (halo * (.14 + .21 * bass) + rim * (.38 + .22 * energy + mid * .25)) * (.66 + light * .42);
       float body = 1. - smoothstep(radius - .002, radius + .001, distance);
       col = mix(col, vec3(.032, .025, .08) + corona * rim * .25, body);
       col += corona * (1. - smoothstep(.001, .004, abs(distance - radius))) * .58;
-      float curtain = .25 + (.035 + mid * .042) * sin(d.x * 8. + .14 * time * motion) + .022 * cos(d.x * 16.);
+      float curtain = .25 + (.035 + mid * .042 * motion) * sin(d.x * 8. + .14 * time * motion) + .022 * cos(d.x * 16.);
       float aurora = exp(-abs(d.y - curtain) * 24.);
       float folds = .43 + .57 * pow(abs(sin(d.x * 67. + sin(d.x * 10.) * 3.)), 3.);
       vec3 auroraColor = scene == 3 ? vec3(.18, .55, .64) : vec3(.36, .24, .58);
-      return col + auroraColor * aurora * folds * smoothstep(.14, .99, d.x + .65) * (.27 + mid * .31 + dynamics * .12);
+      return col + auroraColor * aurora * folds * smoothstep(.14, .99, d.x + .65) * (.22 + mid * .44 + dynamics * .13);
     }
     void main() {
       if (layer == 0) {
@@ -160,7 +162,7 @@ window.EclipseGPU = (() => {
       if (layer == 2) {
         float shape = length(gl_PointCoord - .5);
         float alpha = (1. - smoothstep(.03, .47, shape)) * (.18 + .30 * seed + treble * .33);
-        color = vec4(mix(vec3(1., .59, .67), vec3(.56, .76, 1.), seed), alpha * exp(-distance * .018));
+        color = vec4(mix(vec3(1., .59, .67), vec3(.56, .76, 1.), seed), alpha * (.85 + energy * .25) * exp(-distance * .018));
         return;
       }
       if (layer == 3) {
@@ -169,7 +171,7 @@ window.EclipseGPU = (() => {
         float glow = (.14 + along * .38 + edge * .41) * exp(-distance * .025);
         vec3 tint = mix(vec3(.64, .26, .92), vec3(1., .59, .72), seed);
         tint = mix(tint, designWire, custom * .8);
-        color = vec4(tint * (.79 + .21 * mid), glow * (.45 + light * .35));
+        color = vec4(tint * (.69 + .34 * mid), glow * (.38 + light * .35 + treble * .20));
         return;
       }
       vec2 line = abs(fract(coord - .5) - .5) / max(fwidth(coord), .002);
@@ -181,7 +183,7 @@ window.EclipseGPU = (() => {
       if (scene == 2) neon = mix(vec3(.23, .50, .94), vec3(1., .30, .50), .18 + .44 * bass + .24 * pulse * beat);
       neon = mix(neon, designWire, custom);
       vec3 base = mix(vec3(.050, .048, .135), designSky * .6, custom) + neon * hill * .075;
-      float wire = grid * (.31 + .22 * energy + .17 * mid + .22 * pulse * beat) * (.55 + light * .45);
+      float wire = grid * (.25 + .21 * energy + .23 * mid + .18 * bass + .17 * pulse * beat) * (.55 + light * .45);
       float fog = 1. - exp(-distance * .019);
       vec3 haze = scene == 2 ? vec3(.19, .11, .31) : scene == 3 ? vec3(.08, .26, .34) : vec3(.33, .15, .36);
       haze *= .87 + .27 * energy;
@@ -192,7 +194,7 @@ window.EclipseGPU = (() => {
         float pulseTrain = .20 + .36 * mid + .30 * pulse * beat;
         vec3 lightPath = mix(vec3(.23, .47, .84), vec3(1., .40, .59), pulseTrain);
         vec3 room = mix(base * .45, haze, fog * .7);
-        float structure = wire * .35 + .27 * ribs + arch * (.15 + .3 * ribs) * (.55 + mid * .45 + beat * .32);
+        float structure = wire * .35 + (.22 + .11 * treble) * ribs + arch * (.15 + .3 * ribs) * (.48 + mid * .52 + beat * .27);
         color = vec4(room + lightPath * structure * (1. - fog * .62), 1.);
         return;
       }
@@ -204,7 +206,7 @@ window.EclipseGPU = (() => {
         float reflection = pow(clamp(dot(reflected, eye), 0., 1.), 17.);
         float fresnel = pow(1. - abs(dot(normal, eye)), 3.);
         vec3 current = mix(base * .64, vec3(.13, .47, .53), fresnel * .55);
-        vec3 glint = mix(vec3(.53, .85, .81), vec3(.79, .81, 1.), treble * .55) * reflection * (.62 + mid * .41 + beat * .14);
+        vec3 glint = mix(vec3(.53, .85, .81), vec3(.79, .81, 1.), treble * .66) * reflection * (.54 + mid * .48 + bass * .16 + beat * .12);
         color = vec4(mix(current + glint + neon * wire * .16, haze, fog * .9), 1.);
         return;
       }
@@ -425,9 +427,11 @@ window.EclipseGPU = (() => {
         gl.uniform2f(locations.resolution, w, h)
         gl.uniform1f(locations.time, options.reducedMotion ? 0 : clock)
         gl.uniform1f(locations.motion, options.reducedMotion ? 0 : options.motion * (options.design?.drift || 1))
-        const response = options.reducedMotion ? .25 : 1
+        // Keep spatial motion disabled in reduced mode. Its steady viewpoint
+        // still has a bounded lighting response to the smoothed PCM bands.
+        const response = options.reducedMotion ? .78 : 1
         gl.uniform1f(locations.energy, energy * response)
-        gl.uniform1f(locations.bass, bass * (options.reducedMotion ? 0 : 1))
+        gl.uniform1f(locations.bass, bass * response)
         gl.uniform1f(locations.mid, mid * response)
         gl.uniform1f(locations.treble, high * response)
         gl.uniform1f(locations.dynamics, options.reducedMotion ? 0 : dynamics)

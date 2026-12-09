@@ -1,4 +1,5 @@
 import { NativeAudioBridge, readOutputPreferences, saveOutputPreferences } from './audio/nativeOutput'
+import { setVisualAudioDecks } from './visualizers/visualAnalysis'
 import { createEqualizerRack, loadImpulseFile } from './audio/equalizerGraph.mjs'
 import { loadEqState } from './audio/equalizerConfig.mjs'
 import { useKeyboardShortcuts } from './useKeyboardShortcuts'
@@ -1238,6 +1239,7 @@ export default function App() {
     const cfGain = ctx.createGain()
     const primaryReplayGain = ctx.createGain()
     const cfReplayGain = ctx.createGain()
+    setVisualAudioDecks({primary: primaryReplayGain, cf: cfReplayGain})
     gainNodeRef.current = primaryGain
     cfGainNodeRef.current = cfGain
     replayGainNodeRef.current = primaryReplayGain
