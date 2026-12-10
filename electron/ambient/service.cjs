@@ -4,7 +4,7 @@ const path = require('node:path')
 const {defaults, normalize, sample} = require('./model.mjs')
 
 function register(ipcMain, getMain) {
-  const {app, BrowserWindow, screen, powerMonitor} = require('electron')
+  const {BrowserWindow, screen, powerMonitor} = require('electron')
   const overlays = new Map()
   let settings = defaults, owner, sleep = false, locked = false, freshUntil = 0, latest
   let quitting = false, eclipseFullscreen = false, timeout, lastSample = -Infinity
@@ -174,8 +174,7 @@ function register(ipcMain, getMain) {
   powerMonitor.on('resume', () => { sleep = false; reconcile() })
   powerMonitor.on('lock-screen', () => { locked = true; latest = null; reconcile() })
   powerMonitor.on('unlock-screen', () => { locked = false; reconcile() })
-  app.on('before-quit', () => { quitting = true; reset() })
-  return {setEclipseFullscreen}
+  return {setEclipseFullscreen, shutdown() { quitting = true; reset() }}
 }
 
 module.exports = {register}

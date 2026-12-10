@@ -267,6 +267,7 @@ function savedWindowBackground() {
 }
 
 let mainWindow, closingMainWindow
+let ambient, eclipse
 function activeMainWindow() {
   const target = mainWindow
   return !quitting && !isUpdating && target && target !== closingMainWindow && !target.isDestroyed() ? target : null
@@ -636,8 +637,8 @@ app.whenReady().then(async () => {
   require('./openMusic').register(ipcMain,app)
   require('./qualityServices').register(ipcMain,app)
   const visualPacks = require('./visualPacks/service.cjs').register(ipcMain, app, () => mainWindow)
-  const ambient = require('./ambient/service.cjs').register(ipcMain,()=>mainWindow)
-  const eclipse = require('./eclipse/service.cjs').register(ipcMain,activeMainWindow,visualPacks,ambient)
+  ambient = require('./ambient/service.cjs').register(ipcMain,()=>mainWindow)
+  eclipse = require('./eclipse/service.cjs').register(ipcMain,activeMainWindow,visualPacks,ambient)
   registerNativeOutput(ipcMain, () => mainWindow)
   try { registerThumbarHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerThumbarHandlers:', e.message) }
   try { registerSmtcHandlers(ipcMain, () => mainWindow) } catch (e) { console.error('registerSmtcHandlers:', e.message) }
@@ -1058,6 +1059,7 @@ app.on('window-all-closed', () => {
 
 app.on('will-quit', () => {
   closeNativeOutput()
+  try { require('./libraryWatcher').stopWatching() } catch {}
   // The hidden helper windows go too.
   try { require('./online/youtubeFast').forget() } catch {}
   try { require('./online/poToken').reset() } catch {}
@@ -1068,20 +1070,12 @@ app.on('will-quit', () => {
   try { stopSmtcBridge() } catch {}
 })
 
-// Discord keeps showing the last song if the app quits without clearing it:
-// quitting waits (a second at most) for that once, then carries on.
-let discordCleared = false
-app.on('before-quit', (event) => {
+require('./shutdown.cjs').registerShutdown(app, () => {
   quitting = true
   pendingLastfmAuthToken = pendingOpenFilePath = ''
-  menuBar?.dispose(); menuBar = null
-  removeTray()
-  // During an update, the installer owns window shutdown, quit, and relaunch.
-  if (!discordCleared && !isUpdating) {
-    discordCleared = true
-    event.preventDefault()
-    // The TV's app is closed too, so it isn't left on a casting screen with nothing behind it.
-    const castDone = Promise.race([shutdownCast(), new Promise(resolve => setTimeout(resolve, 1500))])
-    Promise.all([disconnectForQuit(), castDone]).finally(() => app.quit())
-  }
-});
+  const cleanup = [() => ambient?.shutdown(), () => eclipse?.shutdown(), () => {
+    menuBar?.dispose(); menuBar = null
+  }, removeTray]
+  if (!isUpdating) cleanup.push(disconnectForQuit, shutdownCast)
+  return cleanup
+}, error => log.warn('[shutdown]', error))

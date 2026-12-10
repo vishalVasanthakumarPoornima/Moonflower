@@ -1,7 +1,7 @@
 {
   "name": "moonflower-music",
-  "version": "14.4.0",
-  "description": "Moonflower \u2014 a midnight home for your music. Based on the open-source Lokal project.",
+  "version": "14.4.1",
+  "description": "Moonflower — a midnight home for your music. Based on the open-source Lokal project.",
   "author": "sipbuu <97703296+sipbuu@users.noreply.github.com>",
   "main": "electron/main.js",
   "scripts": {
@@ -286,7 +286,9 @@
     "joi": "^17.13.9",
     "undici@>=6 <7": "^6.29.1",
     "undici@>=7 <8": "^7.30.1",
-    "discord-rpc": { "ws": "^7.5.14" },
+    "discord-rpc": {
+      "ws": "^7.5.14"
+    },
     "cross-spawn": "^7.1.0",
     "minimatch@>=7 <11": "^11.0.8",
     "tar": "^8.0.2"

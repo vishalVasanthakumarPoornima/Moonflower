@@ -8,7 +8,7 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-**Moonflower 14.4.0 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.0-beta.1/Moonflower-14.4.0-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.0-beta.1)
+**Moonflower 14.4.1 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.1-beta.1/Moonflower-14.4.1-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.1-beta.1)
 
 Moonflower uses FFmpeg under LGPL 2.1 or later. The release supplies its corresponding source alongside libvips and other third-party sources. [Third-party licensing](THIRD_PARTY.md)
 
@@ -41,6 +41,11 @@ This build is **ad-hoc signed, without Developer ID signing or notarization**. A
 - **Eclipse Fusion:** lyrics, sleeve, spectrum and reactive lighting in one composition.
 
 Choose scene, sensitivity, lighting, motion, detail, 30/60 FPS and battery saving in Settings. Escape, the on-screen Exit button or the main Eclipse button closes the visual window without stopping playback. Effects analyze existing playback; they do not use a microphone or simulated music responses.
+
+### New in 14.4.1
+
+- Eclipse fades its controls and pointer after three seconds by default. Use Eclipse Settings to change the delay or turn auto-hide off. Lyrics, artwork and the scene stay visible.
+- A single Command+Q completes shutdown from the player or fullscreen Eclipse. Closing a window still follows your close-to-tray or menu-bar settings.
 
 ### New in 14.4
 

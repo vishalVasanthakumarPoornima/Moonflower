@@ -264,7 +264,8 @@ function register(ipcMain,getMain,visualPacks,ambient){
   app.on('did-resign-active',resigned)
   app.on('did-become-active',activated)
  }
- app.once('before-quit',()=>{
+ function shutdown(){
+  if(stopping)return
   if(canSend(owner))owner.send('eclipse:state',false)
   stopping=true
   openRequest++
@@ -278,9 +279,9 @@ function register(ipcMain,getMain,visualPacks,ambient){
   const target=window
   window=owner=null
   pending={}
-  destroy(target)
- })
- return {restoreForeground(restoreMinimized){
+  return closeWindow(target)
+ }
+ return {shutdown,restoreForeground(restoreMinimized){
   const target=window
   if(!current(target))return false
   if(!target.eclipseDesktop&&!target.eclipsePresented)return true

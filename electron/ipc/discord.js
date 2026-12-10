@@ -228,8 +228,10 @@ process.on('unhandledRejection', async (err) => {
  * whether or not Discord answered.
  */
 function disconnectForQuit(timeoutMs = 1000) {
-  if (!rpcClient) return Promise.resolve()
-  return Promise.race([disconnectRpc().catch(() => {}), new Promise(resolve => setTimeout(resolve, timeoutMs))])
+  if (!rpcClient) return
+  let timer
+  return Promise.race([disconnectRpc().catch(() => {}), new Promise(resolve => { timer = setTimeout(resolve, timeoutMs) })])
+    .finally(() => clearTimeout(timer))
 }
 
 module.exports = { registerDiscordHandlers, disconnectForQuit }

@@ -1,5 +1,5 @@
 {
-  "version": "14.4.0",
+  "version": "14.4.1",
   "history": "Independent reviewed export; private development history intentionally excluded",
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
@@ -25,7 +25,7 @@
     },
     {
       "file": "INSTALL.md",
-      "sha256": "b8490b7f4dbfaf693a1cf4a28dea06271dcf5003e00bd149d4278834cd6bfe1a"
+      "sha256": "c30b77e1cebb02b46b5fb51da4f31b6b194ad399d73579da36247c64714dbe8e"
     },
     {
       "file": "LICENSE",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "a084dcf8dce561ef43ecae6e16ae500f2eeb36685647cda50f333938cdb79941"
+      "sha256": "a1c5f1450ce2a5fc11e9930c4a109a58d9463b5a165bd7743c0b89235c1eeebe"
     },
     {
       "file": "SECURITY.md",
@@ -469,7 +469,7 @@
     },
     {
       "file": "electron/ambient/service.cjs",
-      "sha256": "0f0bd79745ca377428d66a40614e7d34bad8bf591ab3ccbd5f59781d87cfca17"
+      "sha256": "44375d7c3cec194a85f4ebbee24fc1fc749e45bdc9ad7ebd962728d584de0831"
     },
     {
       "file": "electron/ambient/style.css",
@@ -677,7 +677,7 @@
     },
     {
       "file": "electron/eclipse/model.cjs",
-      "sha256": "d14d07b0f924b582021cccabf6de1910d8f9f6d66c032af8a1d0bc3fd9552953"
+      "sha256": "2c0d27c3ffad657ba4c97751993633da623d2d5f89735b835127498b58de4bf5"
     },
     {
       "file": "electron/eclipse/preload.cjs",
@@ -685,15 +685,15 @@
     },
     {
       "file": "electron/eclipse/renderer.js",
-      "sha256": "f3bc5b4ee4cda0d27b8145d68051b20f31193afcec7e7a646d7886425fdb6262"
+      "sha256": "c0696c3312e236f26b9ae0cc49c2786d18ee9602dabfa0f19f037feadd009d2e"
     },
     {
       "file": "electron/eclipse/service.cjs",
-      "sha256": "a42306ec96250bedec6424bb0096919e9ba839dad8b61c5fd50610a8a18f864b"
+      "sha256": "05192da9985b677fcfc0645b7e6a221adccc947c2b8f63d5838796730c423873"
     },
     {
       "file": "electron/eclipse/style.css",
-      "sha256": "e33eebc8b734d2d1b92d923057f7ac2eb841f0662212c6200aee6a942e8bbefe"
+      "sha256": "9acb58549663b395f68bdfaf7528ae1ccd783bb78b6d325606c3e4513015fe8b"
     },
     {
       "file": "electron/fileArtwork.js",
@@ -773,7 +773,7 @@
     },
     {
       "file": "electron/ipc/cast.js",
-      "sha256": "8fef5fcfdec6ee4ac6ea01c72456f8f5ddbf92c2b6b90e7437d3b4e9f8728098"
+      "sha256": "a21804a23d47d0a565784cb504ef70929cfae1f3e24a3f8572b8b49191570165"
     },
     {
       "file": "electron/ipc/db.js",
@@ -781,7 +781,7 @@
     },
     {
       "file": "electron/ipc/discord.js",
-      "sha256": "3eb43517ce43830e699e17c1358dcf23232e8cc0aa7b1ffe4f882ab895cae2f9"
+      "sha256": "64fcde11b6cb64b596d697fe82465ff9c070811112478ba1f2fe0c05be7074aa"
     },
     {
       "file": "electron/ipc/downloader.js",
@@ -1093,7 +1093,7 @@
     },
     {
       "file": "electron/main.js",
-      "sha256": "054397a0144bfbaa09ad8e08c57c7ec655b33b1fd6c666197b26b16f67dd941a"
+      "sha256": "6a6f920b18db28a6910753c2f287f5e4d4fbc0d75cbdc80696459ecb8e9ebbae"
     },
     {
       "file": "electron/menuBar/artwork.js",
@@ -1492,6 +1492,10 @@
       "sha256": "a73e4dab556739d7935ad91ac616238fbbacebd808e20e89dc35ae27bd9e1106"
     },
     {
+      "file": "electron/shutdown.cjs",
+      "sha256": "a43c628e7eaabcce6db44c57b95167e54643e3f51e34a8e62550cdaacd38b8f5"
+    },
+    {
       "file": "electron/startupProfile.js",
       "sha256": "31f0d9db6ea505cd279197d860c6bedfa71bdba593bffcdb35f3a51a232c2094"
     },
@@ -1573,11 +1577,11 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "f1c5ea0682c16b7cb79602867979ed56ea02b90b693956fc246d22170d20439e"
+      "sha256": "44a401be01ba9c81ba68c790df64dd4cffad414fa81e1155f473990d1dc5aaba"
     },
     {
       "file": "package.json",
-      "sha256": "6bb549afa2ba6c4d0b39fbffaae9efcf7a52c5a841e6d2dcec2570dfb72142dc"
+      "sha256": "02495cb4da99d75b630c5f26e2a096f2c7493e904d25ac41de5ea666fe065ed5"
     },
     {
       "file": "postcss.config.mjs",
@@ -2121,7 +2125,7 @@
     },
     {
       "file": "scripts/eclipse-window.test.cjs",
-      "sha256": "6b2cee44e4ab66d5ff520ac3c6b70eb4702cae3fd09d5b43bc4aa3834457bf97"
+      "sha256": "b2d93538756e92faae7ce0c978bde7c08024fbcc9b0658c603c9e0cce7828652"
     },
     {
       "file": "scripts/eclipse.test.cjs",
@@ -2864,6 +2868,10 @@
       "sha256": "796ae781290d96bfe431ec5a64cfbd78a54411280d1f595cbfe5ddf052194de4"
     },
     {
+      "file": "scripts/shutdown.test.cjs",
+      "sha256": "048990564fcdb2a1f1139f51fbc25c27557e839c2105806f7f9cb27bf9dd1bd9"
+    },
+    {
       "file": "scripts/side-card-layout.test.mjs",
       "sha256": "a9368b8c1eb60da5993be85d94dfc68b27f742f738499954290fd8c62dafd4bc"
     },
@@ -3477,7 +3485,7 @@
     },
     {
       "file": "src/components/EclipseSettings.jsx",
-      "sha256": "11c4e64f9dc99705fcff78f35005f6858aca53456e9e80e6fbd77fb2a1c3d674"
+      "sha256": "d98bea7842deb0b4ee0772f90fbfef63d7aaa581d93807f317bd563b3218a30d"
     },
     {
       "file": "src/components/EqualizerModal.jsx",
@@ -3933,7 +3941,7 @@
     },
     {
       "file": "src/eclipse/preferences.js",
-      "sha256": "b20ee4e69081d23ee3d7a75559e3cfe62e335107e710763712da8a0e2c6e8e57"
+      "sha256": "4aa8c12df8eacb6bd6041bdeb36ff687042e80208be898ab2160ea5ebf27bd22"
     },
     {
       "file": "src/findOnSources.js",

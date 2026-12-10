@@ -43,11 +43,19 @@ const swatches={
 function wake(){
  document.body.classList.remove('idle')
  clearTimeout(idleTimer)
- if(options.autoHide)idleTimer=setTimeout(()=>{
-  if(queuePanel.hidden&&scenePicker.hidden&&!document.activeElement?.matches('button:focus-visible,select:focus-visible,input:focus-visible'))document.body.classList.add('idle')
- },3500)
+ if(options.autoHide)idleTimer=setTimeout(hideControls,options.idleSeconds*1000)
 }
-for(const event of ['pointermove','pointerdown','keydown','focusin','focusout'])document.addEventListener(event,wake,{passive:true})
+function hideControls(){
+ if(scrubbing||!queuePanel.hidden||!scenePicker.hidden)return
+ // The platform select consumes its own pointer and keyboard events.
+ if($('preset').matches?.(':open')){idleTimer=setTimeout(waitForLayoutPicker,150);return}
+ document.body.classList.add('idle')
+}
+function waitForLayoutPicker(){
+ if($('preset').matches(':open'))idleTimer=setTimeout(waitForLayoutPicker,150)
+ else wake()
+}
+for(const event of ['pointermove','pointerdown','wheel','focusin','focusout'])document.addEventListener(event,wake,{passive:true})
 function setQueueOpen(open){
  if(open&&!scenePicker.hidden)setScenePicker(false,false)
  queuePanel.hidden=!open
@@ -178,8 +186,8 @@ $('exit').onclick=()=>send('close')
 for(const key of ['prev','next','shuffle','repeat'])$(key).onclick=()=>send(key)
 $('play').onclick=()=>send('togglePlay')
 $('seek').onpointerdown=()=>{scrubbing=true}
-window.addEventListener('pointerup',()=>{scrubbing=false})
-window.addEventListener('pointercancel',()=>{scrubbing=false})
+function finishScrub(){if(scrubbing){scrubbing=false;wake()}}
+for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,finishScrub)
 $('seek').oninput=event=>{$('clock').textContent=time(Number(event.target.value))}
 $('seek').onchange=event=>{
  const position=Number(event.target.value)
@@ -188,6 +196,8 @@ $('seek').onchange=event=>{
 }
 $('preset').onchange=e=>{localPreset=e.target.value;send('preset',localPreset);apply()}
 document.addEventListener('keydown',e=>{
+ const wasIdle=document.body.classList.contains('idle')
+ wake()
  if(e.key==='Escape'){
   e.preventDefault()
   if(e.repeat)return
@@ -197,7 +207,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.code==='Space'){
   if(e.repeat){e.preventDefault();return}
-  if(!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)){e.preventDefault();send('togglePlay')}
+  if(wasIdle||!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)){e.preventDefault();send('togglePlay')}
  }
 })
 window.eclipse.on('queue',updateQueue)
@@ -219,10 +229,12 @@ function adoptOptions(value){
   transitionAnimation?.cancel()
   transitionCanvas.hidden=true
  }
+ const idleChanged=next.autoHide!==options.autoHide||next.idleSeconds!==options.idleSeconds
  options=next
  apply()
+ if(idleChanged)wake()
 }
-window.eclipse.on('options',value=>{state={...state,options:value};adoptOptions(value);invalidate();wake()})
+window.eclipse.on('options',value=>{state={...state,options:value};adoptOptions(value);invalidate()})
 window.eclipse.on('frame',packet=>{
  let value=packet
  dirty=dirty||value.playing!==state.playing||value.analysis!==state.analysis||value.track!==undefined||value.lyrics!==undefined||value.options!==undefined||value.position!==state.position

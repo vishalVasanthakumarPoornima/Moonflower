@@ -1,5 +1,5 @@
 // Pure, shared contracts. No playback or Electron dependency.
-const defaults = {enabled:true,preset:'orbit',scene:'nebula',style:'editorial',placement:'center',rotation:true,sensitivity:1,motion:1,lighting:0.65,quality:'balanced',fps:30,reducedMotion:false,batterySaver:true,display:'current',desktop:false,cinematic:false,autoHide:true}
+const defaults = {enabled:true,preset:'orbit',scene:'nebula',style:'editorial',placement:'center',rotation:true,sensitivity:1,motion:1,lighting:0.65,quality:'balanced',fps:30,reducedMotion:false,batterySaver:true,display:'current',desktop:false,cinematic:false,autoHide:true,idleSeconds:3}
 const scenes = Object.freeze({
  nebula:'Nebula', lunar:'Moonlit horizon', deep:'Deep space',
  garden:'Umbra Garden', passage:'Penumbra Passage', tide:'Astral Tide',
@@ -15,6 +15,7 @@ function normalize(input={}) {
  const o={...defaults};for(const key of ['enabled','rotation','reducedMotion','batterySaver','desktop','cinematic','autoHide'])if(typeof input[key]==='boolean')o[key]=input[key]
  for(const [key,values]of Object.entries({preset:['orbit','theater','fusion'],scene:Object.keys(scenes),style:['editorial','monument','whisper','kinetic','spatial'],placement:['center','lower'],quality:['balanced','high'],fps:[30,60]}))if(values.includes(input[key]))o[key]=input[key]
  for(const key of ['sensitivity','lighting','motion'])if(Number.isFinite(input[key]))o[key]=Math.max(key==='sensitivity'?0.25:0,Math.min(key==='sensitivity'?3:1,input[key]))
+ if([2,3,5,8,12].includes(input.idleSeconds))o.idleSeconds=input.idleSeconds
  if(input.design?.colors&&['sky','rim','wire'].every(key=>/^#[0-9a-f]{6}$/i.test(input.design.colors[key]))){
   o.design={colors:Object.fromEntries(['sky','rim','wire'].map(key=>[key,input.design.colors[key]])),density:Math.max(.15,Math.min(1,Number(input.design.density)||1)),drift:Math.max(.15,Math.min(1,Number(input.design.drift)||1))}
  }

@@ -154,9 +154,14 @@ function registerCastHandlers(ipcMain, { getWindow, powerSaveBlocker }) {
 }
 
 /** Lokal quitting: the TV is let go of (its app closed), and nothing is left listening. */
-async function shutdownCast() {
-  try { await controller?.disconnect({ stopReceiver: true }) } catch {}
+function shutdownCast() {
   try { discovery?.stop() } catch {}
+  if (!controller) return
+  let timer
+  return Promise.race([
+    controller.disconnect({stopReceiver: true}),
+    new Promise(resolve => { timer = setTimeout(resolve, 1500) }),
+  ]).finally(() => clearTimeout(timer))
 }
 
 module.exports = { registerCastHandlers, shutdownCast }

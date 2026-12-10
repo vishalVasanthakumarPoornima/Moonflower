@@ -112,7 +112,7 @@ test('a focused native fullscreen scene continues during Chromium occlusion and 
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../electron/eclipse/renderer.js'),'utf8'),{document,window,
   EclipseModel:require('../electron/eclipse/model.cjs'),
   requestAnimationFrame:()=>{rafs.add(++sequence);return sequence},cancelAnimationFrame:id=>rafs.delete(id),
-  setTimeout:(_,delay)=>{if(delay===3500)return 0;timeouts.add(++sequence);return sequence},clearTimeout:id=>timeouts.delete(id)})
+  setTimeout:(_,delay)=>{if(delay===3000)return 0;timeouts.add(++sequence);return sequence},clearTimeout:id=>timeouts.delete(id)})
  handlers.get('active')({visible:true,focusedFullscreen:true})
  assert.equal(rafs.size,1)
  document.hidden=true
@@ -228,7 +228,7 @@ test('macOS Eclipse uses native fullscreen and cleans up every teardown and repl
   await Promise.resolve()
   assert.equal(typeof finishPack,'function')
   const windowCount=windows.length
-  app.emit('before-quit')
+ await service.shutdown()
   finishPack(null)
   app.emit('did-become-active')
   assert.equal(await lateOpen,false,'finishing an asynchronous pack load cannot reopen during shutdown')
@@ -270,4 +270,54 @@ test('Eclipse reconciles a missed native show and ignores stale visibility repli
  handlers.get('active')(hidden);assert.equal(scheduled.size,0)
  timer();resolveNative(shown);await Promise.resolve();assert.equal(scheduled.size,1,'current native window state restarts the loop without a show event')
  timer();handlers.get('active')(hidden);resolveNative(shown);await Promise.resolve();assert.equal(scheduled.size,0,'older query cannot undo a newer native hide')
+})
+
+test('Eclipse hides after inactivity even with retained pointer focus, and holds open controls during interactions',()=>{
+ const handlers=new Map(),events=new Map(),windowEvents=new Map(),timers=new Map(),classes=new Set(),commands=[]
+ let count=0
+ const node=()=>({hidden:true,getContext:()=>({}),classList:{remove(){}},style:{},setAttribute(){},focus(){},replaceChildren(){},matches:()=>false})
+ const elements=new Map()
+ const document={hidden:false,getElementById:id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id)},
+  addEventListener:(key,fn)=>events.set(key,fn),
+  activeElement:{matches:()=>true},
+  body:{classList:{add:key=>classes.add(key),remove:key=>classes.delete(key),contains:key=>classes.has(key)}}}
+ const window={eclipse:{on:(key,fn)=>handlers.set(key,fn),visible(){},command:value=>commands.push(value)},addEventListener:(key,fn)=>windowEvents.set(key,fn)}
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../electron/eclipse/renderer.js'),'utf8'),{document,window,
+  EclipseModel:require('../electron/eclipse/model.cjs'),requestAnimationFrame:()=>1,
+  setTimeout:(fn,delay)=>{timers.set(++count,{fn,delay});return count},clearTimeout:key=>timers.delete(key)})
+ function expire(delay){
+  const entry=[...timers].find(([,value])=>value.delay===delay)
+  assert(entry,'expected timer '+delay)
+  timers.delete(entry[0]);entry[1].fn()
+ }
+ expire(3000)
+ assert(classes.has('idle'))
+ events.get('keydown')({code:'Space',target:{tagName:'BUTTON'},preventDefault(){}})
+ assert.equal(commands.at(-1).action,'togglePlay')
+ assert(!classes.has('idle'))
+ document.getElementById('seek').onpointerdown()
+ expire(3000)
+ assert(!classes.has('idle'))
+ windowEvents.get('pointerup')()
+ expire(3000)
+ assert(classes.has('idle'))
+ events.get('pointermove')()
+ document.getElementById('eclipse-queue').hidden=false
+ expire(3000)
+ assert(!classes.has('idle'))
+ document.getElementById('eclipse-queue').hidden=true
+ events.get('pointermove')()
+ let picker=true
+ document.getElementById('preset').matches=()=>picker
+ expire(3000);expire(150)
+ assert(!classes.has('idle'))
+ picker=false
+ expire(150);expire(3000)
+ assert(classes.has('idle'))
+ handlers.get('options')({autoHide:false,idleSeconds:5})
+ assert(!classes.has('idle'))
+ assert.equal(timers.size,0)
+ handlers.get('options')({autoHide:true,idleSeconds:5})
+ expire(5000)
+ assert(classes.has('idle'))
 })
