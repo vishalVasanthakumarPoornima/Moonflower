@@ -3,6 +3,7 @@ import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Minus, Settings, Square, X } from 'lucide-react'
 import { api } from '../api'
+import { moonflowerRepository } from '../moonflowerLinks'
 import HeaderSearch from './HeaderSearch'
 import { DownloadManagerPanel, DownloadsButton } from './DownloadManager'
 
@@ -11,7 +12,7 @@ import { DownloadManagerPanel, DownloadsButton } from './DownloadManager'
  * desktop app) with Settings and Downloads right after it, close to the
  * sidebar and search (Settings nearer the edge: the downloads panel opens
  * inwards, to the right, so Settings stays in reach); the Home button and
- * search in the middle; Discord and the window controls on the right. In the browser it's
+ * search in the middle; GitHub and the window controls on the right. In the browser it's
  * the same bar without the window controls.
  */
 export default function TitleBar() {
@@ -47,14 +48,12 @@ export default function TitleBar() {
       <div className="flex items-center gap-1 justify-end">
         <button
           type="button"
-          onClick={() => api.openExternal('https://discord.com/invite/8bUGWChwpG')}
-          title="Discord"
-          aria-label="Discord"
+          onClick={() => api.openExternal(moonflowerRepository)}
+          title="Moonflower on GitHub"
+          aria-label="Moonflower on GitHub"
           className="w-7 h-7 flex-shrink-0 rounded flex items-center justify-center text-muted hover:text-text hover:bg-elevated transition-colors"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.249.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.099.246.197.373.291a.077.077 0 0 1-.006.128 12.299 12.299 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.994a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.63a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.096 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.096 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z" />
-          </svg>
+          <svg width="16" height="16" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
         </button>
         {desktop && window.electron?.platform!=='darwin' && (
           <>

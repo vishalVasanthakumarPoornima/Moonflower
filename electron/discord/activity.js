@@ -1,4 +1,4 @@
-const GITHUB_URL = 'https://github.com/lokal-music/Desktop'
+const GITHUB_URL = 'https://github.com/vishalVasanthakumarPoornima/Moonflower'
 
 function text(value, fallback) {
   const valueText = typeof value === 'string' && value.trim() ? value.trim() : fallback
@@ -72,7 +72,7 @@ function buildActivity(track, isPlaying, { now = Date.now(), receivedAt = now, a
       large_text: text(track.album, 'Lokal'),
       ...(!isPlaying ? { small_image: 'paused', small_text: 'Paused' } : {}),
     },
-    buttons: [sourceButton, { label: 'View App on GitHub', url: GITHUB_URL }].filter(Boolean),
+    buttons: [sourceButton, { label: 'View Moonflower on GitHub', url: GITHUB_URL }].filter(Boolean),
     instance: false,
   }
   if (isPlaying) {

@@ -8,7 +8,7 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-**Moonflower 14.4.2 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.2-beta.1/Moonflower-14.4.2-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.2-beta.1)
+**Moonflower 14.4.3 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.3-beta.1/Moonflower-14.4.3-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.3-beta.1)
 
 Moonflower uses FFmpeg under LGPL 2.1 or later. The release supplies its corresponding source alongside libvips and other third-party sources. [Third-party licensing](THIRD_PARTY.md)
 
@@ -97,6 +97,6 @@ The macOS integration harness uses owned generated audio and OS isolation. It is
 
 Moonflower and inherited Lokal source use the [MIT license](LICENSE); dependencies/assets retain their own terms. See [third-party information](THIRD_PARTY.md), [provenance](PROVENANCE.md) and the historical [upstream README](docs/UPSTREAM_README.md). Upstream documentation is not a Moonflower feature/support claim.
 
-Report reproducible bugs through the repository's Issues tab with version, macOS, Mac model and steps. Do not upload music, databases, credentials or raw private logs. See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+Use **Settings → About → Open GitHub Issues** to report a reproducible Moonflower bug or request a feature. Include the app version, macOS version, Mac model and steps. [Moonflower Issues](https://github.com/vishalVasanthakumarPoornima/Moonflower/issues) Do not upload music, databases, credentials or raw private logs. See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
 
 After 14.4, Moonflower is in maintenance mode. Updates focus on bug fixes, compatibility, and security.

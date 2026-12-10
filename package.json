@@ -1,6 +1,6 @@
 {
   "name": "moonflower-music",
-  "version": "14.4.2",
+  "version": "14.4.3",
   "description": "Moonflower — a midnight home for your music. Based on the open-source Lokal project.",
   "author": "sipbuu <97703296+sipbuu@users.noreply.github.com>",
   "main": "electron/main.js",

@@ -1,5 +1,5 @@
 {
-  "version": "14.4.2",
+  "version": "14.4.3",
   "history": "Independent reviewed export; private development history intentionally excluded",
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
@@ -21,11 +21,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "sha256": "497ed00f2629b7151fbdbf1f4f8fb1feeeb41b3a1ae38d88d78d6122d3fcd3f3"
+      "sha256": "8cb9329259cf5c96ccb793a96bd9ec739a470d81b8af621da7ef58fe0b9203fa"
     },
     {
       "file": "INSTALL.md",
-      "sha256": "0d0c1029cfa42fd582b9e783b91dc07b2cf0d954a18336b6641d8b82dddb7205"
+      "sha256": "4ce39a8733d2a77f2032cf7b63f6f3cf0bfdeed39bd55ce8c1aebe9f7a2f31f5"
     },
     {
       "file": "LICENSE",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "1d152100f995d7c4b96a1cda75cf1f00910a67846c5f4fc8b56b30dde9b824ae"
+      "sha256": "763bfb83fc30ee5282e1408ed0cd40ac9b4f276ea58bccc87e7e5c5689965e13"
     },
     {
       "file": "SECURITY.md",
@@ -45,7 +45,7 @@
     },
     {
       "file": "THIRD_PARTY.md",
-      "sha256": "40252bbed7d3bb64607e4587b6fd81759021f83ad2a404be7e76e36591772052"
+      "sha256": "f2fd3f97de2d0ab9d2be96dc562fbe58f33e3c06ea3c65af387d6ba54902b79f"
     },
     {
       "file": "addons/yandex-music.sflx",
@@ -356,6 +356,10 @@
       "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
     },
     {
+      "file": "docs/third-party-licenses/Octicons-MIT.txt",
+      "sha256": "3d8b9d9254e7aa7517ed5abc8df3a4bc230081a613e8e872fb6558e8759c9040"
+    },
+    {
       "file": "docs/third-party-licenses/SOURCE_AND_RELINK.md",
       "sha256": "eb492f671e2efd45557f03c8816c3adf3c7bf460fd4d6df3a9b713490264f3e7"
     },
@@ -609,7 +613,7 @@
     },
     {
       "file": "electron/discord/activity.js",
-      "sha256": "e94e0ddd64be3fbab5c747c9e435aa18fb3e4083736e4d810b6f85ba8c371b01"
+      "sha256": "ff9f25f744373a2100ed1cbe1baad41acd44038f324710d74d2a241da4d9aadb"
     },
     {
       "file": "electron/discoveryArtwork.js",
@@ -1577,11 +1581,11 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "58b52c9d0c21f28d4b7c61c08a13554ee9ce50387c1765cd86734c82761b635b"
+      "sha256": "0004fff1cc469bd148144cd3695bd1bfa2b9dcc74223b2c234417686042f4b30"
     },
     {
       "file": "package.json",
-      "sha256": "ea8d56625d3ca792d70b003d2a9c2fd2f7b5f2a655c5eefc980938a5dcb40c88"
+      "sha256": "3ad09f6d3f02ae68a11e6fd1ff11e2e3671dbf78e7476666c18d72c7388a611c"
     },
     {
       "file": "postcss.config.mjs",
@@ -1997,7 +2001,7 @@
     },
     {
       "file": "scripts/collect-third-party.cjs",
-      "sha256": "81efb670da8db9866ae69aeadf9fe3ba369b4bc53a4a2b107061c9a15e6a88b2"
+      "sha256": "3e1221f1d423b53b0688cbf7ddcd0324ae05926d9ec427cd40e2d25d23901666"
     },
     {
       "file": "scripts/collect-visual-study.cjs",
@@ -2057,7 +2061,7 @@
     },
     {
       "file": "scripts/discord-presence.test.mjs",
-      "sha256": "dc9e7dd8ad134c775278a5969ea29e240db96057fb61b3005b8ef45f0c06c85c"
+      "sha256": "1adb4daf7aa661ceb572941d754bd2a26e7667e942c3bfa771d5d5a789dde63b"
     },
     {
       "file": "scripts/discovery-catalogue.test.mjs",
@@ -3837,7 +3841,7 @@
     },
     {
       "file": "src/components/TitleBar.jsx",
-      "sha256": "2669a5c6b3f7782c4e6f81cd056e603ac361d9c71c7eef4d3789d74ecceb19d9"
+      "sha256": "e21ce9b9eee271675d9da250c6dc549b5f59d556bef20f696a02decd3c4d93e2"
     },
     {
       "file": "src/components/Toaster.jsx",
@@ -4088,6 +4092,10 @@
       "sha256": "31df6fa0281b702477b9ff8afbafd8ec507a59964e0cdd54f10d8221da072771"
     },
     {
+      "file": "src/moonflowerLinks.js",
+      "sha256": "7824fdbb3f250a46b0e6def98cace57d677deab70da4ba224c85a3e254c2eacc"
+    },
+    {
       "file": "src/motionCoverPrefs.js",
       "sha256": "6dbb13cf5c1e91a4cd06000c20b80cd5daf2f58e0ab1cc2c975d05fa56416d8b"
     },
@@ -4205,7 +4213,7 @@
     },
     {
       "file": "src/pages/Settings.jsx",
-      "sha256": "c56aaec54848a77d32a4e4da8b9f1e604352d23d26ab36e8a8a8091405522ace"
+      "sha256": "2f19a803d78b1c68c80f98d003de69f26a76800dba170b1972c1804b4cbc4fe5"
     },
     {
       "file": "src/pages/SpotifyPlaylist.jsx",

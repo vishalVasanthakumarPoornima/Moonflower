@@ -43,6 +43,7 @@ if(missing.length)console.warn('Unresolved redistribution notices:',JSON.stringi
 if(process.argv.includes('--strict')&&missing.length)process.exitCode=1
 fs.copyFileSync(path.join(root,'native/audio-output/vendor/LICENSE'),path.join(out,'miniaudio-LICENSE'))
 fs.copyFileSync(path.join(root,'public/HammersmithOne-OFL.txt'),path.join(out,'HammersmithOne-OFL.txt'))
+fs.copyFileSync(path.join(root,'docs/third-party-licenses/Octicons-MIT.txt'),path.join(out,'Octicons-MIT.txt'))
 console.log('Collected notices for',records.length,'installed production packages and LGPL sources')
 
 // Native notices and source/relink instructions are part of every distribution.

@@ -1,4 +1,4 @@
-import MoonPreferences from '../components/MoonPreferences'
+﻿import MoonPreferences from '../components/MoonPreferences'
 import OutputPrecisionSettings from '../components/OutputPrecisionSettings'
 import EqualizerModal from '../components/EqualizerModal'
 import { loadEqState } from '../audio/equalizerConfig.mjs'
@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Info, Tags, FolderOpen, RefreshCw, Trash2, AlertTriangle, Link, CheckCircle, Disc3, Zap, Download, Music2, X, MoreHorizontal, ListMusic, Palette, ChevronDown, ChevronUp, RefreshCcw, Image as ImageIcon, Blocks, Search } from 'lucide-react'
 import { api, peekSettings } from '../api'
+import { moonflowerIssues, moonflowerReleases } from '../moonflowerLinks'
 import { FORMATS, MP3_BITRATES, savedFormat } from '../downloadLinks'
 import { peekCache, writeCache, usePageReady } from '../pageCache'
 import { useLibraryJobs, startLyricsIndex, cancelLyricsIndex, startGenres, readGenresStatus } from '../libraryJobs'
@@ -476,8 +477,6 @@ export default function Settings() {
   const setAppVersion = (version) => { writeCache('settings:version', version); setAppVersionState(version) }
   const [isWindowsStore, setIsWindowsStore] = useState(false)
   usePageReady(settingsLoaded && (!api.isElectron || (!!appVersion && !!toolsStatus)))
-  const [checkingUpdate, setCheckingUpdate] = useState(false)
-  const [updateCheckResult, setUpdateCheckResult] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [statusMessageValues, setStatusMessageValues] = useState(null)
   const [statusMessageIsError, setStatusMessageIsError] = useState(false)
@@ -708,36 +707,6 @@ export default function Settings() {
       setBgImage(null)
     }
   }, [themeOverrides])
-
-  const checkForUpdates = async () => {
-    if (!api.isElectron) return
-    setCheckingUpdate(true)
-    setUpdateCheckResult('')
-    try {
-      const result = await api.updaterCheck()
-      if (result?.store) {
-        setUpdateCheckResult('')
-        setCheckingUpdate(false)
-        await api.openExternal('ms-windows-store://downloadsandupdates')
-        return
-      }
-      if (result?.nightly) {
-        // Nightlies aren't offered the stable release; they update by hand.
-        setUpdateCheckResult('')
-        setCheckingUpdate(false)
-        api.openExternal('https://github.com/lokal-music/Desktop/releases')
-        return
-      }
-      setUpdateCheckResult(t('Checking for updates...'))
-      setTimeout(() => {
-        setUpdateCheckResult('')
-        setCheckingUpdate(false)
-      }, 5000)
-    } catch (e) {
-      setUpdateCheckResult(t('Error checking for updates'))
-      setCheckingUpdate(false)
-    }
-  }
 
   // Saves one performance field. On failure only that field (and its error)
   // changes, so overlapping saves of the two fields can't undo each other.
@@ -1305,39 +1274,20 @@ activeCategory === 'data' ? usersTried
         <Section title={t("About Moonflower")}>
           <div className="flex items-center gap-4 py-4"><img src="moonflower.png" alt="Moonflower" className="h-16 w-16 rounded-2xl" /><div><h2 className="text-xl font-semibold">Moonflower</h2><p className="text-sm text-muted">A midnight home for your music.</p><p className="mt-1 text-xs text-muted">Based on Lokal. Copyright © 2026 sipbuu. MIT license and third-party notices retained.</p></div></div>
           <p className="text-xs text-muted">Uses FFmpeg under LGPL 2.1 or later, libvips and other LGPL libraries. Their notices and corresponding source are available with this beta release.</p>
-          <button className="text-xs text-accent underline" onClick={() => api.openExternal('https://github.com/vishalVasanthakumarPoornima/Moonflower/releases')}>Third-party licenses and source</button>
+          <button className="text-xs text-accent underline" onClick={() => api.openExternal(moonflowerReleases)}>Third-party licenses and source</button>
           <Row label={t("Version")} desc={t("The version you're running.")}>
             <span className="text-sm text-muted font-mono">{appVersion || '1.0.0'}</span>
           </Row>
-          <Row label={t("Check for Updates")} desc={t(/-nightly\./i.test(appVersion || '') ? 'Nightly builds update from GitHub Releases, not from here.' : 'Local development build. Moonflower updates are not configured.')}>
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={checkForUpdates}
-                disabled={checkingUpdate}
-                className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm text-muted hover:text-white hover:border-accent/30 disabled:opacity-40 transition-colors"
-              >
-                <RefreshCcw size={13} className={checkingUpdate ? 'animate-spin' : ''} />
-                {checkingUpdate ? t('Checking...') : isWindowsStore ? t('Open Microsoft Store') : /-nightly\./i.test(appVersion || '') ? t('Open Releases') : t('Check for updates')}
-              </button>
-              {updateCheckResult && (
-                <span className="text-xs text-muted">{t(updateCheckResult)}</span>
-              )}
-            </div>
-          </Row>
-          {isWindowsStore ? (
-            <Row label={t("Automatic Updates")} desc={t("This copy of Moonflower came from the Microsoft Store, which keeps it up to date. Change this in the Microsoft Store's settings.")}>
-              <span className="text-xs text-muted">{t('Managed by the Microsoft Store')}</span>
-            </Row>
-          ) : (
-          <Row label={t("Automatic Updates")} desc={t("Off: Moonflower no longer looks for a new version when it starts. Check for updates above still works.")}>
-            <button
-              onClick={() => set('auto_update', settings.auto_update === '0' ? '1' : '0')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${settings.auto_update !== '0' ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}
-            >
-              {settings.auto_update !== '0' ? t('On') : t('Off')}
+          <Row label="Updates" desc={isWindowsStore ? 'The Microsoft Store manages updates for this installation.' : 'Download new Moonflower versions from GitHub Releases.'}>
+            <button type="button" className="px-4 py-2 bg-card border border-border rounded-lg text-sm text-muted hover:text-white hover:border-accent/30 transition-colors"
+              onClick={() => api.openExternal(isWindowsStore ? 'ms-windows-store://downloadsandupdates' : moonflowerReleases)}>
+              {isWindowsStore ? 'Open Microsoft Store' : 'Open Releases'}
             </button>
           </Row>
-          )}
+          <Row label="Moonflower support" desc="Report a bug or request a feature on GitHub.">
+            <button type="button" className="px-4 py-2 bg-card border border-border rounded-lg text-sm text-muted hover:text-white hover:border-accent/30 transition-colors"
+              onClick={() => api.openExternal(moonflowerIssues)}>Open GitHub Issues</button>
+          </Row>
           <Row label={t("Debug Logs")} desc={t("Open the folder with Moonflower's logs, to attach to a bug report.")}>
             <button 
               onClick={() => api.openLogs?.()}
