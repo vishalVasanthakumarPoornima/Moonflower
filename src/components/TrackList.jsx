@@ -261,7 +261,6 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   useEffect(() => {
     if (!jump?.query) return
     const timer = setTimeout(() => {
-      jumpRef.current = null
       setJump(null)
     }, Math.max(0, JUMP_TIMEOUT_MS - (Date.now() - jump.at)))
     return () => clearTimeout(timer)
@@ -273,13 +272,21 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   }, [jumpTarget, mergedTracks])
   const onJumpKey = event => {
     if (typingIsProtected(event)) return
+    if (event.key === 'Enter') {
+      const match = jumpRef.current
+      const track = match?.rows === mergedTracks ? mergedTracks[match.index] : null
+      if (!track || event.shiftKey || selection.selected.size !== 1 || !selection.selected.has(String(rowIdentity(track)))) return
+      event.preventDefault()
+      if (!event.repeat) handlePlay(track, event, true)
+      return
+    }
     const active = jumpIsActive(jumpRef.current)
     const editing = event.key === 'Backspace' || event.key === 'F3'
     if (editing ? !active : (Array.from(event.key).length !== 1 || (!active && event.key === ' '))) return
     event.preventDefault()
     event.stopPropagation()
     const next = nextJump(mergedTracks, jumpRef.current, event.key, Date.now(), jumpTitles)
-    jumpRef.current = next
+    jumpRef.current = {...next, rows: mergedTracks}
     setJump(next)
     if (next.index < 0) return
     keyboardWindowRef.current = isLargeList
@@ -583,14 +590,14 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
     }
   }
 
-  const handlePlay = (track, e) => {
+  const handlePlay = (track, e, activate = false) => {
     e.stopPropagation()
     if (track?.missing) {
       setGhostTrack(track)
       return
     }
     if (resolveTracks) {
-      if (currentTrack?.id === track.id) togglePlay()
+      if (!activate && currentTrack?.id === track.id) togglePlay()
       else playResolved(mergedTracks, track)
       return
     }
@@ -599,7 +606,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
       return
     }
     saveRecentTrack(track)
-    if (currentTrack?.id === track.id) togglePlay()
+    if (!activate && currentTrack?.id === track.id) togglePlay()
     else playTrack(track, mergedTracks, context)
   }
 
@@ -636,7 +643,8 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   // doesn't, so songs aren't selected by accident. Double click plays.
   const handleTrackClick = (track, e) => {
     e.stopPropagation()
-    setJumpIndex(-1)
+    setJump(null)
+    setJumpTarget(null)
     jumpRef.current = null
     selection.click(rowIdentity(track), e)
   }
@@ -912,7 +920,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   }
 
   return (
-    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump; press F3 for the next match" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': layout.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
+    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump, press F3 for the next match, or Enter to play" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': layout.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
       {jump?.query && <div data-track-jump-indicator role="status" aria-live="polite"
         className="pointer-events-none fixed bottom-24 right-5 z-50 max-w-[min(18rem,80vw)] truncate rounded-md border border-border bg-elevated px-3 py-1.5 text-sm text-foreground shadow-lg">
         <span className="whitespace-pre">{jump.query}</span>{jump.index < 0 && <span className="ml-2 text-muted">No match</span>}

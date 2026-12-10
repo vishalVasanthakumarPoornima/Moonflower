@@ -11,8 +11,8 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms))
 const check = (ok,msg)=>{if(!ok)throw Error(msg)}
 async function until(fn,label){for(let i=0;i<150;i++){if(fn())return;await sleep(30)}throw Error(label+' selected='+[...document.querySelectorAll('[aria-selected="true"]')].map(n=>n.getAttribute('data-jump-index')).join(',')+' mounted='+[...document.querySelectorAll('[data-jump-index]')].slice(0,2).map(n=>n.getAttribute('data-jump-index')).join(',')+' zebra='+!!document.querySelector('[data-jump-index="4200"]'))}
 const key=(el,key,options={})=>el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,...options}))
-export function mountNativeJumpFixture() {
- const tracks = Array.from({length:5000}, (_, i) => ({id:`native-song-${i}`, title:`Song ${i}`, artist:'Navigation fixture', duration:12}))
+export function mountNativeJumpFixture(file) {
+ const tracks = Array.from({length:5000}, (_, i) => ({id:`native-song-${i}`, title:`Song ${i}`, artist:'Navigation fixture', duration:12, file_path:file}))
  tracks[400].title = 'I Feel It Coming'
  tracks[1300].title = 'Feel It Again'
  tracks[4200].title = 'Féel—It'
@@ -24,12 +24,28 @@ export function mountNativeJumpFixture() {
  const oldDisplay = appRoot.style.display
  appRoot.style.display = 'none'
  const root = createRoot(host)
- root.render(React.createElement(MemoryRouter,null,React.createElement(LanguageProvider,null,React.createElement(TrackList,{tracks,reduceMotion:true}))))
- document.activeElement?.blur()
- return () => {
+ const snapshot=usePlayerStore.getState()
+ return {
+  render(type, shuffle=false) {
+   const context={type,id:'native-fixture',name:'Native keyboard fixture'}
+   const rows=type==='playlist'?tracks.map((row,i)=>({...row,id:i===4830?tracks[4200].id:row.id,playlist_track_id:i+1})):tracks
+   usePlayerStore.setState({shuffle,repeat:'all'})
+   root.render(React.createElement(MemoryRouter,null,React.createElement(LanguageProvider,null,React.createElement(TrackList,{key:type,tracks:rows,context,reduceMotion:true}))))
+   document.activeElement?.blur()
+  },
+  state() {
+   const s=usePlayerStore.getState()
+   return {generation:s.playbackGeneration,index:s.queueIndex,occurrence:s.currentTrack?.playlist_track_id,
+    context:s.playbackContext?.type,queueLength:s.queue.length,order:[s.queue[400]?.title,s.queue[1300]?.title,s.queue[4200]?.title,s.queue[4830]?.title],
+    playing:s.isPlaying,shuffle:s.shuffle,repeat:s.repeat,shuffleEntry:s.shuffleQueue[s.shuffleIndex]?.playlist_track_id,
+    audio:[...document.querySelectorAll('audio')].some(a=>!a.paused&&a.readyState>=2&&a.currentTime>.15)}
+  },
+  remove() {
    root.unmount()
    host.remove()
    appRoot.style.display = oldDisplay
+   usePlayerStore.setState(snapshot)
+  },
  }
 }
 export async function run(){

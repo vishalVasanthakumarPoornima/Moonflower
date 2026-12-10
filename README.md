@@ -8,7 +8,7 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-**Moonflower 14.4.1 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.1-beta.1/Moonflower-14.4.1-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.1-beta.1)
+**Moonflower 14.4.2 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.2-beta.1/Moonflower-14.4.2-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.2-beta.1)
 
 Moonflower uses FFmpeg under LGPL 2.1 or later. The release supplies its corresponding source alongside libvips and other third-party sources. [Third-party licensing](THIRD_PARTY.md)
 
@@ -53,7 +53,7 @@ Choose scene, sensitivity, lighting, motion, detail, 30/60 FPS and battery savin
 - **Lyric Studio** offers distinct animated layouts outside fullscreen. It uses the media clock and the timestamps available in each lyric source.
 - **Ambient lighting** can follow local playback on one or several displays. Floating lyrics and lighting are separately controlled.
 - **Visual packs** apply downloadable palettes and scene variations to built-in geometry. A verified installed pack opens offline.
-- **Title navigation** accepts a phrase as you type, including spaces. Backspace corrects the search and F3 cycles matching tracks in the current list.
+- **Title navigation** accepts a phrase as you type, including spaces. Backspace corrects the search and F3 cycles matching tracks in the current list. Press Enter to play the highlighted result from the library, a folder or a playlist.
 
 ### Screenshots
 

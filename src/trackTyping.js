@@ -1,8 +1,10 @@
 // One keyboard owner for ordinary typing, independent of listener mount order.
 export function typingIsProtected(event, doc = document) {
   const editable = node => node?.isContentEditable || node?.closest?.('input,textarea,select,[contenteditable=""],[contenteditable="true"],[role="textbox"],[role="dialog"],[role="menu"]')
+  const interactive = node => node?.closest?.('button,a[href],summary,[role="button"],[role="link"],[role="searchbox"],[role="combobox"],[role="option"],[role="listbox"],[role="menuitem"],[role="tab"],[role="slider"],[role="checkbox"],[role="radio"],[role="switch"]')
   return event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey ||
-    editable(event.target) || editable(doc.activeElement) || doc.querySelector('[role="dialog"][aria-modal="true"], [role="menu"]')
+    editable(event.target) || editable(doc.activeElement) || doc.querySelector('[role="dialog"][aria-modal="true"], [role="menu"]') ||
+    (event.key === 'Enter' && (interactive(event.target) || interactive(doc.activeElement) || doc.querySelector('dialog[open]')))
 }
 export function activeTrackList(event, doc = document, viewport = window) {
   const visible = [...doc.querySelectorAll('[data-track-jump-list]')].filter(node => {

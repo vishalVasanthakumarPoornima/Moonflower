@@ -1,5 +1,5 @@
 {
-  "version": "14.4.1",
+  "version": "14.4.2",
   "history": "Independent reviewed export; private development history intentionally excluded",
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
@@ -25,7 +25,7 @@
     },
     {
       "file": "INSTALL.md",
-      "sha256": "c30b77e1cebb02b46b5fb51da4f31b6b194ad399d73579da36247c64714dbe8e"
+      "sha256": "0d0c1029cfa42fd582b9e783b91dc07b2cf0d954a18336b6641d8b82dddb7205"
     },
     {
       "file": "LICENSE",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "a1c5f1450ce2a5fc11e9930c4a109a58d9463b5a165bd7743c0b89235c1eeebe"
+      "sha256": "1d152100f995d7c4b96a1cda75cf1f00910a67846c5f4fc8b56b30dde9b824ae"
     },
     {
       "file": "SECURITY.md",
@@ -1577,11 +1577,11 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "44a401be01ba9c81ba68c790df64dd4cffad414fa81e1155f473990d1dc5aaba"
+      "sha256": "58b52c9d0c21f28d4b7c61c08a13554ee9ce50387c1765cd86734c82761b635b"
     },
     {
       "file": "package.json",
-      "sha256": "02495cb4da99d75b630c5f26e2a096f2c7493e904d25ac41de5ea666fe065ed5"
+      "sha256": "ea8d56625d3ca792d70b003d2a9c2fd2f7b5f2a655c5eefc980938a5dcb40c88"
     },
     {
       "file": "postcss.config.mjs",
@@ -2569,7 +2569,7 @@
     },
     {
       "file": "scripts/native-track-jump.cjs",
-      "sha256": "a52c5139fc0e31950b67cd9ece2d742aa0cb6c3d31a6c21cf19f66ddee7d2f5b"
+      "sha256": "784840ea9b288a183430d23cfb86499d540b43102cc439ecd7d90e86f962469b"
     },
     {
       "file": "scripts/native-wasapi-smoke.mjs",
@@ -2633,7 +2633,7 @@
     },
     {
       "file": "scripts/phase3-renderer-test.mjs",
-      "sha256": "b116a1bf0e9320ec67a60efd88640ef0a3b69931aff4e812a54b04eca7a6b1a7"
+      "sha256": "44beeab66966c0a5e9b40e6d5e26c70c53f4bead8068ed7138ba07767a19a569"
     },
     {
       "file": "scripts/phase3.test.mjs",
@@ -3857,7 +3857,7 @@
     },
     {
       "file": "src/components/TrackList.jsx",
-      "sha256": "fcebd99341d66c18513c080082564b02791cc021b673529fa4f4cd2c5baf3e27"
+      "sha256": "9b90c1e685de43fadd95f7155768a83b98c43741967212d226c6bd51637df3d4"
     },
     {
       "file": "src/components/UnfollowedArtists.jsx",
@@ -4425,7 +4425,7 @@
     },
     {
       "file": "src/store/player.js",
-      "sha256": "04e715849c3efe1f3a7491550b29a3bf6380ad5c7cdeabe03c8831489b8b2caf"
+      "sha256": "17cd245652bae93589cbe7aaa058da89392642ad8bb02040bc4d3151e4339b19"
     },
     {
       "file": "src/store/playlistSort.js",
@@ -4489,7 +4489,7 @@
     },
     {
       "file": "src/trackTyping.js",
-      "sha256": "df532d9618ebc323b67319fb29ddc2214a19baf201ac4801170501791cb440db"
+      "sha256": "2b14254a7fd626d97b56c2ce20a132ec30b726755c73e757f6505c9f88544366"
     },
     {
       "file": "src/tv/TvController.jsx",

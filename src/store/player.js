@@ -427,7 +427,9 @@ export const usePlayerStore = create((set, get) => ({
     if (!playableTrack) return
     const q = sanitizeTrackList(queue || get().queue)
     if (!q.length) return
-    const idx = Math.max(q.findIndex(t => t.id === playableTrack.id), 0)
+    const occurrence = playableTrack.playlist_track_id
+    const occurrenceIndex = occurrence == null ? -1 : q.findIndex(t => t.id === playableTrack.id && t.playlist_track_id === occurrence)
+    const idx = occurrenceIndex < 0 ? Math.max(q.findIndex(t => t.id === playableTrack.id), 0) : occurrenceIndex
     
     if (get().shuffle) {
       get().initShuffleQueue(q, idx)
