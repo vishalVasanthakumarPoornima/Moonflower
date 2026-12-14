@@ -9,20 +9,14 @@ function registerListenBrainzHandlers(ipcMain) {
   ipcMain.handle('listenbrainz:disconnect', () => lb.disconnect(getDB()))
   ipcMain.handle('listenbrainz:setEnabled', (_, enabled) => {
     getDB().prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('listenbrainz_enabled', ?)").run(enabled ? '1' : '0')
+    if (enabled) lb.resumeQueue(getDB())
     return lb.status(getDB())
   })
   ipcMain.handle('listenbrainz:nowPlaying', (_, track) => lb.nowPlaying(getDB(), track).catch(e => ({ error: e.message })))
   ipcMain.handle('listenbrainz:submit', (_, track, listenedAt) => lb.submitListen(getDB(), track, listenedAt).catch(e => ({ error: e.message })))
-  // Listens queued while offline: try once shortly after start-up,
-  // then keep retrying while the desktop app is running.
-  setTimeout(() => {
-    try {
-      const db = getDB()
-      lb.startQueueRetry(db)
-      const s = lb.settingsOf(db)
-      if (s.enabled && s.token) lb.flushQueue(db, s.token).catch(() => {})
-    } catch {}
-  }, 15000)
+  const resume = () => lb.resumeQueue(getDB())
+  setTimeout(resume, 3000).unref?.()
+  require('electron').powerMonitor?.on('resume', resume)
 }
 
 module.exports = { registerListenBrainzHandlers }

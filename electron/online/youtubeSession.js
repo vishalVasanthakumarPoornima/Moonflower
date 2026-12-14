@@ -39,7 +39,7 @@ function electronCookie(cookie) {
     url: `https://${host}${cookie.path || '/'}`, name: cookie.name, value: cookie.value,
     ...(cookie.domain.startsWith('.') ? { domain: cookie.domain } : {}),
     path: cookie.path || '/', secure: !!cookie.secure, httpOnly: !!cookie.httpOnly,
-    sameSite: ({ None: 'no_restriction', Lax: 'lax', Strict: 'strict' })[cookie.sameSite] || 'unspecified',
+    sameSite: ({ no_restriction: 'no_restriction', lax: 'lax', strict: 'strict', None: 'no_restriction', Lax: 'lax', Strict: 'strict' })[cookie.sameSite] || 'unspecified',
     ...(!cookie.session && cookie.expires > 0 ? { expirationDate: cookie.expires } : {}),
   }
 }
@@ -50,10 +50,21 @@ function createYouTubeSession({ electron, getSettings, saveSettings, provider = 
   let ses, loginJob
   let revision = 0
   let requestContext = {}
-  const watchCookies = session => session.cookies.on('changed', () => {
+  let restoreJob
+  const sessionCookies = cookies => cookies.filter(cookie => cookie.session && youtubeCookie(cookie))
+  let cookieUpdate = 0
+  const watchCookies = session => session.cookies.on('changed', (_event, cookie, cause) => {
+    if (cookie && !youtubeCookie(cookie)) return
+    if (cause === 'overwrite') return // the replacement event follows
     const token = revision
-    if (session === ses && getSettings().yt_account_session === '1') cookieHeader(session).then(header => {
-      if (token === revision && session === ses && getSettings().yt_account_session === '1') syncCookies(header)
+    if (session !== ses) return
+    const update = ++cookieUpdate
+    session.cookies.get({ url: MUSIC }).then(cookies => {
+      const saved = getSettings(true)
+      if (update !== cookieUpdate || token !== revision || session !== ses || saved.yt_account_session !== '1') return
+      const snapshot = JSON.stringify(sessionCookies(cookies))
+      if (snapshot !== saved.yt_session_cookies) saveSettings({ yt_session_cookies: snapshot })
+      syncCookies(cookies.map(item => `${item.name}=${item.value}`).join('; '))
     }).catch(() => {})
   })
   const getSession = () => {
@@ -65,7 +76,6 @@ function createYouTubeSession({ electron, getSettings, saveSettings, provider = 
     // embedded profiles use Electron's current default, including after updates.
     if (saved.yt_account_user_agent) ses.setUserAgent(saved.yt_account_user_agent)
     try { requestContext = accountContext(JSON.parse(saved.yt_account_context || '{}')) } catch {}
-    watchCookies(ses)
     return ses
   }
   const cookieHeader = async session => (await session.cookies.get({ url: MUSIC })).map(cookie => `${cookie.name}=${cookie.value}`).join('; ')
@@ -102,7 +112,27 @@ function createYouTubeSession({ electron, getSettings, saveSettings, provider = 
   const credentials = async () => {
     if (getSettings().yt_account_session !== '1') return { cookies: '', fetchImpl: fetch }
     const session = getSession()
-    return sessionCredentials(session, requestContext, revision)
+    const token = revision
+    const context = requestContext
+    if (!restoreJob) restoreJob = (async () => {
+      const saved = getSettings(true)
+      const existing = await session.cookies.get({ url: MUSIC })
+      const snapshot = JSON.parse(saved.yt_session_cookies || '[]')
+      for (const cookie of sessionCookies(snapshot)) {
+        if (token !== revision) throw new Error('YouTube Music session changed. Try again.')
+        if (!existing.some(item => item.name === cookie.name && item.domain === cookie.domain && item.path === cookie.path)) {
+          await session.cookies.set(electronCookie(cookie))
+        }
+      }
+      if (token === revision) {
+        const savedCookies = JSON.stringify(sessionCookies(await session.cookies.get({ url: MUSIC })))
+        if (token !== revision) throw new Error('YouTube Music session changed. Try again.')
+        if (savedCookies !== saved.yt_session_cookies) saveSettings({ yt_session_cookies: savedCookies })
+        watchCookies(session)
+      }
+    })().catch(error => { if (session === ses) restoreJob = null; throw error })
+    await restoreJob
+    return sessionCredentials(session, context, token)
   }
   const finish = (job, result) => {
     if (job.finished) return
@@ -177,14 +207,16 @@ function createYouTubeSession({ electron, getSettings, saveSettings, provider = 
           if (!result.authenticated || result.error) { onProgress({ message: result.error || 'YouTube Music has not confirmed account access yet.' }); return }
           await job.session.cookies.flushStore()
           job.session.flushStorageData?.()
-          const freshCookies = await cookieHeader(job.session)
+          const fresh = await job.session.cookies.get({ url: MUSIC })
+          const freshCookies = fresh.map(cookie => `${cookie.name}=${cookie.value}`).join('; ')
           if (!current()) return
           if (!(await sameAccount(identity))) { if (current()) continue; return }
           // The old jar and selected account remain intact until this atomic switch.
-          saveSettings({ yt_account_partition: partition, yt_account_user_agent: native ? '' : job.session.getUserAgent(), yt_account_context: JSON.stringify(context), yt_account_session: '1', yt_account_revision: String(Date.now()), yt_cookies: '1', yt_cookie_browser: 'session' })
+          saveSettings({ yt_session_cookies: JSON.stringify(sessionCookies(fresh)), yt_account_partition: partition, yt_account_user_agent: native ? '' : job.session.getUserAgent(), yt_account_context: JSON.stringify(context), yt_account_session: '1', yt_account_revision: String(Date.now()), yt_cookies: '1', yt_cookie_browser: 'session' })
           const previous = ses
           ses = job.session
           requestContext = context
+          restoreJob = Promise.resolve()
           watchCookies(ses)
           syncCookies(freshCookies)
           finish(job, result)
@@ -211,11 +243,14 @@ function createYouTubeSession({ electron, getSettings, saveSettings, provider = 
   const disconnect = async () => {
     revision++
     cancelSignIn()
-    await getSession().clearStorageData()
-    saveSettings({ yt_account_session: '0', yt_account_context: '', yt_account_partition: '', yt_account_user_agent: '', yt_account_revision: String(Date.now()), yt_cookies: '0', yt_cookie_browser: 'session', yt_cookie_header: '' })
+    const previous = getSession()
+    saveSettings({ yt_session_cookies: '', yt_account_session: '0', yt_account_context: '', yt_account_partition: '', yt_account_user_agent: '', yt_account_revision: String(Date.now()), yt_cookies: '0', yt_cookie_browser: 'session', yt_cookie_header: '' })
     syncCookies('')
     requestContext = {}
+    ses = null
+    restoreJob = null
     provider.clearAccountCache()
+    await previous.clearStorageData()
     return { ok: true }
   }
   return { credentials, signIn, cancelSignIn, disconnect }

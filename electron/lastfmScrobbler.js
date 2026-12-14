@@ -17,7 +17,7 @@ const API_ROOT = 'https://ws.audioscrobbler.com/2.0/'
 const BATCH = 50            // Last.fm's maximum per track.scrobble call
 const QUEUE_LIMIT = 5000
 const MAX_AGE_S = 14 * 24 * 3600 // Last.fm ignores scrobbles older than two weeks
-const RETRY_DELAY_MS = 60 * 1000
+const { createIntegrationRetry } = require('./integrationRetry')
 // Errors worth retrying later: 11 service offline, 16 temporarily unavailable, 29 rate limit.
 const RETRYABLE = new Set([11, 16, 29])
 // Credential/config problems the user can fix (4 auth failed, 9 session expired,
@@ -61,7 +61,7 @@ function sign(params, secret) {
 
 /** Last.fm credentials and switches from the settings table. */
 function settingsOf(db) {
-  const get = (key) => { try { return db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value || '' } catch { return '' } }
+  const get = key => db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value || ''
   return {
     apiKey: get('lastfm_api_key'),
     apiSecret: get('lastfm_api_secret'),
@@ -85,6 +85,7 @@ async function signedCall(method, params, { apiKey, apiSecret }, timeoutMs = 150
       body: new URLSearchParams(all).toString(),
       signal: controller.signal,
     })
+    if (res.status === 429 || res.status >= 500) return { networkError: `Last.fm answered ${res.status}` }
     const json = await res.json().catch(() => null)
     if (!json) return { networkError: `Last.fm answered ${res.status}` }
     return json
@@ -127,27 +128,30 @@ function queuedCount(db) {
 }
 
 let flushing = null
-let retryTimer = null
+let retryDb
+let connection = 'saved'
+const retry = createIntegrationRetry(async () => {
+  try { await flushQueue(retryDb); return connection === 'unavailable' && queuedCount(retryDb) > 0 }
+  catch { return true } // Keychain may be locked.
+}, { initial: 15000 })
 
-function scheduleFlush(db) {
-  if (retryTimer) return
-  retryTimer = setTimeout(() => {
-    retryTimer = null
-    flushQueue(db).catch(() => {})
-  }, RETRY_DELAY_MS)
-  retryTimer.unref?.()
+function resumeQueue(db, immediate = true) {
+  retryDb = db
+  return immediate ? retry.run() : retry.start()
 }
 
-/** Send queued scrobbles in batches of 50, oldest first; drop ones too old for Last.fm. */
+function updateConnection(db, credentials, json) {
+  const current = settingsOf(db)
+  if (!current.enabled || current.sessionKey !== credentials.sessionKey || current.apiKey !== credentials.apiKey || current.apiSecret !== credentials.apiSecret) return
+  connection = NEEDS_USER.has(json.error) ? 'reauthorize'
+    : json.networkError || RETRYABLE.has(json.error) ? 'unavailable' : 'saved'
+}
+
 function flushQueue(db) {
-  if (retryTimer) {
-    clearTimeout(retryTimer)
-    retryTimer = null
-  }
   if (flushing) return flushing
   flushing = (async () => {
     const start = settingsOf(db)
-    if (!start.enabled || !start.scrobbling || !start.apiKey || !start.apiSecret || !start.sessionKey) return 0
+    if (!start.enabled || !start.scrobbling || !start.apiKey || !start.apiSecret || !start.sessionKey) { connection = 'saved'; return 0 }
     ensureQueue(db)
     let sent = 0
     for (;;) {
@@ -173,10 +177,8 @@ function flushQueue(db) {
       const done = () => db.prepare(`DELETE FROM lastfm_queue WHERE id IN (${rows.map(() => '?').join(',')})`).run(...rows.map(r => r.id))
       if (!i) { done(); continue }
       const json = await signedCall('track.scrobble', params, s)
-      if (json.networkError || RETRYABLE.has(json.error)) {
-        scheduleFlush(db)
-        break
-      }
+      updateConnection(db, s, json)
+      if (json.networkError || RETRYABLE.has(json.error)) break
       if (NEEDS_USER.has(json.error)) break // keep them until the credentials are fixed
       done() // sent, or refused for good: don't retry forever
       if (!json.error) sent += i
@@ -200,6 +202,7 @@ async function updateNowPlaying(db, { artist, track, album, duration }) {
   if (al) params.album = al
   if (duration) params.duration = String(Math.round(duration))
   const json = await signedCall('track.updateNowPlaying', params, s)
+  updateConnection(db, s, json)
   if (json.networkError) return { error: `Couldn't reach Last.fm (${json.networkError})` }
   if (json.error) return { error: describeError(json) }
   return { ok: true }
@@ -217,13 +220,16 @@ async function scrobble(db, { artist, track, album, duration, timestamp }) {
   if (item.album) params['album[0]'] = item.album
   if (item.duration) params['duration[0]'] = String(item.duration)
   const json = await signedCall('track.scrobble', params, s)
+  updateConnection(db, s, json)
+  const current = settingsOf(db)
+  if (!current.enabled || current.sessionKey !== s.sessionKey) return { skipped: true }
   if (json.networkError || RETRYABLE.has(json.error) || NEEDS_USER.has(json.error)) {
     enqueue(db, item)
-    if (json.networkError || RETRYABLE.has(json.error)) scheduleFlush(db)
+    if (json.networkError || RETRYABLE.has(json.error)) resumeQueue(db, false)
     return { queued: true, reason: json.networkError ? `Couldn't reach Last.fm (${json.networkError})` : describeError(json) }
   }
   if (json.error) return { error: describeError(json) }
-  if (queuedCount(db)) flushQueue(db).catch(() => {})
+  if (queuedCount(db)) resumeQueue(db)
   const attr = json.scrobbles?.['@attr']
   if (attr && Number(attr.accepted) === 0 && Number(attr.ignored) > 0) {
     const reason = [].concat(json.scrobbles?.scrobble || [])[0]?.ignoredMessage?.['#text']
@@ -232,4 +238,4 @@ async function scrobble(db, { artist, track, album, duration, timestamp }) {
   return { ok: true }
 }
 
-module.exports = { sign, signedCall, primaryArtist, keepCommaArtists, updateNowPlaying, scrobble, flushQueue, queuedCount, settingsOf }
+module.exports = { sign, signedCall, primaryArtist, keepCommaArtists, updateNowPlaying, scrobble, flushQueue, queuedCount, settingsOf, resumeQueue, connectionState: () => connection }

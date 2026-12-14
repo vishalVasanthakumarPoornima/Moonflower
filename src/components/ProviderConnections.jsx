@@ -61,6 +61,8 @@ export default function ProviderConnections({ compact = false, settingsOverride 
   const [loading, setLoading] = useState(!settingsOverride)
   const [refreshing, setRefreshing] = useState(false)
   const [signIn, setSignIn] = useState(null) // 'lastfm' | 'listenbrainz'
+  const [lastfmState, setLastfmState] = useState('')
+  const [youtubeConnection, setYoutubeConnection] = useState({})
   const [listenbrainz, setListenbrainz] = useState(null)
   const [discord, setDiscord] = useState({ connected: false, busy: false, error: '' })
   const [youtubeAuthorizing, setYoutubeAuthorizing] = useState(false)
@@ -82,22 +84,40 @@ export default function ProviderConnections({ compact = false, settingsOverride 
   }).catch(() => {})
   useEffect(() => { refreshListenBrainz() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const refreshDiscord = () => Promise.resolve(api.discordStatus?.()).then(status => setDiscord(d => ({ ...d, connected: !!status?.connected }))).catch(() => {})
-  useEffect(() => { if (api.isElectron) refreshDiscord() }, [])
+  const refreshDiscord = () => Promise.resolve(api.discordStatus?.()).then(status => setDiscord(d => ({ ...d, connected: !!status?.connected, reconnecting: !!status?.reconnecting }))).catch(() => {})
+  useEffect(() => {
+    if (!api.isElectron) return
+    const refresh = () => {
+      refreshDiscord()
+      refreshListenBrainz()
+      api.lastfmConnectionState().then(result => setLastfmState(result.state)).catch(() => {})
+      api.youtubeConnectionState().then(setYoutubeConnection).catch(() => {})
+    }
+    refresh()
+    const timer = setInterval(refresh, 5000)
+    return () => clearInterval(timer)
+  }, [])
 
   const connectDiscord = async () => {
     const id = discordClientId(settings)
-    if (!id) { setDiscord(d => ({ ...d, error: t('Add your Discord app ID under Discord Rich Presence first.') })); return }
+    if (!id) { setDiscord(d => ({ ...d, error: t('Enter the Application ID of a Discord app named Moonflower under Discord Rich Presence.') })); return }
     setDiscord(d => ({ ...d, busy: true, error: '' }))
-    await Promise.resolve(api.saveSettings({ discord_client_id: id })).catch(() => {})
-    const ok = await Promise.resolve(api.discordConnect(id)).catch(() => false)
-    setDiscord({ connected: !!ok, busy: false, error: ok ? '' : t('Could not connect. Is Discord open?') })
+    try {
+      await api.discordConnect(id)
+      await refreshDiscord()
+      changeSettings({ discord_auto_connect: '1' })
+    } catch {
+      setDiscord(d => ({ ...d, error: t('Could not save the Discord connection.') }))
+    } finally { setDiscord(d => ({ ...d, busy: false })) }
   }
 
   const disconnectDiscord = async () => {
     setDiscord(d => ({ ...d, busy: true, error: '' }))
-    await Promise.resolve(api.discordDisconnect()).catch(() => {})
-    setDiscord({ connected: false, busy: false, error: '' })
+    try {
+      await api.discordDisconnect()
+      changeSettings({ discord_auto_connect: '0' })
+      setDiscord({ connected: false, busy: false, error: '' })
+    } catch { setDiscord(d => ({ ...d, busy: false, error: t('Could not disconnect Discord.') })) }
   }
 
   const changeSettings = patch => {
@@ -134,7 +154,7 @@ export default function ProviderConnections({ compact = false, settingsOverride 
   const lastfmConnected = Boolean(settings.lastfm_session_key && settings.lastfm_username)
   const listenbrainzConnected = !!listenbrainz?.connected
   const youtubeAccountReady = settings.yt_account_session === '1'
-  const youtubeConnected = youtubeAccountReady && youtubeStatus.verified && youtubeStatus.connected
+  const youtubeConnected = youtubeAccountReady && (youtubeConnection.state === 'connected' || (!youtubeConnection.error && youtubeStatus.connected))
   useEffect(() => api.onYoutubeSignInStatus(status => {
     if (status?.message) setYoutubeState({ message: t(status.message), tone: 'muted' })
   }), [])
@@ -142,6 +162,7 @@ export default function ProviderConnections({ compact = false, settingsOverride 
     setYoutubeAuthorizing(true)
     const result = await api.youtubeAccount(true).catch(error => ({ error: error.message }))
     setYoutubeAuthorizing(false)
+    setYoutubeConnection(await api.youtubeConnectionState().catch(() => ({})))
     const verified = result?.authenticated === true && !result.error
     setYoutubeState({ message: verified ? t('YouTube Music account access verified.') : t(result?.error || 'YouTube Music did not confirm account access. Please sign in again.'), tone: verified ? 'success' : 'error' })
   }
@@ -152,6 +173,7 @@ export default function ProviderConnections({ compact = false, settingsOverride 
     try {
       const result = await api.youtubeSignIn({ mode: 'embedded' })
       await loadSettings(true)
+      setYoutubeConnection(await api.youtubeConnectionState().catch(() => ({})))
       const verified = result?.authenticated === true && !result.error
       setYoutubeState({ message: verified ? t('YouTube Music account access verified.') : t(result?.error || 'Sign-in was closed before account access could be verified. Please sign in again.'), tone: verified ? 'success' : 'error' })
     } catch (error) { setYoutubeState({ message: t(error.message || 'YouTube Music sign-in failed.'), tone: 'error' }) }
@@ -179,6 +201,7 @@ export default function ProviderConnections({ compact = false, settingsOverride 
       const result = await api.youtubeDisconnect()
       if (!result?.ok || result.error) throw new Error(result?.error || t('Could not disconnect YouTube Music.'))
       await loadSettings(true)
+      setYoutubeConnection({})
       setYoutubeState({ message: t('YouTube disconnected from Moonflower.'), tone: 'success' })
       window.dispatchEvent(new Event('lokal:refresh'))
     } catch (error) { setYoutubeState({ message: t(error.message || 'Could not disconnect YouTube Music.'), tone: 'error' }) }
@@ -212,36 +235,36 @@ export default function ProviderConnections({ compact = false, settingsOverride 
       </div>
 
       <div className={compact ? 'space-y-3' : 'grid gap-3 @md:grid-cols-2'}>
-        <AccountCard icon={Music2} tint="bg-red-500/10 text-red-300" name="Last.fm" connected={lastfmConnected}
-          status={lastfmConnected ? t('Connected as {username}', { username: settings.lastfm_username }) : t('Not connected')}>
+        <AccountCard icon={Music2} tint="bg-red-500/10 text-red-300" name="Last.fm" connected={lastfmConnected && !['unavailable', 'reauthorize'].includes(lastfmState)}
+          status={lastfmConnected && lastfmState === 'reauthorize' ? t('Needs signing in again') : lastfmConnected && lastfmState === 'unavailable' ? t('Temporarily unavailable') : lastfmConnected ? t('Connected as {username}', { username: settings.lastfm_username }) : t('Not connected')}>
           <ActionButton onClick={() => setSignIn('lastfm')}><LogIn size={13} />{lastfmConnected ? t('Reconnect') : t('Sign in')}</ActionButton>
           {lastfmConnected && <ActionButton onClick={disconnectLastfm} muted>{t('Disconnect')}</ActionButton>}
         </AccountCard>
 
-        <AccountCard icon={AudioLines} tint="bg-orange-500/10 text-orange-300" name="ListenBrainz" connected={listenbrainzConnected}
-          status={listenbrainzConnected ? t('Connected as {username}', { username: listenbrainz.username || t('ListenBrainz user') }) : t('Not connected')}>
+        <AccountCard icon={AudioLines} tint="bg-orange-500/10 text-orange-300" name="ListenBrainz" connected={listenbrainzConnected && !['unavailable', 'reauthorize'].includes(listenbrainz.state)}
+          status={listenbrainzConnected && listenbrainz.state === 'reauthorize' ? t('Needs signing in again') : listenbrainzConnected && listenbrainz.state === 'unavailable' ? t('Temporarily unavailable') : listenbrainzConnected ? t('Connected as {username}', { username: listenbrainz.username || t('ListenBrainz user') }) : t('Not connected')}>
           {listenbrainzConnected
-            ? <><ActionButton onClick={() => api.openExternal(`https://listenbrainz.org/user/${encodeURIComponent(listenbrainz.username || '')}/`)} muted>{t('Profile')}</ActionButton><ActionButton onClick={disconnectListenBrainz} muted>{t('Disconnect')}</ActionButton></>
+            ? <>{listenbrainz.state === 'reauthorize' && <ActionButton onClick={() => setSignIn('listenbrainz')}>{t('Reconnect')}</ActionButton>}<ActionButton onClick={() => api.openExternal(`https://listenbrainz.org/user/${encodeURIComponent(listenbrainz.username || '')}/`)} muted>{t('Profile')}</ActionButton><ActionButton onClick={disconnectListenBrainz} muted>{t('Disconnect')}</ActionButton></>
             : <ActionButton onClick={() => setSignIn('listenbrainz')}><LogIn size={13} />{t('Sign in')}</ActionButton>}
         </AccountCard>
 
         <AccountCard icon={YoutubeIcon} tint="bg-red-600/10 text-red-300" name="YouTube playlists" connected={youtubeConnected}
-          note={youtubeState.tone === 'error' ? youtubeState.message : youtubeStatus.error}
-          status={!api.isElectron ? t('Available in the desktop app') : youtubeConnected ? t('Connected') : youtubeAccountReady ? youtubeStatus.error ? t('Needs signing in again') : t('Not verified') : t('Not connected')}>
-          {api.isElectron && !youtubeConnected && <ActionButton onClick={signInYouTube} disabled={youtubeAuthorizing}>{youtubeSigningIn ? <RefreshCw size={13} className="animate-spin" /> : <LogIn size={13} />}{t('Sign in')}</ActionButton>}
+          note={youtubeState.tone === 'error' ? youtubeState.message : youtubeConnection.error || youtubeStatus.error}
+          status={!api.isElectron ? t('Available in the desktop app') : youtubeConnected ? t('Connected') : youtubeAccountReady ? youtubeConnection.state === 'reauthorize' ? t('Needs signing in again') : youtubeConnection.state === 'unavailable' ? t('Temporarily unavailable') : t('Not verified') : t('Not connected')}>
+          {api.isElectron && (!youtubeAccountReady || youtubeConnection.state === 'reauthorize') && <ActionButton onClick={signInYouTube} disabled={youtubeAuthorizing}>{youtubeSigningIn ? <RefreshCw size={13} className="animate-spin" /> : <LogIn size={13} />}{t('Sign in')}</ActionButton>}
           {youtubeSigningIn && <ActionButton onClick={() => api.youtubeCancelSignIn()} muted>{t('Cancel')}</ActionButton>}
           {api.isElectron && youtubeAccountReady && !youtubeSigningIn && <ActionButton onClick={verifyYouTube} disabled={youtubeAuthorizing} muted>{t('Verify')}</ActionButton>}
           {api.isElectron && youtubeAccountReady && !youtubeSigningIn && <ActionButton onClick={disconnectYouTube} disabled={youtubeAuthorizing} muted>{t('Disconnect')}</ActionButton>}
         </AccountCard>
 
         <AccountCard icon={Gamepad2} tint="bg-[#5865F2]/15 text-[#8b95f5]" name="Discord" connected={discord.connected} note={t(discord.error)}
-          status={!api.isElectron ? t('Available in the desktop app') : discord.connected ? t('Rich Presence connected') : t('Not connected')}>
-          {api.isElectron && (discord.connected
+          status={!api.isElectron ? t('Available in the desktop app') : discord.connected ? t('Rich Presence connected') : discord.reconnecting ? t('Waiting for Discord') : t('Not connected')}>
+          {api.isElectron && ((discord.connected || discord.reconnecting)
             ? <ActionButton onClick={disconnectDiscord} disabled={discord.busy} muted>{t('Disconnect')}</ActionButton>
             : <ActionButton onClick={connectDiscord} disabled={discord.busy}>{discord.busy ? <RefreshCw size={13} className="animate-spin" /> : <LogIn size={13} />}{t('Connect')}</ActionButton>)}
         </AccountCard>
       </div>
-      <LastfmSignInModal open={signIn === 'lastfm'} onClose={() => setSignIn(null)} settings={settings} onConnected={changeSettings} />
+      <LastfmSignInModal open={signIn === 'lastfm'} onClose={() => setSignIn(null)} settings={settings} onConnected={patch => { setLastfmState(''); changeSettings(patch) }} />
       <ListenBrainzSignInModal open={signIn === 'listenbrainz'} onClose={() => setSignIn(null)} onConnected={refreshListenBrainz} />
     </div>
   )

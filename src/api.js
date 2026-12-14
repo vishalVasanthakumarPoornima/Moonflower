@@ -456,6 +456,7 @@ export const api = {
   discoveryCatalogue: options => options.source === 'youtube'
     ? (isE() ? el().youtubeCatalogue(options) : apiFetch('/online/catalogue', { method: 'POST', body: options }))
     : (isE() ? el().lastfmCatalogue(options) : apiFetch('/lastfm/catalogue', { method: 'POST', body: options })),
+  youtubeConnectionState: () => isE() ? el().youtubeConnectionState() : Promise.resolve({}),
   youtubeAccount: (force = false) => {
     const version = youtubeAccountStatusRevision()
     return Promise.resolve(isE() ? el().youtubeAccount(force) : apiFetch(`/online/account?force=${force ? '1' : '0'}`)).then(result => { updateYoutubeAccountStatus(result, version); return result })
@@ -675,6 +676,7 @@ export const api = {
   discordDisconnect: () => isE() ? el().discordDisconnect() : Promise.resolve(),
   discordStatus: () => isE() && el().discordStatus ? el().discordStatus() : Promise.resolve({ connected: false }),
   openExternal: (url) => isE() ? el().openExternal(url) : Promise.resolve(window.open(url, '_blank', 'noopener,noreferrer')),
+  lastfmConnectionState: () => isE() ? el().lastfmConnectionState() : Promise.resolve({}),
   lastfmConnect: (apiKey, apiSecret, token) => isE() ? el().lastfmConnect(apiKey, apiSecret, token) : apiFetch('/lastfm/connect', { method:'POST', body:{apiKey, apiSecret, token} }),
   lastfmAuthorize: (apiKey) => {
     const url = buildLastfmAuthUrl(apiKey)

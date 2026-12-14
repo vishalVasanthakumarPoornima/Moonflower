@@ -91,3 +91,34 @@ test('HTTP addon public secrets are masked and saving the unchanged mask preserv
  assert.equal(JSON.parse(db.prepare("SELECT value FROM settings WHERE key='addons'").get().value)[0].settings.accessToken,'fixture-private')
  }finally{db.close()}
 })
+
+test('macOS integrations refuse session-only writes when Keychain is unavailable and recover the prior values', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moonflower-integration-vault-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const filename = path.join(dir, 'settings.db')
+  const fixtures = {
+    lastfm_session_key: 'fixture-lastfm-key',
+    listenbrainz_token: 'fixture-listenbrainz-key',
+    yt_session_cookies: '[{"name":"SAPISID","value":"fixture-session-cookie"}]',
+  }
+  let unlocked = true
+  const open = () => {
+    const db = new Database(filename)
+    installSettingsVault(db, { vault: () => unlocked ? vault : null, requireDurable: true })
+    return db
+  }
+  let db = open()
+  for (const [name, value] of Object.entries(fixtures)) db.prepare('INSERT INTO settings VALUES (?, ?)').run(name, value)
+  db.close()
+  unlocked = false
+  db = open()
+  const read = name => db.prepare('SELECT value FROM settings WHERE key = ?').get(name).value
+  for (const name of Object.keys(fixtures)) {
+    assert.throws(() => read(name), /vault/)
+    assert.throws(() => db.prepare('UPDATE settings SET value = ? WHERE key = ?').run('replacement', name), /vault/)
+  }
+  assert.ok(db.maskedSettings('masked').every(row => row.value === 'masked'))
+  unlocked = true
+  for (const [name, value] of Object.entries(fixtures)) assert.equal(read(name), value)
+  db.close()
+})

@@ -44,7 +44,7 @@ function environment({ connected = false, authenticated = true, launchError = fa
     return { authenticated, ...(authenticated ? { home: [{ title: 'Personal Song', artist: 'Artist' }] } : { error: 'Not authenticated' }) }
   } }
   const electron = { session: { fromPartition: partition }, BrowserWindow: class { constructor() { throw new Error('The injected login adapter owns window creation') } } }
-  const makeManager = () => sessions.createYouTubeSession({ electron, getSettings: () => settings, saveSettings: values => Object.assign(settings, values), provider, syncCookies: header => exports.push(header), openBrowser: async options => {
+  const makeManager = (getSettings = () => settings) => sessions.createYouTubeSession({ electron, getSettings, saveSettings: values => Object.assign(settings, values), provider, syncCookies: header => exports.push(header), openBrowser: async options => {
     callbacks = options
     if (launchError) throw new Error('Could not start an isolated sign-in browser (test)')
     if (native) {
@@ -347,4 +347,31 @@ test('unknown sign-in modes cannot launch a window or change credentials', async
   assert.match((await env.manager.signIn({ mode: 'unknown' })).error, /Unknown/)
   assert.equal(env.partitions.size, 1)
   await auth.fetchImpl('https://music.youtube.com/')
+})
+
+test('session-only authentication cookies survive a discarded Chromium session and clear on disconnect', async () => {
+  const env = environment({ connected: true })
+  env.session().cookies.set({ name: 'SAPISID', value: 'persistent-fixture', domain: '.youtube.com', path: '/session', session: true })
+  await env.manager.credentials()
+  // Simulate a new process and Chromium dropping session-only cookies.
+  env.partitions.delete(sessions.PARTITION)
+  const restored = env.makeManager()
+  await restored.credentials()
+  assert.ok((await env.session().cookies.get()).some(cookie => cookie.value === 'persistent-fixture'))
+  await restored.disconnect()
+  assert.equal(env.settings.yt_session_cookies, '')
+  assert.equal((await restored.credentials()).cookies, '')
+})
+
+test('explicit YouTube disconnect works even when the saved cookie vault is locked', async () => {
+  const env = environment({ connected: true })
+  const manager = env.makeManager(includeCookies => {
+    if (includeCookies) throw new Error('Credential vault locked')
+    return env.settings
+  })
+  await assert.rejects(manager.credentials(), /vault locked/)
+  assert.equal(env.settings.yt_account_session, '1')
+  await manager.disconnect()
+  assert.equal(env.settings.yt_account_session, '0')
+  assert.deepEqual(await env.session().cookies.get(), [])
 })

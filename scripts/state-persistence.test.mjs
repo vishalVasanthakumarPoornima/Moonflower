@@ -86,3 +86,15 @@ test('a storage API failure leaves the default disabled', () => {
   assert.equal(setStatePersistenceEnabled(true, broken), false)
   assert.equal(readSavedRoute(broken), '/')
 })
+
+test('the previous Songs default does not override the new folder default on upgrade', () => {
+  const s = storage()
+  setStatePersistenceEnabled(true, s)
+  s.setItem('lokal-view-state-v1', JSON.stringify({ version: 1, values: {
+    'library:mode': 'simple', 'library:sort': 'title ASC',
+  } }))
+  assert.equal(readViewState('library:browseMode', s) ?? 'advanced', 'advanced')
+  assert.equal(readViewState('library:sort', s), 'title ASC')
+  writeViewState('library:browseMode', 'simple', s)
+  assert.equal(readViewState('library:browseMode', s), 'simple')
+})

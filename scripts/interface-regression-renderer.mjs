@@ -7,6 +7,28 @@ const check=(value,label)=>{if(!value)throw Error(label)}
 async function until(fn,label){for(let i=0;i<200;i++){if(await fn())return;await sleep(40)}throw Error(label)}
 export async function navigate(label){const button=document.querySelector(`[data-main-navigation] [data-nav-label="${label}"]`);check(button,'navigation '+label);button.click();await sleep(350)}
 const select=(label,value)=>{const node=document.querySelector(`select[aria-label="${label}"]`);check(node,'select '+label);node.value=value;node.dispatchEvent(new Event('change',{bubbles:true}))}
+export async function checkLibraryDefault({ captureOnly = false } = {}) {
+  await until(() => document.querySelector('[data-main-navigation]'), 'app mounted')
+  await navigate('Library')
+  await until(() => document.querySelector('[aria-label="Browse all songs"][aria-pressed="true"]'), 'library opens in Browse folders')
+  await until(() => document.querySelector('[aria-label="Search folders and tracks"]'), 'folder search remains accessible')
+  await until(() => document.querySelector('[aria-label="Sort folder tracks"]:not(:disabled)'), 'folder sorting remains accessible')
+  if (captureOnly) {
+    await sleep(700)
+    check(document.querySelector('[aria-label="Browse all songs"][aria-pressed="true"]'), 'folder view is stable after the entrance transition')
+    return
+  }
+  document.querySelector('[aria-label="Browse all songs"]').click()
+  await until(() => document.querySelector('[aria-label="Search tracks"]'), 'Songs and song search remain accessible')
+  await until(() => document.querySelector('[aria-label="Sort library"]:not(:disabled)'), 'song sorting remains accessible')
+  for (const label of ['Albums', 'Artists']) await navigate(label)
+  await navigate('Library')
+  await until(() => document.querySelector('[aria-label="Browse folders"][aria-pressed="false"]'), 'explicit Songs choice survives navigation')
+  document.querySelector('[aria-label="Browse folders"]').click()
+  await until(() => document.querySelector('[aria-label="Search folders and tracks"]'), 'can return to folder browsing')
+  return { foldersDefault: true, songs: true, albums: true, artists: true, search: true, sort: true }
+}
+
 export async function run({music,restart=false}){
  await until(()=>document.querySelector('[data-main-navigation]'),'app mounted')
  store.setState({showRightSidebar:false,showLyricsPanel:false,showQueue:false,showFullscreen:false,showLyricsFullscreen:false})
@@ -27,7 +49,8 @@ export async function run({music,restart=false}){
  check(!document.querySelector('.orbit-nav'),'one navigation surface')
  if(restart){const settings=await api.getSettings();check(settings.library_sort==='filename DESC'&&settings.library_folder_sort==='track_num DESC','SQLite choices survive application restart');check(readEclipse().scene==='lunar','Eclipse choices survive restart');results.push('application restart restored settings')}
  await navigate('Library')
- if(document.querySelector('[aria-label="Browse all songs"]'))document.querySelector('[aria-label="Browse all songs"]').click()
+ await until(()=>document.querySelector('[aria-label="Browse all songs"]'),'library opens in Browse folders')
+ document.querySelector('[aria-label="Browse all songs"]').click()
  await until(()=>document.querySelector('[aria-label="Sort library"]:not(:disabled)'),'sort preferences loaded')
  if(restart){check(document.querySelector('[aria-label="Sort library"]').value==='filename','library selector restored');check(document.querySelector('[aria-label="Sort ascending"]'),'descending direction restored')}
  await api.saveSettings({min_duration:'0'})
@@ -52,7 +75,7 @@ export async function run({music,restart=false}){
  results.push('library/folder ordering, both directions, SQLite, navigation and rescan')
  await navigate('Eclipse')
  select('Eclipse scene','lunar');select('Eclipse fps','60')
- check(!eclipseActive(),'editing settings never activates Eclipse')
+ check(!await eclipseActive(),'editing settings never activates Eclipse')
  const sections=[...document.querySelectorAll('.eclipse-preference-grid section')]
  check(sections.length===6,'six Eclipse settings groups')
  await navigate('Settings')

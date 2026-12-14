@@ -207,6 +207,7 @@ contextBridge.exposeInMainWorld('electron', {
   discoveryArtwork: (items) => invoke('online:artwork', items),
   repairOnlineArtwork: (trackId, previous, image) => invoke('online:repairArtwork', trackId, previous, image),
   youtubeCatalogue: (options) => invoke('online:catalogue', options),
+  youtubeConnectionState: () => invoke('online:accountStatus'),
   youtubeAccount: (force = false) => invoke('online:account', force),
   youtubeSignIn: options => invoke('online:signIn', options),
   youtubeCancelSignIn: () => invoke('online:cancelSignIn'),
@@ -423,6 +424,7 @@ contextBridge.exposeInMainWorld('electron', {
   discordStatus: () => invoke('discord:status'),
 
   
+  lastfmConnectionState: () => invoke('lastfm:connectionState'),
   lastfmConnect: (apiKey, apiSecret, token) => invoke('lastfm:connect', apiKey, apiSecret, token),
   lastfmGetArtistInfo: (artist) => invoke('lastfm:getArtistInfo', artist),
   lastfmGetTrackInfo: (artist, track) => invoke('lastfm:getTrackInfo', artist, track),

@@ -46,7 +46,7 @@ function artworkUrl(track) {
 
 /** A public fallback that never sends track metadata to the image provider. */
 function fallbackArtwork() {
-  return 'https://ui-avatars.com/api/?name=Lokal&size=512&background=274068&color=ffffff&bold=true&format=png'
+  return 'https://raw.githubusercontent.com/vishalVasanthakumarPoornima/Moonflower/main/public/moonflower.png'
 }
 
 function milliseconds(track, field) {
@@ -56,7 +56,7 @@ function milliseconds(track, field) {
 }
 
 /** Raw Discord IPC activity: discord-rpc's setActivity helper drops type. */
-function buildActivity(track, isPlaying, { now = Date.now(), receivedAt = now, artwork = 'lokal_music' } = {}) {
+function buildActivity(track, isPlaying, { now = Date.now(), receivedAt = now, artwork = fallbackArtwork() } = {}) {
   if (!track) return null
   const duration = milliseconds(track, 'duration')
   const elapsed = isPlaying ? Math.max(0, now - receivedAt) : 0
@@ -64,13 +64,13 @@ function buildActivity(track, isPlaying, { now = Date.now(), receivedAt = now, a
   const sourceButton = songButton(track)
   const activity = {
     type: 2, // Listening
-    status_display_type: 1, // Show the song title in the user's status.
+    status_display_type: 0, // Show the registered application name.
     details: text(track.title, 'Unknown Track'),
     state: text(track.artist, 'Unknown Artist'),
     assets: {
       large_image: artworkUrl(track) || artwork || fallbackArtwork(track),
-      large_text: text(track.album, 'Lokal'),
-      ...(!isPlaying ? { small_image: 'paused', small_text: 'Paused' } : {}),
+      large_text: text(track.album, 'Moonflower'),
+      ...(!isPlaying ? { small_image: fallbackArtwork(), small_text: 'Paused' } : {}),
     },
     buttons: [sourceButton, { label: 'View Moonflower on GitHub', url: GITHUB_URL }].filter(Boolean),
     instance: false,

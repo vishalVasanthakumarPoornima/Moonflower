@@ -72,6 +72,10 @@
       "sha256": "37792badb14650b00fb72ae301f3f9cbd12659b1972a0a5c8c5e051bfee61137"
     },
     {
+      "file": "docs/DISCORD_RICH_PRESENCE.md",
+      "sha256": "5689f4e8bddd8b697d2cb03ed54f137b6dda2edae411a71e86e2d27c4424bc19"
+    },
+    {
       "file": "docs/INTERFACE_REFINEMENT.md",
       "sha256": "ca485e55b7433eee852b26969a86835b365deb5ec730c654bebb598ed5d495a3"
     },
@@ -613,7 +617,11 @@
     },
     {
       "file": "electron/discord/activity.js",
-      "sha256": "ff9f25f744373a2100ed1cbe1baad41acd44038f324710d74d2a241da4d9aadb"
+      "sha256": "c91c6f2cad24001478cfd939a64fd4fe552bda1f5560c33fc1b21599a728e326"
+    },
+    {
+      "file": "electron/discord/identity.json",
+      "sha256": "9c91885c770f56d36530a4130e0102636616477bca81a7dfa1301f764cb0d287"
     },
     {
       "file": "electron/discoveryArtwork.js",
@@ -760,6 +768,10 @@
       "sha256": "c450067e77b7c9c9b65d10a0361ecb081ff54fa5d15ca6f1d625513722bcf23f"
     },
     {
+      "file": "electron/integrationRetry.js",
+      "sha256": "36e33ad56232e3a49d95ab2e5c4c817697cf7bf3068059d1b37497166f8e2178"
+    },
+    {
       "file": "electron/ipc/artistMetadata.js",
       "sha256": "18471196989f08db10d8cd7989f463dba9f4e44fa7bfe8b481c8059f7f816d0a"
     },
@@ -785,7 +797,7 @@
     },
     {
       "file": "electron/ipc/discord.js",
-      "sha256": "64fcde11b6cb64b596d697fe82465ff9c070811112478ba1f2fe0c05be7074aa"
+      "sha256": "9c5ba70a85f3638db59b66f95fba46933e8497c92ad1c1786e301f78395f68aa"
     },
     {
       "file": "electron/ipc/downloader.js",
@@ -801,7 +813,7 @@
     },
     {
       "file": "electron/ipc/lastfm.js",
-      "sha256": "d89c9295bd6aa8f421f36768bae1bcac8adf43908e39ffb26bb26d1584e09b38"
+      "sha256": "282cb2ed8f1e2f3a527e1a37bd8450a99c4f6ba9e2398f19c6f1a639a24fa36c"
     },
     {
       "file": "electron/ipc/libraryKeys.js",
@@ -809,7 +821,7 @@
     },
     {
       "file": "electron/ipc/listenbrainz.js",
-      "sha256": "c792e5d0cc19373c01c9767ef61829957a30e1e9321d39f29b7276fd3566b2d8"
+      "sha256": "1acecc10dee6fd39b92000880ea336cf1d762074a8dc96cd22894ae9466278f7"
     },
     {
       "file": "electron/ipc/lyrics.js",
@@ -829,7 +841,7 @@
     },
     {
       "file": "electron/ipc/online.js",
-      "sha256": "9f6647bd51b55b3d78b072fdd2127a05bf40667399ae064a2944bb89b6413890"
+      "sha256": "5cccf4b81d1604d58b7211f73c777b8c55d4d08b99527ad2074b80d5d04c9cba"
     },
     {
       "file": "electron/ipc/player.js",
@@ -861,7 +873,7 @@
     },
     {
       "file": "electron/ipc/scanner.js",
-      "sha256": "b94a48874e7ef0890ddf83929357f1f8fb9b2af117b8109eb90678d0a8a0f026"
+      "sha256": "529a935c2f630cd034b3b4bd7b0a9943cba23c46560a154fed007bff43bb4e1f"
     },
     {
       "file": "electron/ipc/scannerMetadata.js",
@@ -917,7 +929,7 @@
     },
     {
       "file": "electron/lastfmScrobbler.js",
-      "sha256": "65f203630cba0b06a05b56bcb69a1dceed58c2b1c046d6464ae2a3f2e771ae93"
+      "sha256": "b13aa8336abbc117c080bc4c76b2f6f83903f770161493f943deadb31c796fd4"
     },
     {
       "file": "electron/libraryDevicePreference.js",
@@ -985,7 +997,7 @@
     },
     {
       "file": "electron/listenbrainz.js",
-      "sha256": "2bd94cc2045a6b04cccc6e44db263af4af87f943da5de2c07aa25f073da1b08b"
+      "sha256": "abddf05e421ae127851432be38d123cf8563e9d46f19a5af9ac62e562f1fd23f"
     },
     {
       "file": "electron/lyrics/analysis.js",
@@ -1097,7 +1109,7 @@
     },
     {
       "file": "electron/main.js",
-      "sha256": "6a6f920b18db28a6910753c2f287f5e4d4fbc0d75cbdc80696459ecb8e9ebbae"
+      "sha256": "d66b24f7a2235ac7b8c35859ae28eebc428831d5dfbf90f8a143df4113e4f7b4"
     },
     {
       "file": "electron/menuBar/artwork.js",
@@ -1341,7 +1353,7 @@
     },
     {
       "file": "electron/online/youtube.js",
-      "sha256": "88eb3a7fe5b16539c29f8a52c1a3a0338b95b39692dbc643246845f42b4c688a"
+      "sha256": "4010a78e267ddad9a5748bfdfa3f5a45dfb1981908e4b3d4cea8a7ced3cf97de"
     },
     {
       "file": "electron/online/youtubeBrowser.js",
@@ -1361,7 +1373,7 @@
     },
     {
       "file": "electron/online/youtubeSession.js",
-      "sha256": "b2e0047ad9ed25835106b2151c9b1a1a6304bc3263b4d51ee7b05bc9751926ad"
+      "sha256": "5e4145bcb79be1e912e4b0f6a09b2074778b7770288da3084947ae8b81b61f08"
     },
     {
       "file": "electron/online/youtubeWebView2Login.js",
@@ -1373,7 +1385,7 @@
     },
     {
       "file": "electron/packagedSandbox.js",
-      "sha256": "b4518b4b4b7c323e415e0ad7fe687a87ff4fd0bbf74bffc714ebe010527ec80c"
+      "sha256": "36a0f68d49196e2be8eac6716349531d139bbca050a3ecda5f571c7bb35ea9b7"
     },
     {
       "file": "electron/phoneCopyFilenames.js",
@@ -1425,7 +1437,7 @@
     },
     {
       "file": "electron/preload.js",
-      "sha256": "a75feb330292ea0bf25210a7bbf1a806feb196f1094c0b2d8b87608012286507"
+      "sha256": "bc001a960180d1ceb0c1adb062ad3c0f86bb971690e58f1795a2ba4b02f0cded"
     },
     {
       "file": "electron/quality/atmos.js",
@@ -1493,7 +1505,7 @@
     },
     {
       "file": "electron/security/secrets.js",
-      "sha256": "a73e4dab556739d7935ad91ac616238fbbacebd808e20e89dc35ae27bd9e1106"
+      "sha256": "7b9040785883133d7dfafecc7588e7096381856552aff1d0eb4657fe65b1cd89"
     },
     {
       "file": "electron/shutdown.cjs",
@@ -2061,7 +2073,7 @@
     },
     {
       "file": "scripts/discord-presence.test.mjs",
-      "sha256": "1adb4daf7aa661ceb572941d754bd2a26e7667e942c3bfa771d5d5a789dde63b"
+      "sha256": "f6a8882b5333e1040d5dbf639c2ed89e224b034940c1c98ba3168c51b8d7ed6a"
     },
     {
       "file": "scripts/discovery-catalogue.test.mjs",
@@ -2292,12 +2304,16 @@
       "sha256": "e91adbc67ca49c2468b307702e647ad9ea6d481811f4c92b85a2524521af5895"
     },
     {
+      "file": "scripts/integration-retry.test.mjs",
+      "sha256": "0894ab62cb7d82c66bb07774fbee5cc009dcb3bf48cc39ba02e2fe2e62c83f0c"
+    },
+    {
       "file": "scripts/interaction-haptics.test.mjs",
       "sha256": "f601e3aff6cd9d81ea55a6f6ab8e97b81f74f91dce13d36f5740d7cd3a1aef3e"
     },
     {
       "file": "scripts/interface-regression-renderer.mjs",
-      "sha256": "6e91b86753eb08d12dbc6edf1890ebac604a12bf2e55d7d1f8026367bb635251"
+      "sha256": "f0c543ca3a371947fac70589e5c1fe88b97357d8bdce54629ca6fed7187b968c"
     },
     {
       "file": "scripts/interface-review.cjs",
@@ -2345,7 +2361,7 @@
     },
     {
       "file": "scripts/launch-isolated.cjs",
-      "sha256": "0ac47f4bc804f4b0bfb5f7e4ee1c4beb13bb1fe82ab74c5ed5f532648c9de9e3"
+      "sha256": "a93f20fa128f5eb9a4a51b8eb2ad0b59996d8c553f452a6f912f67cc3f8837e6"
     },
     {
       "file": "scripts/launch-moonflower.cjs",
@@ -2629,7 +2645,7 @@
     },
     {
       "file": "scripts/phase2-integration.cjs",
-      "sha256": "5f6102767b745651b7ac77137a7394150af165d42dabc830479786e61a30d409"
+      "sha256": "2f417c0488f8dbaa84b37815da552390da9dd955b053cd518605ade74fe5a1d3"
     },
     {
       "file": "scripts/phase2-renderer-test.mjs",
@@ -2869,7 +2885,7 @@
     },
     {
       "file": "scripts/security-final.test.mjs",
-      "sha256": "796ae781290d96bfe431ec5a64cfbd78a54411280d1f595cbfe5ddf052194de4"
+      "sha256": "13cf2aa1be93f87d5676388bb184948c91a9e69ca1f54715684b98fbe0d8a91d"
     },
     {
       "file": "scripts/shutdown.test.cjs",
@@ -2929,7 +2945,7 @@
     },
     {
       "file": "scripts/state-persistence.test.mjs",
-      "sha256": "9506548d4bc0d52d33ba7601a5e577b7fac70abcfdcc85a42ddd7f7284534471"
+      "sha256": "146de67de7dd86f96f2056cd6ceb6b23e2bdb1f4dd46697d59a2225ae6ba9b7f"
     },
     {
       "file": "scripts/storage-locations.test.mjs",
@@ -3093,7 +3109,7 @@
     },
     {
       "file": "scripts/youtube-session.test.mjs",
-      "sha256": "120bb8be80f6c7d045ad747dc9a1dedb3d7cd74766fb6738f3d3995d76f55a18"
+      "sha256": "7b687950a2e6ac874e8bd07c18e43769b3ec07cd44c448e684e98aaeb579b467"
     },
     {
       "file": "scripts/youtube-stream.test.mjs",
@@ -3149,7 +3165,7 @@
     },
     {
       "file": "server/routes/listenbrainz.js",
-      "sha256": "4fd17c8c5fa6d323437c0af5a6e83aea43d890f47ec091bf3cc6dc9ceb89b90a"
+      "sha256": "cf64ebc0f849d1856e56ea0f195e370afff698a10fed60b3daefb7da0ce0095a"
     },
     {
       "file": "server/routes/lyrics.js",
@@ -3205,7 +3221,7 @@
     },
     {
       "file": "src/App.jsx",
-      "sha256": "11914b1ec1e1e94c64a997c443e13794d05fb02978ca0f402d5f145c5fd6c487"
+      "sha256": "2fb8ba17ad6d012ebb70a349d1a6a0aca6d775d62e5689cfdc8897c8aacaa28c"
     },
     {
       "file": "src/RenderErrorBoundary.jsx",
@@ -3225,7 +3241,7 @@
     },
     {
       "file": "src/api.js",
-      "sha256": "463655cca8a755eb3a6a7be94546521333aff14a5e63b819f9cbbdba0c7e4233"
+      "sha256": "d89f53d74f606b4213ae8333c70f3e4521d6f43a66ba5a15a1e26e23801dd999"
     },
     {
       "file": "src/appTabs.js",
@@ -3721,7 +3737,7 @@
     },
     {
       "file": "src/components/ProviderConnections.jsx",
-      "sha256": "60be62f5458a764d189576c860e8873ba034f83416dab03b5f3e3be0a5f0bebb"
+      "sha256": "8844e9a0542cc3436d31a84bd6fb2f9056624b84b8ae34d211ecd78855fe61ed"
     },
     {
       "file": "src/components/QualityImage.jsx",
@@ -3777,7 +3793,7 @@
     },
     {
       "file": "src/components/ScrobblerSignIn.jsx",
-      "sha256": "4a15da2b447b76a5877ef4c2532c3ecf490cc96b6a7af821faec45ff18d4337e"
+      "sha256": "1c2a6dddcd60a3e2261e19de8d729103dfac9b1856435ab9e6415dd387b8be6b"
     },
     {
       "file": "src/components/SearchArtistPortrait.jsx",
@@ -3909,7 +3925,7 @@
     },
     {
       "file": "src/discord.js",
-      "sha256": "ac8c5803be5bf6acb2273b32a324f637043d14296a7f9c5f68cdd052bfd44155"
+      "sha256": "77160437768712dc1d04c2b3171c0b6ea60f46b6a39c02112280666057d4d75a"
     },
     {
       "file": "src/discoveryArtists.js",
@@ -4169,7 +4185,7 @@
     },
     {
       "file": "src/pages/Library.jsx",
-      "sha256": "35c5c16c71c9d05e4ccc16f678fe9c893aefc387ec08da4ecfd6ea43ea6cd5c6"
+      "sha256": "0dd618eed649e29acaa16e9fb427c3142559bf00d72a14dea71c8fe1ef9eeb01"
     },
     {
       "file": "src/pages/LyricStudio.css",
@@ -4213,7 +4229,7 @@
     },
     {
       "file": "src/pages/Settings.jsx",
-      "sha256": "2f19a803d78b1c68c80f98d003de69f26a76800dba170b1972c1804b4cbc4fe5"
+      "sha256": "42dab7b1e043148aa816191fed1adf42c74e2c6b3fca2add8f77c0f1a624bb75"
     },
     {
       "file": "src/pages/SpotifyPlaylist.jsx",
@@ -4421,7 +4437,7 @@
     },
     {
       "file": "src/statePersistence.mjs",
-      "sha256": "ccc762011d35a4a04237cfbe78724cca7771bf45a8b24c67eefdc8cdc47678eb"
+      "sha256": "f632239d62de3eeb6765aa5779fe8626ec80b61f27b12790c9e9a4d5cb2a28f9"
     },
     {
       "file": "src/store/downloads.js",

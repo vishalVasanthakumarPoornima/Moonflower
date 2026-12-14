@@ -18,7 +18,7 @@ const now = 1800000000000
 test('listening payload has real progress, source cover, and both buttons', () => {
   const activity = buildActivity({ ...song, position_ms: 30000, source_ref: 'yt:abcdefghijk', artwork_url: 'https://covers.example/album.jpg' }, true, { now })
   assert.equal(activity.type, 2)
-  assert.equal(activity.status_display_type, 1)
+  assert.equal(activity.status_display_type, 0)
   assert.equal(activity.details, 'Song')
   assert.equal(activity.state, 'Artist')
   assert.deepEqual(activity.timestamps, { start: now - 30000, end: now + 210000 })
@@ -44,7 +44,7 @@ test('local files get a search button, never a file URL or private addon media l
   for (const source_url of ['file:///music/private.flac', 'https://localhost/secret', 'https://addon.example/audio?token=secret']) {
     const activity = buildActivity({ ...song, source_url, artwork_url: 'file:///cover.png' }, true, { now })
     assert.equal(activity.buttons[0].label, 'Search on YouTube')
-    assert.equal(activity.assets.large_image, 'lokal_music')
+    assert.equal(activity.assets.large_image, require('../electron/discord/activity').fallbackArtwork())
     assert.equal(JSON.stringify(activity).includes('secret'), false)
     assert.equal(JSON.stringify(activity).includes('file:'), false)
   }
@@ -103,7 +103,7 @@ test('publisher never attributes the previous audio position to a newly selected
   assert.equal(sent.duration_ms, 240000)
 })
 
-function service({ rpc, fetchImpl } = {}) {
+function service({ rpc, fetchImpl, db, powerMonitor } = {}) {
   const filename = require.resolve('../electron/ipc/discord.js')
   const localRequire = createRequire(filename)
   const context = vm.createContext({
@@ -113,7 +113,7 @@ function service({ rpc, fetchImpl } = {}) {
   })
   vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename })
   const handlers = new Map()
-  context.module.exports.registerDiscordHandlers({ handle: (name, handler) => handlers.set(name, handler) })
+  context.module.exports.registerDiscordHandlers({ handle: (name, handler) => handlers.set(name, handler) }, { db, powerMonitor })
   return (name, ...args) => handlers.get(`discord:${name}`)(null, ...args)
 }
 
@@ -201,7 +201,7 @@ test('real discord-rpc client sends Listening and buttons over the IPC transport
   })
   await new Promise(resolve => server.listen(path.join(dir, 'discord-ipc-0'), resolve))
   const call = service()
-  assert.equal(await call('connect', '1473597925581131919'), true)
+  assert.equal(await call('connect', '123'), true)
   await call('setActivity', { ...song, source_ref: 'yt:abcdefghijk', position: 30 }, true)
   const frame = frames.find(item => item.args?.activity)
   assert.equal(frame.cmd, 'SET_ACTIVITY')
@@ -309,4 +309,41 @@ test('generated fallback art retries after five minutes and catalogue art keeps 
   at += 300000
   await request()
   assert.equal(calls, 2)
+})
+
+test('Discord restores the saved ID, retries a missing client, and stays off after disconnect', async () => {
+  const prefs = new Map([['discord_auto_connect', '1'], ['discord_client_id', '345']])
+  const db = {
+    prepare: sql => sql.startsWith('SELECT')
+      ? { all: () => [...prefs].map(([key, value]) => ({ key, value })) }
+      : { run: (key, value) => prefs.set(key, value) },
+    transaction: work => work,
+  }
+  const clients = []
+  class Client extends EventEmitter {
+    async login(id) {
+      clients.push(this)
+      assert.equal(id.clientId, '345')
+      if (clients.length === 1) throw new Error('Discord offline')
+      this.user = {}
+    }
+    async destroy() {}
+    async clearActivity() {}
+  }
+  const powerMonitor = new EventEmitter()
+  const call = service({ rpc: { Client }, db, powerMonitor })
+  await flush()
+  assert.equal(call('status').reconnecting, true)
+  powerMonitor.emit('resume')
+  await flush()
+  assert.equal(call('status').connected, true)
+  clients.at(-1).emit('disconnected')
+  await flush()
+  assert.equal(clients.length, 3)
+  await call('disconnect')
+  assert.equal(prefs.get('discord_auto_connect'), '0')
+  service({ rpc: { Client }, db, powerMonitor })
+  powerMonitor.emit('resume')
+  await flush()
+  assert.equal(clients.length, 3)
 })

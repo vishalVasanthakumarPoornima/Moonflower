@@ -11,8 +11,7 @@
 const API = 'https://api.listenbrainz.org/1'
 const QUEUE_LIMIT = 5000
 const BATCH = 100
-const QUEUE_RETRY_INTERVAL_MS = 60 * 1000
-const FLUSH_SOON_MS = 30 * 1000
+const { createIntegrationRetry } = require('./integrationRetry')
 
 let clientVersion = ''
 try { clientVersion = require('../package.json').version || '' } catch {}
@@ -20,7 +19,7 @@ try { clientVersion = require('../package.json').version || '' } catch {}
 /** ListenBrainz token, username and on/off switch from the settings table. */
 function settingsOf(db) {
   const get = (key) => {
-    try { return db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value || '' } catch { return '' }
+    return db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value || ''
   }
   return {
     token: get('listenbrainz_token').trim(),
@@ -59,7 +58,7 @@ async function validateToken(token) {
   const t = String(token || '').trim()
   if (!t) return { valid: false, error: 'Paste your ListenBrainz user token first.' }
   const r = await call('/validate-token', { token: t })
-  if (r.status === 0) return { valid: false, error: `Couldn't reach ListenBrainz (${r.error}).` }
+  if (!r.ok && ![401, 403].includes(r.status)) return { valid: false, error: 'ListenBrainz is temporarily unavailable. Try again shortly.' }
   if (r.json?.valid) return { valid: true, username: r.json.user_name || '' }
   return { valid: false, error: 'ListenBrainz says this token is not valid. Copy it again from listenbrainz.org/settings.' }
 }
@@ -124,36 +123,29 @@ function queuedCount(db, account) {
 }
 
 let flushing = null
-let queueRetryTimer = null
-let queueRetryDb = null
-let flushSoonTimer = null
+let queueRetryDb
+let connection = 'saved'
+let revision = 0
+const retry = createIntegrationRetry(async () => {
+  try {
+    const db = queueRetryDb
+    const s = settingsOf(db)
+    if (!s.enabled || !s.token || connection === 'reauthorize') return false
+    if (!queuedCount(db, accountOf(s))) return false
+    await flushQueue(db, s.token)
+    return connection === 'unavailable'
+  } catch { return true }
+}, { initial: 15000 })
 
-/** Flush the active account's queue now, if there is anything to send. */
-function flushActive(db) {
-  const s = settingsOf(db)
-  if (s.enabled && s.token && queuedCount(db, accountOf(s))) return flushQueue(db, s.token).catch(() => 0)
-  return Promise.resolve(0)
+function resumeQueue(db, immediate = true) {
+  queueRetryDb = db
+  return immediate ? retry.run() : retry.start()
 }
 
-/** Try the queue again shortly (after a listen was queued), once. */
-function scheduleFlush(db) {
-  if (flushSoonTimer) return
-  flushSoonTimer = setTimeout(() => {
-    flushSoonTimer = null
-    try { flushActive(db) } catch {}
-  }, FLUSH_SOON_MS)
-  flushSoonTimer.unref?.()
-}
-
-/** Keep retrying queued listens while the app/server is running. */
-function startQueueRetry(db) {
-  if (db) queueRetryDb = db
-  if (queueRetryTimer || !queueRetryDb) return
-
-  queueRetryTimer = setInterval(() => {
-    try { flushActive(queueRetryDb) } catch {}
-  }, QUEUE_RETRY_INTERVAL_MS)
-  queueRetryTimer.unref?.()
+function updateConnection(epoch, response) {
+  if (epoch !== revision) return
+  connection = [401, 403].includes(response.status) ? 'reauthorize'
+    : response.ok || response.status === 400 ? 'saved' : 'unavailable'
 }
 
 /**
@@ -164,6 +156,7 @@ function flushQueue(db, token) {
   if (flushing) return flushing
   flushing = (async () => {
     ensureQueue(db)
+    const epoch = revision
     const account = accountOf(settingsOf(db))
     let sent = 0
     for (;;) {
@@ -179,6 +172,7 @@ function flushQueue(db, token) {
       const good = parsed.filter(p => p.listen)
       if (!good.length) continue
       const r = await call('/submit-listens', { token, method: 'POST', body: { listen_type: 'import', payload: good.map(p => p.listen) }, timeoutMs: 20000 })
+      updateConnection(epoch, r)
       if (r.ok) {
         remove(good.map(p => p.id))
         sent += good.length
@@ -194,6 +188,7 @@ function flushQueue(db, token) {
         const now = settingsOf(db)
         if (!now.enabled || !now.token || now.token !== token || accountOf(now) !== account) { stopped = true; break }
         const one = await call('/submit-listens', { token, method: 'POST', body: { listen_type: 'import', payload: [p.listen] } })
+        updateConnection(epoch, one)
         if (one.ok) { remove([p.id]); sent++; continue }
         if (one.status === 400) { remove([p.id]); continue } // never accepted as it is
         stopped = true // any other failure: keep this one and the rest for later
@@ -210,32 +205,45 @@ function flushQueue(db, token) {
 
 /** Check a token and, if valid, save it and switch ListenBrainz on. */
 async function connect(db, token) {
+  const epoch = ++revision
   const result = await validateToken(token)
+  if (epoch !== revision) return { error: 'ListenBrainz connection changed.' }
   if (!result.valid) return { error: result.error }
   // Listens queued for other accounts stay (the queue is bounded): they are
   // sent when their own account is connected again, never with this one.
-  setSetting(db, 'listenbrainz_token', String(token).trim())
-  setSetting(db, 'listenbrainz_username', result.username)
-  setSetting(db, 'listenbrainz_enabled', '1')
-  startQueueRetry(db)
-  flushActive(db)
+  const save = () => {
+    setSetting(db, 'listenbrainz_token', String(token).trim())
+    setSetting(db, 'listenbrainz_username', result.username)
+    setSetting(db, 'listenbrainz_enabled', '1')
+  }
+  if (db.transaction) db.transaction(save)()
+  else save()
+  connection = 'saved'
+  resumeQueue(db)
   return { ok: true, username: result.username }
 }
 
 /** Forget the token and drop any queued listens. */
 function disconnect(db) {
-  setSetting(db, 'listenbrainz_token', '')
-  setSetting(db, 'listenbrainz_username', '')
-  setSetting(db, 'listenbrainz_enabled', '0')
-  try { ensureQueue(db); db.prepare('DELETE FROM listenbrainz_queue').run() } catch {}
+  revision++
+  retry.stop()
+  connection = 'saved'
+  const remove = () => {
+    setSetting(db, 'listenbrainz_token', '')
+    setSetting(db, 'listenbrainz_username', '')
+    setSetting(db, 'listenbrainz_enabled', '0')
+    ensureQueue(db)
+    db.prepare('DELETE FROM listenbrainz_queue').run()
+  }
+  if (db.transaction) db.transaction(remove)()
+  else remove()
   return { ok: true }
 }
 
 /** Connection state for Settings: connected, username, on/off, queued count. */
 function status(db) {
-  startQueueRetry(db)
   const s = settingsOf(db)
-  return { connected: !!s.token, username: s.username, enabled: s.enabled, queued: queuedCount(db, accountOf(s)) }
+  return { state: connection, connected: !!s.token, username: s.username, enabled: s.enabled, queued: queuedCount(db, accountOf(s)) }
 }
 
 /** Send a "playing now" listen. */
@@ -243,23 +251,29 @@ async function nowPlaying(db, track) {
   const s = settingsOf(db)
   if (!s.enabled || !s.token) return { skipped: true, reason: 'ListenBrainz is off' }
   if (!track?.artist || !track?.title) return { skipped: true, reason: 'No artist or title' }
+  if (connection === 'reauthorize') return { permanent: true, error: 'ListenBrainz rejected the token (reconnect in Settings).' }
+  const epoch = revision
   const r = await call('/submit-listens', { token: s.token, method: 'POST', body: { listen_type: 'playing_now', payload: [listenOf(track)] } })
+  updateConnection(epoch, r)
   if (r.ok) return { ok: true }
-  if (r.status === 401) return { error: 'ListenBrainz rejected the token (reconnect in Settings).' }
+  if ([401, 403].includes(r.status)) return { error: 'ListenBrainz rejected the token (reconnect in Settings).' }
   return { error: r.error || r.json?.error || `ListenBrainz answered ${r.status}` }
 }
 
 /** Submit a finished listen; queued if ListenBrainz can't take it right now. */
 async function submitListen(db, track, listenedAt) {
-  startQueueRetry(db)
   const s = settingsOf(db)
   if (!s.enabled || !s.token) return { skipped: true, reason: 'ListenBrainz is off' }
   if (!track?.artist || !track?.title) return { skipped: true, reason: 'No artist or title' }
   const listen = listenOf(track, listenedAt || Date.now() / 1000)
+  if (connection === 'reauthorize') return { permanent: true, error: 'ListenBrainz rejected the token (reconnect in Settings).' }
+  const epoch = revision
   const r = await call('/submit-listens', { token: s.token, method: 'POST', body: { listen_type: 'single', payload: [listen] } })
+  updateConnection(epoch, r)
+  if (epoch !== revision || !settingsOf(db).enabled) return { skipped: true }
   if (r.ok) {
     // Online again: send anything that was waiting (this account's only).
-    flushActive(db)
+    resumeQueue(db)
     return { ok: true }
   }
   // Permanent: sending it again won't help (the player must not retry it).
@@ -268,8 +282,8 @@ async function submitListen(db, track, listenedAt) {
   // Offline, timed out, rate limited or a server error: keep it for later,
   // for this account, and try the queue again shortly.
   enqueue(db, listen, accountOf(s))
-  scheduleFlush(db)
+  resumeQueue(db, false)
   return { queued: true, reason: r.error || `ListenBrainz answered ${r.status}` }
 }
 
-module.exports = { connect, disconnect, status, nowPlaying, submitListen, flushQueue, startQueueRetry, validateToken, listenOf, settingsOf }
+module.exports = { connect, disconnect, status, nowPlaying, submitListen, flushQueue, resumeQueue, validateToken, listenOf, settingsOf }

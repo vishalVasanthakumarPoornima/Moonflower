@@ -1924,14 +1924,7 @@ export default function App() {
       // localStorage/the hardcoded default said, even after saving a
       // different mode from another install or profile.
       hydrateExclusiveSidePanels(s?.exclusive_side_panels !== '0')
-      if (api.isElectron && s?.discord_auto_connect === '1') {
-        const clientId = s?.discord_use_default_app_id === '0'
-          ? s?.discord_client_id
-          : '1473597925581131919'
-        if (clientId) {
-          api.discordConnect(clientId).catch(() => {})
-        }
-      }
+
     })
   }, [])
 

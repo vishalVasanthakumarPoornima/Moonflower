@@ -1860,12 +1860,25 @@ function registerScannerHandlers(ipcMain) {
   ipcMain.handle('scanner:getRandomTrack', () => getDB().prepare("SELECT * FROM tracks WHERE file_path NOT LIKE 'ghost://%' ORDER BY RANDOM() LIMIT 1").get())
   ipcMain.handle('db:clearTracks', () => { const db = getDB(); db.prepare('DELETE FROM artist_track_links').run(); db.prepare('DELETE FROM playlist_tracks').run(); db.prepare('DELETE FROM user_likes').run(); db.prepare('DELETE FROM play_history').run(); try { db.prepare('DELETE FROM listening_events').run() } catch {}; db.prepare('DELETE FROM lyrics_cache').run(); db.prepare('DELETE FROM lyrics_translations').run(); db.prepare('DELETE FROM tracks').run(); db.prepare('DELETE FROM artists').run() })
   ipcMain.handle('db:clearLyrics', () => { const db = getDB(); db.prepare('DELETE FROM lyrics_cache').run(); db.prepare('DELETE FROM lyrics_translations').run() })
-  ipcMain.handle('settings:get', () => { const rows = getDB().prepare('SELECT key, value FROM settings').all(); return Object.fromEntries(rows.map(r => [r.key, SECRET_SETTING_KEYS.has(r.key) && r.value ? SECRET_SETTING_PLACEHOLDER : r.value])) })
+  ipcMain.handle('settings:get', () => Object.fromEntries(getDB().maskedSettings(SECRET_SETTING_PLACEHOLDER).map(r => [r.key, r.value])))
   ipcMain.handle('settings:save', (_, s) => {
-    const stmt = getDB().prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
-    for (const [k, v] of Object.entries(s)) { if (k === 'cache_root' || k === 'download_root' || k === 'phone_download_root') continue; if (SECRET_SETTING_KEYS.has(k) && String(v) === SECRET_SETTING_PLACEHOLDER) continue; stmt.run(k, String(v)) }
-    // Write, or remove, the file made from a pasted YouTube cookie.
-    require('./ytCookies').syncPastedCookie(Object.fromEntries(getDB().prepare('SELECT key, value FROM settings').all().map(r => [r.key, r.value])))
+    const db = getDB()
+    const { isSecretKey } = require('../security/secrets')
+    const stmt = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
+    db.transaction(() => {
+      for (const [key, value] of Object.entries(s)) {
+        if (['cache_root', 'download_root', 'phone_download_root'].includes(key)) continue
+        if (isSecretKey(key) && String(value) === SECRET_SETTING_PLACEHOLDER) continue
+        stmt.run(key, String(value))
+      }
+      if (s.lastfm_session_key === '' && db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'lastfm_queue'").get()) {
+        db.prepare('DELETE FROM lastfm_queue').run()
+      }
+    })()
+    if (Object.keys(s).some(key => ['yt_cookies', 'yt_cookie_browser', 'yt_cookie_header', 'yt_cookie_file'].includes(key))) {
+      const rows = db.prepare("SELECT key, value FROM settings WHERE key IN ('yt_cookies', 'yt_cookie_browser', 'yt_cookie_header', 'yt_cookie_file')").all()
+      require('./ytCookies').syncPastedCookie(Object.fromEntries(rows.map(r => [r.key, r.value])))
+    }
   })
   ipcMain.handle('settings:getKeepCommaArtists', () => { try { const db = getDB(); const setting = db.prepare("SELECT value FROM settings WHERE key = 'keep_comma_artists'").get(); return setting?.value ? JSON.parse(setting.value) : [] } catch { return [] } })
   ipcMain.handle('settings:setKeepCommaArtists', (_, artists) => getDB().prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('keep_comma_artists', ?)").run(JSON.stringify(artists)))

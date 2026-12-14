@@ -75,9 +75,6 @@ export function LastfmSignInModal({ open, onClose, settings = {}, onConnected })
     const key = form.key.trim()
     const secret = form.secret.trim()
     const username = form.username.trim()
-    const saved = await Promise.resolve(api.saveSettings({ lastfm_api_key: key, lastfm_api_secret: secret, lastfm_username: username, lastfm_enabled: '1' })).catch(e => ({ error: e.message }))
-    if (saved?.error) { setStatus({ message: saved.error, error: true }); return }
-    onConnected?.({ lastfm_api_key: key, lastfm_api_secret: secret, lastfm_username: username, lastfm_enabled: '1' })
     setStatus({ message: t('Waiting for Last.fm…'), busy: true })
 
     let done = false
@@ -88,10 +85,12 @@ export function LastfmSignInModal({ open, onClose, settings = {}, onConnected })
       stop()
       setStatus({ message: t('Connecting…'), busy: true })
       const result = await Promise.resolve(api.lastfmConnect(key, secret, token)).catch(e => ({ error: e.message }))
-      if (!result?.sessionKey) { setStatus({ message: t(result?.error || 'Last.fm refused the authorization.'), error: true }); return }
-      const patch = { lastfm_auth_token: token, lastfm_session_key: result.sessionKey, lastfm_username: result.username || username }
-      const stored = await Promise.resolve(api.saveSettings(patch)).catch(e => ({ error: e.message }))
-      if (stored?.error) { setStatus({ message: stored.error, error: true }); return }
+      if (api.isElectron ? !result?.success : !result?.sessionKey) { setStatus({ message: t(result?.error || 'Last.fm refused the authorization.'), error: true }); return }
+      const patch = { lastfm_api_key: key, lastfm_api_secret: '••••••••', lastfm_session_key: '••••••••', lastfm_username: result.username || username, lastfm_enabled: '1' }
+      if (!api.isElectron) {
+        const stored = await Promise.resolve(api.saveSettings({ ...patch, lastfm_api_secret: secret, lastfm_session_key: result.sessionKey })).catch(e => ({ error: e.message }))
+        if (stored?.error) { setStatus({ message: stored.error, error: true }); return }
+      }
       onConnected?.(patch)
       setStatus(null)
       onClose?.()

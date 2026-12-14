@@ -160,7 +160,10 @@ function registerOnlineHandlers(ipcMain) {
   // The fast YouTube engine sets itself up a few seconds after launch, so the
   // first song doesn't wait for it.
   setTimeout(() => { try { if (!require('../freePolicy').active() && streamOptions().fast) require('../online/youtubeFast').warm() } catch {} }, 5000).unref?.()
-  accountSession ||= require('../online/youtubeSession').createYouTubeSession({ getSettings: settings, saveSettings: values => {
+  const accountSettings = (includeCookies = false) => Object.fromEntries(getDB().prepare(
+    "SELECT key, value FROM settings WHERE key GLOB 'yt_account_*' OR (? AND key = 'yt_session_cookies')"
+  ).all(Number(includeCookies)).map(row => [row.key, row.value]))
+  accountSession ||= require('../online/youtubeSession').createYouTubeSession({ getSettings: accountSettings, saveSettings: values => {
     const stmt = getDB().prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
     getDB().transaction(() => { for (const [key, value] of Object.entries(values)) stmt.run(key, String(value)) })()
   } })
@@ -210,15 +213,62 @@ function registerOnlineHandlers(ipcMain) {
       return result.changes > 0
     } catch { return false }
   })
-  ipcMain.handle('online:signIn', (event, options) => accountSession.signIn({ mode: options?.mode || 'embedded', onProgress: status => { if (!event.sender.isDestroyed()) event.sender.send('online:signInStatus', status) } }))
+  const { createIntegrationRetry } = require('../integrationRetry')
+  let accountStatus = { state: 'saved' }
+  let accountEpoch = 0
+  const verify = createIntegrationRetry(async () => {
+    const epoch = accountEpoch
+    let result
+    try {
+      if (accountSettings().yt_account_session !== '1') return false
+      result = await accountRequest(auth => youtube.verifyAccount(auth))
+    } catch {
+      result = { state: 'unavailable', error: 'YouTube Music session is temporarily unavailable. Moonflower will retry.' }
+    }
+    if (epoch !== accountEpoch) return false
+    accountStatus = result
+    return result.state === 'unavailable'
+  }, { initial: 15000 })
+  setTimeout(verify.run, 5000).unref?.()
+  require('electron').powerMonitor?.on('resume', () => {
+    if (accountStatus.state !== 'reauthorize') verify.run()
+  })
+  ipcMain.handle('online:accountStatus', () => accountStatus)
+  ipcMain.handle('online:signIn', async (event, options) => {
+    const result = await accountSession.signIn({ mode: options?.mode || 'embedded', onProgress: status => { if (!event.sender.isDestroyed()) event.sender.send('online:signInStatus', status) } })
+    if (result.authenticated) {
+      accountEpoch++
+      verify.stop()
+      accountStatus = { state: 'connected' }
+    }
+    return result
+  })
   ipcMain.handle('online:cancelSignIn', () => accountSession.cancelSignIn())
-  ipcMain.handle('online:disconnect', () => accountSession.disconnect())
+  ipcMain.handle('online:disconnect', async () => {
+    accountEpoch++
+    verify.stop()
+    accountStatus = { state: 'saved' }
+    return accountSession.disconnect()
+  })
   ipcMain.handle('online:catalogue', (_, options) => {
     const viaYouTube = () => accountRequest(({ cookies, fetchImpl }) => youtube.fetchCatalogue(options, cookies, fetchImpl))
     // Releases carry their exact date when Deezer has the artist.
     return (options?.type === 'releases' ? require('../online/releaseDates').releaseCatalogue(options, viaYouTube) : viaYouTube()).catch(e => ({ error: e.message }))
   })
-  ipcMain.handle('online:account', (_, force = false) => accountRequest(auth => youtube.fetchAccountData({ ...auth, force: !!force })).catch(e => ({ error: e.message, authenticated: false })))
+  ipcMain.handle('online:account', async (_, force = false) => {
+    const epoch = ++accountEpoch
+    verify.stop()
+    const result = await accountRequest(auth => youtube.fetchAccountData({ ...auth, force: !!force })).catch(() => ({ error: 'YouTube Music is temporarily unavailable.', authenticated: false, state: 'unavailable' }))
+    if (epoch === accountEpoch) {
+      if (result.authenticated) { accountStatus = { state: 'connected' }; verify.stop() }
+      else if (result.state) {
+        accountStatus = { state: result.state, error: result.error }
+        if (result.state === 'unavailable') verify.run()
+        else verify.stop()
+      }
+    }
+    return result
+  })
   ipcMain.handle('online:accountPlaylist', (_, playlistId) => accountRequest(({ cookies, fetchImpl }) => youtube.fetchAccountPlaylist(playlistId, cookies, fetchImpl)).catch(e => ({ error: e.message })))
   const { createSpotifyPlaylistCache } = require('./spotifyPlaylistCache')
   const youtubePlaylistDisk = createSpotifyPlaylistCache(require('path').join(

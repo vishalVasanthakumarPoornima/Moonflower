@@ -188,7 +188,7 @@ async function updateNowPlaying(artist, track, album, duration, apiKey, apiSecre
 }
 
 function storedLastfmSettings() {
-  const rows = getDB().prepare('SELECT key, value FROM settings').all()
+  const rows = getDB().prepare("SELECT key, value FROM settings WHERE key GLOB 'lastfm_*'").all()
   return Object.fromEntries(rows.map(row => [row.key, row.value]))
 }
 
@@ -280,13 +280,12 @@ async function syncLovedTracks(userId = 'guest', startPage = 1) {
 }
 
 function registerLastFmHandlers(ipcMain) {
-  console.log("!!! LAST.FM IPC LOADING !!!")
   
   
   ipcMain.handle('lastfm:getSettings', () => {
     const db = getDB()
     const settings = Object.fromEntries(
-      db.prepare('SELECT key, value FROM settings').all().map(r => [r.key, r.value])
+      db.maskedSettings('••••••••').map(r => [r.key, r.value])
     )
     return {
       apiKey: settings.lastfm_api_key || '',
@@ -323,6 +322,7 @@ function registerLastFmHandlers(ipcMain) {
   })
   
   
+  let loginAttempt = 0
   ipcMain.handle('lastfm:connect', async (_, apiKey, maskedOrSecret, token) => {
   // Settings shows the saved secret masked: the mask means "the saved one".
   let apiSecret = maskedOrSecret
@@ -339,9 +339,11 @@ function registerLastFmHandlers(ipcMain) {
   }
 
   try {
-    const params = {
-      token: token
-    }
+    const attempt = ++loginAttempt
+    const db = getDB()
+    const readSession = () => db.prepare("SELECT value FROM settings WHERE key = 'lastfm_session_key'").get()?.value || ''
+    const previousSession = readSession()
+    const params = { token }
 
     const response = await lastfmCall(
       'auth.getSession',
@@ -351,11 +353,21 @@ function registerLastFmHandlers(ipcMain) {
     )
 
     if (response.session?.key) {
-      return {
-        success: true,
-        sessionKey: response.session.key,
-        username: response.session.name
-      }
+      if (attempt !== loginAttempt || readSession() !== previousSession) return { error: 'Last.fm connection changed. Authorize again to connect.' }
+      const write = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
+      db.transaction(() => {
+        const previous = db.prepare("SELECT value FROM settings WHERE key = 'lastfm_username'").get()?.value
+        if (previous && previous.toLowerCase() !== response.session.name.toLowerCase()) {
+          db.exec('CREATE TABLE IF NOT EXISTS lastfm_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, scrobble TEXT NOT NULL, queued_at INTEGER NOT NULL)')
+          db.prepare('DELETE FROM lastfm_queue').run()
+        }
+        for (const [key, value] of Object.entries({
+          lastfm_api_key: apiKey, lastfm_api_secret: apiSecret, lastfm_session_key: response.session.key,
+          lastfm_username: response.session.name, lastfm_enabled: '1', lastfm_auth_token: '',
+        })) write.run(key, value)
+      })()
+      scrobbler.resumeQueue(db)
+      return { success: true, username: response.session.name }
     }
 
     return { error: response.message || 'Failed to get session' }
@@ -410,8 +422,10 @@ function registerLastFmHandlers(ipcMain) {
   ipcMain.handle('lastfm:setLoved', (_, artist, track, loved) => setLovedTrack(artist, track, loved).catch(e => ({ error: e.message })))
   ipcMain.handle('lastfm:syncLikes', (_, userId, page) => syncLovedTracks(userId, page).catch(e => ({ error: e.message })))
 
-  // Scrobbles queued while offline: try once shortly after start-up.
-  setTimeout(() => { try { scrobbler.flushQueue(getDB()).catch(() => {}) } catch {} }, 20000)
+  ipcMain.handle('lastfm:connectionState', () => ({ state: scrobbler.connectionState() }))
+  const resume = () => scrobbler.resumeQueue(getDB())
+  setTimeout(resume, 2000).unref?.()
+  require('electron').powerMonitor?.on('resume', resume)
 }
 
 module.exports = { registerLastFmHandlers, getPrimaryLastfmArtist, syncLovedTracks, fetchSimilar, fetchDiscovery }

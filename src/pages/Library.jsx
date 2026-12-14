@@ -55,7 +55,7 @@ export default function Library() {
   const [format, setFormat] = useCachedState('library:format', '')
   const problemsOnly = source === 'errors'
   const [view, setView] = useCachedState('library:view', 'list')
-  const [libraryMode, setLibraryMode] = useCachedState('library:mode', 'simple')
+  const [libraryMode, setLibraryMode] = useCachedState('library:browseMode', 'advanced')
   const [folderPath, setFolderPath] = useCachedState('library:folderPath', '')
   const [folderSearch, setFolderSearch] = useState('')
   const [simpleSearch, setSimpleSearch] = useCachedState('library:simpleSearch', '')

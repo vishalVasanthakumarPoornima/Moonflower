@@ -11,7 +11,24 @@ const artworkCache = new Map()
 const artworkPending = new Map()
 
 let keepCommaArtistsCache = null
-const DEFAULT_DISCORD_CLIENT_ID = '1473597925581131919'
+const { applicationId, legacyApplicationId } = require('../discord/identity.json')
+const { createIntegrationRetry } = require('../integrationRetry')
+let desiredId = ''
+const retry = createIntegrationRetry(async () => {
+  const id = desiredId
+  if (!id || rpcClient?.user) return false
+  return !await tryConnect(id) && desiredId === id
+})
+
+function configuredId(settings) {
+  const id = settings.discord_use_default_app_id === '0' || !applicationId ? settings.discord_client_id : applicationId
+  return validId(id)
+}
+
+function validId(value) {
+  const id = typeof value === 'string' ? value.trim() : ''
+  return /^\d{1,20}$/.test(id || '') && id !== legacyApplicationId ? id : ''
+}
 
 function getFirstArtist(artistString) {
   if (!artistString) return null
@@ -56,7 +73,7 @@ function artworkKey(track) {
 
 async function fetchArtwork(track) {
   const artist = getFirstArtist(track.album_artist || track.artist)
-  if (!artist) return 'lokal_music'
+  if (!artist) return fallbackArtwork()
   // Album identity can still resolve when a song is unavailable in a catalog.
   if (track.album) {
     const [album] = await resolveArtwork([{ type: 'album', title: track.album, artist }])
@@ -69,7 +86,13 @@ async function fetchArtwork(track) {
 
 async function closeClient(client) {
   if (!client) return
-  try { await client.clearActivity() } catch {}
+  let timer
+  try {
+    await Promise.race([
+      client.clearActivity(),
+      new Promise(resolve => { timer = setTimeout(resolve, 750) }),
+    ])
+  } catch {} finally { clearTimeout(timer) }
   try { await client.destroy() } catch {}
 }
 
@@ -86,11 +109,15 @@ async function tryConnect(clientId) {
     const DiscordRPC = require('discord-rpc')
     client = new DiscordRPC.Client({ transport: 'ipc' })
     rpcClient = client
-    client.on('disconnected', () => { if (rpcClient === client) rpcClient = null })
-    client.on('error', () => {
-      if (rpcClient === client) rpcClient = null
+    const lost = () => {
+      if (rpcClient !== client) return
+      rpcClient = null
       client.destroy().catch(() => {})
-    })
+      if (ready && desiredId === clientId) retry.run()
+    }
+    let ready = false
+    client.on('disconnected', lost)
+    client.on('error', lost)
     await Promise.race([
       client.login({ clientId }),
       new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('timeout')), 5000) }),
@@ -99,8 +126,9 @@ async function tryConnect(clientId) {
       await closeClient(client)
       return false
     }
+    ready = true
     if (latestPlayback) {
-      await publishActivity()
+      publishActivity()
       requestArtwork(latestPlayback.track)
     }
     return true
@@ -135,8 +163,9 @@ async function publishActivity() {
     // The installed discord-rpc helper omits type/status_display_type. Send
     // the documented activity fields directly to get Discord's listening card.
     await client.request('SET_ACTIVITY', { pid: process.pid, activity })
-  } catch (error) {
-    console.error('Discord RPC Error:', error)
+  } catch {
+    // The transport emits a disconnect on socket loss. Protocol errors
+    // on an individual activity must not tear down a healthy connection.
   }
 }
 
@@ -159,7 +188,7 @@ function requestArtwork(track) {
   if (!track || artworkUrl(track)) return
   const key = artworkKey(track)
   const cached = artworkCache.get(key)
-  const ttl = (cached?.image === 'lokal_music' || cached?.image === fallbackArtwork(track)) ? 300000 : 86400000
+  const ttl = cached?.image === fallbackArtwork(track) ? 300000 : 86400000
   if ((cached && Date.now() - cached.at < ttl) || artworkPending.has(key)) return
   const lookup = fetchArtwork(track).then(async artwork => {
     if (artworkCache.size >= 200) artworkCache.delete(artworkCache.keys().next().value)
@@ -167,32 +196,42 @@ function requestArtwork(track) {
     // Publish current playback, never the track/pause state captured before
     // the lookup. A slow result cannot restore a skipped or cleared song.
     if (latestPlayback?.track && artworkKey(latestPlayback.track) === key) await publishActivity()
-  }).finally(() => artworkPending.delete(key))
+  }).catch(() => {}).finally(() => artworkPending.delete(key))
   artworkPending.set(key, lookup)
 }
 
-function registerDiscordHandlers(ipcMain) {
-  const { getDB } = require('./db')
+function registerDiscordHandlers(ipcMain, { db, powerMonitor } = {}) {
+  const getSettings = () => db ? Object.fromEntries(db.prepare(
+    "SELECT key, value FROM settings WHERE key IN ('discord_client_id', 'discord_use_default_app_id', 'discord_auto_connect')"
+  ).all().map(row => [row.key, row.value])) : {}
+  const save = values => {
+    if (!db) return
+    const write = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
+    db.transaction(() => { for (const [key, value] of Object.entries(values)) write.run(key, value) })()
+  }
+  const settings = getSettings()
+  if (settings.discord_auto_connect === '1') {
+    desiredId = configuredId(settings)
+    if (desiredId) retry.run()
+  }
+  powerMonitor?.on('resume', () => { if (desiredId && !rpcClient?.user) retry.run() })
 
   ipcMain.handle('discord:connect', async (_, clientId) => {
-    const id = clientId || (() => {
-      try {
-        return getDB().prepare("SELECT value FROM settings WHERE key = 'discord_client_id'").get()?.value
-      } catch {
-        return null
-      }
-    })()
-    return tryConnect(id || DEFAULT_DISCORD_CLIENT_ID)
+    const id = validId(clientId) || configuredId(getSettings())
+    if (!id) return false
+    save({ discord_client_id: id, discord_auto_connect: '1' })
+    retry.stop()
+    desiredId = id
+    if (rpcClient && rpcClient.clientId !== id) await disconnectRpc()
+    await retry.run()
+    return desiredId === id && !!rpcClient?.user
   })
-
-  ipcMain.handle('discord:setActivity', async (_, track, isPlaying) => {
-    return setActivity(track, isPlaying)
-  })
-
-  // Connected once Discord accepted the login (the client knows its user).
-  ipcMain.handle('discord:status', () => ({ connected: !!rpcClient?.user }))
-
+  ipcMain.handle('discord:setActivity', (_, track, isPlaying) => setActivity(track, isPlaying))
+  ipcMain.handle('discord:status', () => ({ connected: !!rpcClient?.user, reconnecting: !!desiredId && !rpcClient?.user }))
   ipcMain.handle('discord:disconnect', async () => {
+    save({ discord_auto_connect: '0' })
+    desiredId = ''
+    retry.stop()
     await disconnectRpc()
     return true
   })
@@ -228,6 +267,8 @@ process.on('unhandledRejection', async (err) => {
  * whether or not Discord answered.
  */
 function disconnectForQuit(timeoutMs = 1000) {
+  desiredId = ''
+  retry.stop()
   if (!rpcClient) return
   let timer
   return Promise.race([disconnectRpc().catch(() => {}), new Promise(resolve => { timer = setTimeout(resolve, timeoutMs) })])

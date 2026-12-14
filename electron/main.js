@@ -626,12 +626,13 @@ app.whenReady().then(async () => {
   for (const fn of [
     registerScannerHandlers, registerPlayerHandlers, registerDownloaderHandlers,
     registerExtraDownloaderHandlers, registerPlaylistArchiveHandlers, registerLyricsHandlers, registerUserHandlers,
-    registerDiscordHandlers, registerExtraHandlers, registerV4Handlers, registerLastFmHandlers, registerListenBrainzHandlers,
+    registerExtraHandlers, registerV4Handlers, registerLastFmHandlers, registerListenBrainzHandlers,
     registerToolsHandlers, registerPlaylistHandlers, registerMixesHandlers, registerPluginHandlers, registerRecapHandlers,
     registerQualityHandlers, registerLibraryKeysHandlers, registerRadioHandlers
   ]) {
     try { fn(ipcMain) } catch (e) { console.error(fn.name + ':', e.message) }
   }
+  try { registerDiscordHandlers(ipcMain, { db: getDB(), powerMonitor: require('electron').powerMonitor }) } catch (e) { console.error('registerDiscordHandlers:', e.message) }
   try { registerNetworkLibraryHandlers(ipcMain) }
   catch (e) { console.error('registerNetworkLibraryHandlers:', e.message) }
   require('./openMusic').register(ipcMain,app)

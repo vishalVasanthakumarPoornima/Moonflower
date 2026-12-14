@@ -27,6 +27,14 @@ module.exports = ({ app, root, mediaKeys }) => {
   app.once('browser-window-created', (_event, win) => {
     win.webContents.once('did-finish-load', async () => {
       try {
+        if (mode === 'library-default') {
+          await win.webContents.executeJavaScript("import('/scripts/interface-regression-renderer.mjs').then(m => m.checkLibraryDefault({ captureOnly: true }))")
+          fs.writeFileSync(path.join(root, 'logs/library-default.png'), (await win.webContents.capturePage()).toPNG())
+          evidence.results = await win.webContents.executeJavaScript("import('/scripts/interface-regression-renderer.mjs').then(m => m.checkLibraryDefault())")
+          evidence.ok = true
+          finish()
+          return
+        }
         if(mode.startsWith('interface')){evidence.review=await require('./interface-review.cjs')({win,root,mode});evidence.ok=true;finish();return}
         if(mode==='eclipse-activation'){
           const run=script=>win.webContents.executeJavaScript(script,true)

@@ -538,10 +538,10 @@ async function accountRequest(endpoint, body, cookieHeader, fetchImpl = fetch, c
       body: JSON.stringify({ context: { client: { ...CLIENT, ...config.INNERTUBE_CONTEXT?.client, hl: CLIENT.hl, clientVersion: config.INNERTUBE_CLIENT_VERSION || CLIENT.clientVersion, ...(config.VISITOR_DATA ? { visitorData: config.VISITOR_DATA } : {}) }, user: { ...(config.DELEGATED_SESSION_ID ? { onBehalfOfUser: config.DELEGATED_SESSION_ID } : {}) } }, ...body }),
       signal: controller.signal,
     })
-    if (!res.ok) throw new Error(`YouTube Music account request failed (${res.status}).`)
+    if (!res.ok) throw Object.assign(new Error(`YouTube Music account request failed (${res.status}).`), { status: res.status })
     const json = await res.json()
     if (!anonymous && isLoggedOutResponse(json)) {
-      throw new Error('YouTube Music rejected the saved session. Sign in again in Integrations.')
+      throw Object.assign(new Error('YouTube Music rejected the saved session. Sign in again in Integrations.'), { status: 401 })
     }
     return json
   } finally {
@@ -565,6 +565,24 @@ function isLoggedOutResponse(json) {
   return login.length > 0 && !login.some(param => String(param.value) === '1') && login.some(param => String(param.value) === '0')
 }
 
+async function verifyAccount({ cookies, fetchImpl = fetch } = {}) {
+  if (!accountHeaders(cookies || '')) return { state: 'reauthorize', error: 'YouTube Music sign-in has expired.' }
+  try {
+    const config = await musicContext(cookies, fetchImpl)
+    const data = await accountBrowse('FEmusic_liked_playlists', cookies, fetchImpl, config)
+    if (hasAuthenticatedContext(data)) return { state: 'connected' }
+  } catch (error) {
+    if (error.status === 401) return { state: 'reauthorize', error: 'YouTube Music rejected the saved session.' }
+  }
+  return { state: 'unavailable', error: 'YouTube Music is temporarily unavailable. Moonflower will retry.' }
+}
+
+function hasAuthenticatedContext(data) {
+  const context = data?.responseContext
+  return context?.mainAppWebResponseContext?.loggedOut === false ||
+    (context?.serviceTrackingParams || []).some(service => (service.params || []).some(param => param.key === 'logged_in' && String(param.value) === '1'))
+}
+
 /** Authenticated YouTube Music account surfaces backed by the internal login. */
 async function fetchAccountData({ cookies, fetchImpl = fetch, limit = 100, force = false } = {}) {
   const cookieHeader = String(cookies || '')
@@ -585,9 +603,12 @@ async function fetchAccountData({ cookies, fetchImpl = fetch, limit = 100, force
   const home = homeResult.status === 'fulfilled' ? parseAccountTracks(homeResult.value, limit) : []
   const results = [likedResult, playlistsResult, homeResult, historyResult]
   const errors = results.filter(result => result.status === 'rejected')
-  const authenticated = results.some(result => result.status === 'fulfilled' && (result.value?.responseContext?.mainAppWebResponseContext?.loggedOut === false || (result.value?.responseContext?.serviceTrackingParams || []).some(service => (service.params || []).some(param => param.key === 'logged_in' && String(param.value) === '1'))))
+  const authenticated = results.some(result => result.status === 'fulfilled' && hasAuthenticatedContext(result.value))
   if (!authenticated) {
-    return { error: errors[0]?.reason?.message || 'YouTube Music did not confirm an authenticated account. Sign in again in Integrations.', authenticated: false }
+    const rejected = errors.length === results.length && errors.every(result => result.reason?.status === 401)
+    return rejected
+      ? { error: 'YouTube Music rejected the saved session. Sign in again in Integrations.', authenticated: false, state: 'reauthorize' }
+      : { error: 'YouTube Music did not confirm an authenticated account. Try again shortly.', authenticated: false, state: 'unavailable' }
   }
   const homePages = homeResult.status === 'fulfilled' ? await browsePages('FEmusic_home', homeResult.value, cookieHeader, fetchImpl, config, {
     types: ['sectionListRenderer', 'sectionListContinuation', 'appendContinuationItemsAction', 'reloadContinuationItemsCommand'],
@@ -1239,7 +1260,7 @@ function videoIdFromUrl(url) {
 
 module.exports = {
   searchSongs, innertubeSearch, spellCheck, parseSearch, parseItem, parseDuration,
-  fetchAccountData, fetchLibraryPlaylists, fetchAccountPlaylist, fetchMusicPlaylistInfo, fetchMusicPlaylist, parseMusicPlaylistMetadata, youtubeMusicPlaylistId, setAccountLiked, fetchCatalogue, parseArtistPage,
+  verifyAccount, fetchAccountData, fetchLibraryPlaylists, fetchAccountPlaylist, fetchMusicPlaylistInfo, fetchMusicPlaylist, parseMusicPlaylistMetadata, youtubeMusicPlaylistId, setAccountLiked, fetchCatalogue, parseArtistPage,
   fetchRadio, parseAccountTracks, parseAccountMixes, parseAccountHomeCategories, youtubeHomeCategory, clearAccountCache, accountHeaders, normalizeAccountCookies, parseMusicConfig, isLoggedOutResponse,
   resolveStream, fetchStream, streamError, videoIdFromUrl, fastFailure,
 }
