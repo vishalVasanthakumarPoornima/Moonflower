@@ -139,7 +139,10 @@ module.exports = async ({win, root, mode}) => {
     await navigate('Eclipse')
     const find=()=>require('electron').BrowserWindow.getAllWindows().find(w=>w!==win&&w.webContents.getURL().includes('/eclipse/index.html'))
     const until=async(fn,label)=>{for(let i=0;i<160;i++){if(await fn())return;await sleep(50)}throw Error(label)}
-    await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
+    const desktopToggle = '[aria-label="Use as desktop background"]'
+    const startButton = '.eclipse-preferences [data-eclipse-entry]'
+    await run(`if (document.querySelector('${desktopToggle}').checked) document.querySelector('${desktopToggle}').click()`)
+    await run(`document.querySelector('${startButton}').click()`)
     await until(()=>find()?.isFullScreen(),'explicit Eclipse start opens fullscreen')
     const previousPreset = await run(`document.querySelector('[aria-label="Eclipse preset"]').value`)
     const nextPreset = previousPreset === 'fusion' ? 'orbit' : 'fusion'
@@ -159,7 +162,9 @@ module.exports = async ({win, root, mode}) => {
     await run(`document.querySelector('.eclipse-preferences [data-eclipse-entry]').click()`)
     await until(()=>find()?.isVisible(),'explicit desktop start opens window')
     if(find().isFullScreen())throw Error('Desktop became fullscreen')
-    await run(`document.querySelector('[data-main-navigation] [aria-label="Exit Eclipse"]').click()`)
+    const sidebarExit = '[data-main-navigation] [data-eclipse-entry][aria-pressed="true"]'
+    await until(() => run(`!!document.querySelector('${sidebarExit}')`), 'sidebar reflects active Eclipse')
+    await run(`document.querySelector('${sidebarExit}').click()`)
     await until(()=>!find(),'sidebar stops desktop Eclipse')
     await run(`document.querySelector('[aria-label="Use as desktop background"]').click()`)
     for(const termination of ['renderer-crash','destroy']){

@@ -42,7 +42,20 @@ module.exports=async function(main,root){
  await visualExec(window,"const seek=document.getElementById('seek');seek.value=2.1;seek.dispatchEvent(new Event('change'))",true);await until(async()=>(await sample(window)).lyrics.includes('starlight chorus'),'seek synchronizes line')
  await visualExec(window,"document.getElementById('next').click()",true);await until(async()=>(await sample(window)).track!==first.track,'next changes track');await until(async()=>(await sample(window)).lyrics.includes('Orbit B'),'no stale lyrics after next')
  check((await exec('window.__moonflowerQA.eclipseSnapshot()')).queue.join()===before.queue.join(),'queue preserved')
- for(const preset of ['orbit','theater','fusion']){await visualExec(window,`document.getElementById('preset').value=${JSON.stringify(preset)};document.getElementById('preset').dispatchEvent(new Event('change'))`,true);await sleep(400);check((await sample(window)).preset===preset,'switch '+preset);if(window.isFullScreen()){window.setFullScreen(false);await until(()=>!window.isFullScreen(),'exit native fullscreen for sizing')}for(const [width,height]of [[1100,750],[1500,900]]){window.setMinimumSize(width,height);window.setBounds({x:30,y:30,width,height});window.show();await until(async()=>visualExec(window,`innerWidth===${width}&&innerHeight===${height}`),'requested resolution '+width+'x'+height);await sleep(400);const file=`eclipse-${preset}-${width}.png`;await capture(window,file);result.captures.push(file);check(await visualExec(window,'document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight'),'no overflow '+preset+width)}}
+ // Native fullscreen exit closes the scene. Capture the live window at its
+ // display's actual size, while the main-window review covers resized layouts.
+ for (const preset of ['orbit', 'theater', 'fusion']) {
+  await visualExec(window, `document.getElementById('preset').value=${JSON.stringify(preset)};document.getElementById('preset').dispatchEvent(new Event('change'))`, true)
+  await until(async () => (await sample(window)).preset === preset, 'switch ' + preset)
+  const { width, height, fits } = await visualExec(window, `({
+   width: innerWidth, height: innerHeight,
+   fits: document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight
+  })`)
+  check(window.isFullScreen() && fits, 'native fullscreen layout fits for ' + preset)
+  const file = `eclipse-${preset}-${width}x${height}.png`
+  await capture(window, file)
+  result.captures.push(file)
+ }
  await visualExec(window,"document.getElementById('preset').value='fusion';document.getElementById('preset').dispatchEvent(new Event('change'))",true)
  await until(async()=>JSON.parse(await exec("localStorage.getItem('moonflower-eclipse')")).preset==='fusion','live preset persisted')
  const wordId=await exec("window.__moonflowerQA.eclipseFixture('words')");await until(async()=> (await sample(window)).track===wordId && visualExec(window,"document.getElementById('lyric-status').textContent==='WORD TIMING' && !!document.querySelector('.word.active')"),'accurate word highlighting');result.checks.push('real imported ELRC highlights words');await visualExec(window,"document.getElementById('play').click()",true);await until(async()=>!(await sample(window)).playing,'pause on timed word');await sleep(250);await capture(window,'eclipse-words.png');result.captures.push('eclipse-words.png');check(await visualExec(window,"!!document.querySelector('.word.active')"),'timed word remains highlighted when paused');await visualExec(window,"document.getElementById('play').click()",true)

@@ -1485,7 +1485,7 @@
     },
     {
       "file": "electron/reviewEclipse.js",
-      "sha256": "d2e1d5270ff8ca5d8047827df5e865ed1fe296edf68fa08a325a9020b04bcc3b"
+      "sha256": "ef790caddc06c19c0e5a48917cef607a2b432d68001f3ee0cadcaf35a034edd4"
     },
     {
       "file": "electron/reviewEclipseActivation.js",
@@ -2317,7 +2317,7 @@
     },
     {
       "file": "scripts/interface-review.cjs",
-      "sha256": "4e13b6470330ea3cf2def161ba55ccfe7e0a25dd24a54451834b8c72931467cc"
+      "sha256": "485711687b7a27cd1fe11ae74249a755f9f201e3ee7cd17d1af7baa9d630d33b"
     },
     {
       "file": "scripts/isolated-media-keys.cjs",
