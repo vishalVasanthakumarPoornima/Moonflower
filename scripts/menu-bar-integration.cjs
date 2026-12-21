@@ -110,7 +110,7 @@ module.exports = async ({ main, root, controller }) => {
     fs.writeFileSync(path.join(root, 'logs/phase2-menubar-light.png'), (await popup.webContents.capturePage()).toPNG())
     await mainJS('store.getState().setIsPlaying(false); store.setState({currentTrack:null,progress:0,duration:0})')
     await until(async () => (await snapshot()).track === null, 'empty player')
-    check(await js(`document.getElementById('play').disabled && document.getElementById('seek').disabled && document.getElementById('title').textContent === 'Nothing playing'`), 'Empty controls')
+    await until(() => js(`document.getElementById('play').disabled && document.getElementById('seek').disabled && document.getElementById('title').textContent === 'Nothing playing'`), 'empty controls rendered')
     await mainJS(`const list = store.getState().queue; store.getState().playQueue(list)`)
     await until(() => mainJS('return store.getState().isPlaying'), 'play before disabling')
     await main.webContents.executeJavaScript('window.electron.setMenuBarEnabled(false)', true)

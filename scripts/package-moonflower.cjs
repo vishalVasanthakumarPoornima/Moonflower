@@ -12,6 +12,13 @@ else{run(process.execPath,['scripts/prepare-native.js']);run(process.execPath,['
 // Strip Mach-O addons only; cross-platform prebuilds are left byte-for-byte intact.
 function stripAddons(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,e.name);if(e.isDirectory())stripAddons(file);else if(e.isFile()&&e.name.endsWith('.node')&&/Mach-O/.test(execFileSync('/usr/bin/file',[file],{encoding:'utf8'})))run('/usr/bin/strip',['-S',file])}}
 if(!refreshNotices)stripAddons(path.join(app,'Contents/Resources/app.asar.unpacked'))
+if (!refreshNotices && fs.existsSync(path.join(root, '.git'))) {
+ const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+ if (!git(['status', '--porcelain'])) {
+  const info = { version: pkg.version, sourceRevision: git(['rev-parse', 'HEAD']) }
+  fs.writeFileSync(path.join(app, 'Contents/Resources/Moonflower-build.json'), JSON.stringify(info, null, 2) + '\n')
+ }
+}
 if(refreshNotices&&hash(asarFile)!==priorAsar)throw Error('Notice refresh changed application code')
 if(refreshNotices)console.log('Application ASAR preserved:',priorAsar)
 run('/usr/bin/codesign',['--force','--deep','--sign','-','--identifier','app.moonflower.player',app]);run('/usr/bin/codesign',['--verify','--deep','--strict',app])

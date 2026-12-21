@@ -1,5 +1,5 @@
 {
-  "version": "14.4.3",
+  "version": "14.4.4",
   "history": "Independent reviewed export; private development history intentionally excluded",
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
@@ -9,7 +9,7 @@
     },
     {
       "file": ".gitignore",
-      "sha256": "23b49501b21d56671a9a61b0a678d46b88cb40a037e8d61017c4400b29c62d3b"
+      "sha256": "546c95cdadc68151d9e3d8aef7b5c3fc6c1aec80b5366319696b362770ca583a"
     },
     {
       "file": ".nvmrc",
@@ -25,7 +25,7 @@
     },
     {
       "file": "INSTALL.md",
-      "sha256": "4ce39a8733d2a77f2032cf7b63f6f3cf0bfdeed39bd55ce8c1aebe9f7a2f31f5"
+      "sha256": "9169fdce2ffad9e88681263ed26d1128db35efd90a0903bf89f55d34ef5b185f"
     },
     {
       "file": "LICENSE",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "763bfb83fc30ee5282e1408ed0cd40ac9b4f276ea58bccc87e7e5c5689965e13"
+      "sha256": "4c50744e3dabfcabfeb821263778968aa60a26bfa1d7e447028873bd9c19737e"
     },
     {
       "file": "SECURITY.md",
@@ -1385,7 +1385,7 @@
     },
     {
       "file": "electron/packagedSandbox.js",
-      "sha256": "36a0f68d49196e2be8eac6716349531d139bbca050a3ecda5f571c7bb35ea9b7"
+      "sha256": "85849aa5e8dc8486d11dcc9ce32437b07565286c410c6ae827f44d3429dec022"
     },
     {
       "file": "electron/phoneCopyFilenames.js",
@@ -1485,7 +1485,7 @@
     },
     {
       "file": "electron/reviewEclipse.js",
-      "sha256": "28686d1c2ff2a0d117371b592f6e48a5383f37bf98a217fe5fc60f9ac0ce1100"
+      "sha256": "d2e1d5270ff8ca5d8047827df5e865ed1fe296edf68fa08a325a9020b04bcc3b"
     },
     {
       "file": "electron/reviewEclipseActivation.js",
@@ -1593,11 +1593,11 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "0004fff1cc469bd148144cd3695bd1bfa2b9dcc74223b2c234417686042f4b30"
+      "sha256": "9e53545365a1e2fb62ac98f5549b9dfa1c346d13828cb09fc157781d229161ca"
     },
     {
       "file": "package.json",
-      "sha256": "3ad09f6d3f02ae68a11e6fd1ff11e2e3671dbf78e7476666c18d72c7388a611c"
+      "sha256": "fb96b26a877adb7ce9514b7f152426f630e434d6b34801099796565a369991fe"
     },
     {
       "file": "postcss.config.mjs",
@@ -2313,7 +2313,7 @@
     },
     {
       "file": "scripts/interface-regression-renderer.mjs",
-      "sha256": "f0c543ca3a371947fac70589e5c1fe88b97357d8bdce54629ca6fed7187b968c"
+      "sha256": "f794ea4f2061e2182b3c79f7629f9819e9a0eb2d41097f4313d93afebd452ee5"
     },
     {
       "file": "scripts/interface-review.cjs",
@@ -2473,7 +2473,7 @@
     },
     {
       "file": "scripts/menu-bar-integration.cjs",
-      "sha256": "dd3c5e1fb2f1c68b31818325fd5b87cb310e7a5df57ed14fec59abd0b4247344"
+      "sha256": "8345e336a84fe799695025d79aba984d92ec7c91d63c8279dfe24dabe006fbfa"
     },
     {
       "file": "scripts/menu-bar-presentation.test.mjs",
@@ -2629,7 +2629,7 @@
     },
     {
       "file": "scripts/package-moonflower.cjs",
-      "sha256": "a68c85aa5117fe6812411ba86d114275c425288054f2fe99a17c273a1d5fd640"
+      "sha256": "18c07f205f9ee415571667515fa05a026d6003e69c49c39e4d163c45b8ea81cf"
     },
     {
       "file": "scripts/paired-lyrics-export.test.mjs",
@@ -2945,7 +2945,7 @@
     },
     {
       "file": "scripts/state-persistence.test.mjs",
-      "sha256": "146de67de7dd86f96f2056cd6ceb6b23e2bdb1f4dd46697d59a2225ae6ba9b7f"
+      "sha256": "15e288e83678104cb756129f8c0cbfc6f6a45936b587ffd56393092676942254"
     },
     {
       "file": "scripts/storage-locations.test.mjs",
@@ -4185,7 +4185,7 @@
     },
     {
       "file": "src/pages/Library.jsx",
-      "sha256": "0dd618eed649e29acaa16e9fb427c3142559bf00d72a14dea71c8fe1ef9eeb01"
+      "sha256": "670410a61c538820b66ce723dc78d9f37915936a53bd91dcad40b5342bf6ef6d"
     },
     {
       "file": "src/pages/LyricStudio.css",
@@ -4309,7 +4309,7 @@
     },
     {
       "file": "src/qualityQA.js",
-      "sha256": "0f2d8bcd080386fd7a32c8a0b2491dedff0ac524bda1f5087e2ce5a4304e0039"
+      "sha256": "1d8df85dac573f571d5b0a61cd788d7c3229d72789ea9b841c0123fb7e329b70"
     },
     {
       "file": "src/queuePrefetch.js",
@@ -4437,7 +4437,7 @@
     },
     {
       "file": "src/statePersistence.mjs",
-      "sha256": "f632239d62de3eeb6765aa5779fe8626ec80b61f27b12790c9e9a4d5cb2a28f9"
+      "sha256": "07de43941ab18de49c0035018030d9fdf6649ab272cc372ca22a4b5a10cf2a6c"
     },
     {
       "file": "src/store/downloads.js",

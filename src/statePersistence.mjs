@@ -8,7 +8,7 @@ const MAX_RECORD_SIZE = 8192
 const VIEW_KEYS = new Set([
   'library:sort', 'library:source', 'library:genre',
   'library:quality', 'library:format', 'library:view',
-  'library:browseMode', 'library:folderPath', 'library:activeMusicRoot',
+  'library:folderPath', 'library:activeMusicRoot',
   'artists:sort', 'artists:followed', 'artists:mainOnly',
   'artists:density', 'sidebar:collapsed', 'sidebar:leftWidth',
   'sidebar:rightWidth', 'navigation:scrollPath', 'navigation:scrollTop',
@@ -20,7 +20,6 @@ const ENUM_VALUES = {
   'library:sort': ['added_at DESC', 'title ASC', 'artist ASC', 'play_count DESC', 'duration DESC'],
   'library:source': ['all', 'local', 'mobile', 'yt', 'sc', 'addon', 'soulseek', 'web', 'errors'],
   'library:view': ['list', 'grid'],
-  'library:browseMode': ['simple', 'advanced'],
   'library:quality': ['', 'hires', 'lossless', 'high', 'low', 'suspect'],
   'artists:sort': ['name', 'tracks'],
   'artists:followed': ['0', '1'],

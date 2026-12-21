@@ -10,6 +10,26 @@ async function until(fn,label,timeout=10000){const end=performance.now()+timeout
 let archiveId=null,scanPlaybackSnapshot=null
 const clickTitle=title=>{const b=document.querySelector(`[data-player-bar] button[title="${title}"]`);check(b,`${title} control`);b.click()}
 const navigate=async label=>{const a=[...document.querySelectorAll('[data-main-navigation] [data-nav-label]')].find(a=>a.dataset.navLabel===label);check(a,label+' workspace');a.click();await sleep(700)}
+export async function libraryNavigation() {
+ const foldersActive = () => document.querySelector('[aria-label="Browse all songs"][aria-pressed="true"]')
+ const openSongs = async () => {
+  foldersActive().click()
+  await until(() => document.querySelector('[aria-label="Search tracks"]'), 'manual Songs view')
+ }
+ await navigate('Library')
+ await until(foldersActive, 'Library opens in Browse folders')
+ await openSongs()
+ localStorage.setItem('lokal-state-persistence-enabled', '1')
+ localStorage.setItem('lokal-view-state-v1', JSON.stringify({ version: 1, values: {
+  'library:mode': 'simple', 'library:browseMode': 'simple',
+ } }))
+ await navigate('Albums')
+ await navigate('Library')
+ await until(foldersActive, 'Library reopens in folders with existing settings')
+ await openSongs()
+ await until(() => document.querySelector('[data-track-row]'), 'fixture tracks are visible')
+ return { found: true, foldersDefault: true, existingSettings: true, rows: true }
+}
 async function panels(page,results){for(const title of ['Queue','Lyrics']){usePlayerStore.setState({exclusiveSidePanels:true,showRightSidebar:false});clickTitle(title);await until(()=>document.querySelector('aside[aria-label="Now Playing"]'),title+' opens');await sleep(300);const panel=document.querySelector('aside[aria-label="Now Playing"]'),r=panel.getBoundingClientRect(),m=document.querySelector('.moon-workspace').getBoundingClientRect();check(r.height>200&&r.left>=m.right-2&&r.right<=innerWidth+2,`${page} ${title} visible`);check([...panel.querySelectorAll('[aria-pressed="true"]')].some(b=>b.textContent.trim()===title),title+' active tab');panel.querySelector('[aria-label="Close the side panel"]').click();await until(()=>!document.querySelector('aside[aria-label="Now Playing"]'),title+' closes');results.push({page,panel:title,ok:true})}}
 export async function run(){
  const store=usePlayerStore,old=store.getState(),queue=old.queue,track=old.currentTrack,results=[]

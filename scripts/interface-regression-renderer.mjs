@@ -21,12 +21,17 @@ export async function checkLibraryDefault({ captureOnly = false } = {}) {
   document.querySelector('[aria-label="Browse all songs"]').click()
   await until(() => document.querySelector('[aria-label="Search tracks"]'), 'Songs and song search remain accessible')
   await until(() => document.querySelector('[aria-label="Sort library"]:not(:disabled)'), 'song sorting remains accessible')
-  for (const label of ['Albums', 'Artists']) await navigate(label)
-  await navigate('Library')
-  await until(() => document.querySelector('[aria-label="Browse folders"][aria-pressed="false"]'), 'explicit Songs choice survives navigation')
   document.querySelector('[aria-label="Browse folders"]').click()
   await until(() => document.querySelector('[aria-label="Search folders and tracks"]'), 'can return to folder browsing')
-  return { foldersDefault: true, songs: true, albums: true, artists: true, search: true, sort: true }
+  document.querySelector('[aria-label="Browse all songs"]').click()
+  localStorage.setItem('lokal-state-persistence-enabled', '1')
+  localStorage.setItem('lokal-view-state-v1', JSON.stringify({ version: 1, values: {
+    'library:mode': 'simple', 'library:browseMode': 'simple',
+  } }))
+  for (const label of ['Albums', 'Artists']) await navigate(label)
+  await navigate('Library')
+  await until(() => document.querySelector('[aria-label="Browse all songs"][aria-pressed="true"]'), 'reopening Library starts in folders with existing settings')
+  return { foldersDefault: true, existingSettings: true, songs: true, albums: true, artists: true, search: true, sort: true }
 }
 
 export async function run({music,restart=false}){
