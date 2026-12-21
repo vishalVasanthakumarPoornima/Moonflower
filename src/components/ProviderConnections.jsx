@@ -4,7 +4,6 @@ import { AudioLines, CheckCircle2, Gamepad2, LogIn, Music2, RefreshCw } from 'lu
 import { YoutubeIcon } from './SourceIcon'
 import { api } from '../api'
 import { LastfmSignInModal, ListenBrainzSignInModal } from './ScrobblerSignIn'
-import { discordClientId } from '../discord'
 import { getYoutubeAccountStatus, subscribeYoutubeAccountStatus } from '../youtubeAccountStatus'
 
 function StatusDot({ connected }) {
@@ -99,11 +98,9 @@ export default function ProviderConnections({ compact = false, settingsOverride 
   }, [])
 
   const connectDiscord = async () => {
-    const id = discordClientId(settings)
-    if (!id) { setDiscord(d => ({ ...d, error: t('Enter the Application ID of a Discord app named Moonflower under Discord Rich Presence.') })); return }
     setDiscord(d => ({ ...d, busy: true, error: '' }))
     try {
-      await api.discordConnect(id)
+      await api.discordConnect()
       await refreshDiscord()
       changeSettings({ discord_auto_connect: '1' })
     } catch {

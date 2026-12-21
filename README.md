@@ -8,7 +8,7 @@ A free Apple Silicon music player with a celestial listening studio and real mus
 
 ## Download and install
 
-**Moonflower 14.4.4 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.4-beta.1/Moonflower-14.4.4-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.4-beta.1)
+**Moonflower 14.4.5 Beta 1** includes the Apple Silicon DMG, SHA-256 checksums, the Moonlit Glass visual pack, and the corresponding-source archive. [Download the ARM64 DMG](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/download/v14.4.5-beta.1/Moonflower-14.4.5-arm64.dmg) · [Release notes and assets](https://github.com/vishalVasanthakumarPoornima/Moonflower/releases/tag/v14.4.5-beta.1)
 
 Moonflower uses FFmpeg under LGPL 2.1 or later. The release supplies its corresponding source alongside libvips and other third-party sources. [Third-party licensing](THIRD_PARTY.md)
 

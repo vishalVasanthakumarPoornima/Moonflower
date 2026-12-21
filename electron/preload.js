@@ -419,7 +419,7 @@ contextBridge.exposeInMainWorld('electron', {
 
   
   discordSetActivity: (t, p) => invoke('discord:setActivity', t, p),
-  discordConnect: (id) => invoke('discord:connect', id),
+  discordConnect: () => invoke('discord:connect'),
   discordDisconnect: () => invoke('discord:disconnect'),
   discordStatus: () => invoke('discord:status'),
 

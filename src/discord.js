@@ -1,14 +1,3 @@
-import identity from '../electron/discord/identity.json' with { type: 'json' }
-
-export const DEFAULT_DISCORD_CLIENT_ID = identity.applicationId
-export const LEGACY_DISCORD_CLIENT_ID = identity.legacyApplicationId
-
-export function discordClientId(settings = {}) {
-  const custom = String(settings.discord_client_id || '').trim()
-  return (settings.discord_use_default_app_id === '0' || !DEFAULT_DISCORD_CLIENT_ID)
-    && custom !== LEGACY_DISCORD_CLIENT_ID ? custom : DEFAULT_DISCORD_CLIENT_ID
-}
-
 /** Publish playback changes immediately, with periodic drift correction. */
 export function createDiscordPublisher({ getState, send, now = Date.now }) {
   let previous = null

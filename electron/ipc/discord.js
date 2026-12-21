@@ -11,24 +11,13 @@ const artworkCache = new Map()
 const artworkPending = new Map()
 
 let keepCommaArtistsCache = null
-const { applicationId, legacyApplicationId } = require('../discord/identity.json')
+const { applicationId } = require('../discord/identity.json')
 const { createIntegrationRetry } = require('../integrationRetry')
-let desiredId = ''
+let connectionRequested = false
 const retry = createIntegrationRetry(async () => {
-  const id = desiredId
-  if (!id || rpcClient?.user) return false
-  return !await tryConnect(id) && desiredId === id
+  if (!connectionRequested || rpcClient?.user) return false
+  return !await tryConnect() && connectionRequested
 })
-
-function configuredId(settings) {
-  const id = settings.discord_use_default_app_id === '0' || !applicationId ? settings.discord_client_id : applicationId
-  return validId(id)
-}
-
-function validId(value) {
-  const id = typeof value === 'string' ? value.trim() : ''
-  return /^\d{1,20}$/.test(id || '') && id !== legacyApplicationId ? id : ''
-}
 
 function getFirstArtist(artistString) {
   if (!artistString) return null
@@ -96,8 +85,7 @@ async function closeClient(client) {
   try { await client.destroy() } catch {}
 }
 
-async function tryConnect(clientId) {
-  if (!clientId) return false
+async function tryConnect() {
   const generation = ++connectionGeneration
   const previous = rpcClient
   rpcClient = null
@@ -113,13 +101,13 @@ async function tryConnect(clientId) {
       if (rpcClient !== client) return
       rpcClient = null
       client.destroy().catch(() => {})
-      if (ready && desiredId === clientId) retry.run()
+      if (ready && connectionRequested) retry.run()
     }
     let ready = false
     client.on('disconnected', lost)
     client.on('error', lost)
     await Promise.race([
-      client.login({ clientId }),
+      client.login({ clientId: applicationId }),
       new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('timeout')), 5000) }),
     ])
     if (generation !== connectionGeneration || rpcClient !== client) {
@@ -201,36 +189,27 @@ function requestArtwork(track) {
 }
 
 function registerDiscordHandlers(ipcMain, { db, powerMonitor } = {}) {
-  const getSettings = () => db ? Object.fromEntries(db.prepare(
-    "SELECT key, value FROM settings WHERE key IN ('discord_client_id', 'discord_use_default_app_id', 'discord_auto_connect')"
-  ).all().map(row => [row.key, row.value])) : {}
-  const save = values => {
-    if (!db) return
-    const write = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
-    db.transaction(() => { for (const [key, value] of Object.entries(values)) write.run(key, value) })()
+  const preference = 'discord_auto_connect'
+  const save = value => db?.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(preference, value)
+  // Keep the existing consent and pause preference. Older saved app IDs and
+  // identity switches are ignored, including for users who selected a custom ID.
+  if (db?.prepare('SELECT value FROM settings WHERE key = ?').get(preference)?.value === '1') {
+    connectionRequested = true
+    retry.run()
   }
-  const settings = getSettings()
-  if (settings.discord_auto_connect === '1') {
-    desiredId = configuredId(settings)
-    if (desiredId) retry.run()
-  }
-  powerMonitor?.on('resume', () => { if (desiredId && !rpcClient?.user) retry.run() })
+  powerMonitor?.on('resume', () => { if (connectionRequested && !rpcClient?.user) retry.run() })
 
-  ipcMain.handle('discord:connect', async (_, clientId) => {
-    const id = validId(clientId) || configuredId(getSettings())
-    if (!id) return false
-    save({ discord_client_id: id, discord_auto_connect: '1' })
-    retry.stop()
-    desiredId = id
-    if (rpcClient && rpcClient.clientId !== id) await disconnectRpc()
+  ipcMain.handle('discord:connect', async () => {
+    save('1')
+    connectionRequested = true
     await retry.run()
-    return desiredId === id && !!rpcClient?.user
+    return connectionRequested && !!rpcClient?.user
   })
   ipcMain.handle('discord:setActivity', (_, track, isPlaying) => setActivity(track, isPlaying))
-  ipcMain.handle('discord:status', () => ({ connected: !!rpcClient?.user, reconnecting: !!desiredId && !rpcClient?.user }))
+  ipcMain.handle('discord:status', () => ({ connected: !!rpcClient?.user, reconnecting: connectionRequested && !rpcClient?.user }))
   ipcMain.handle('discord:disconnect', async () => {
-    save({ discord_auto_connect: '0' })
-    desiredId = ''
+    save('0')
+    connectionRequested = false
     retry.stop()
     await disconnectRpc()
     return true
@@ -267,7 +246,7 @@ process.on('unhandledRejection', async (err) => {
  * whether or not Discord answered.
  */
 function disconnectForQuit(timeoutMs = 1000) {
-  desiredId = ''
+  connectionRequested = false
   retry.stop()
   if (!rpcClient) return
   let timer

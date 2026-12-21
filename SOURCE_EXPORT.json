@@ -1,5 +1,5 @@
 {
-  "version": "14.4.4",
+  "version": "14.4.5",
   "history": "Independent reviewed export; private development history intentionally excluded",
   "upstream": "https://github.com/lokal-music/desktop",
   "files": [
@@ -25,7 +25,7 @@
     },
     {
       "file": "INSTALL.md",
-      "sha256": "9169fdce2ffad9e88681263ed26d1128db35efd90a0903bf89f55d34ef5b185f"
+      "sha256": "3237cfc8ede9a5c565f4d8e4a3e3da8f9f1c5d8940e164112e0c36d409e98f4a"
     },
     {
       "file": "LICENSE",
@@ -37,7 +37,7 @@
     },
     {
       "file": "README.md",
-      "sha256": "4c50744e3dabfcabfeb821263778968aa60a26bfa1d7e447028873bd9c19737e"
+      "sha256": "429a00c4651e291f053d8e098a74a775802a2724d547b1dc472af2d1029764b7"
     },
     {
       "file": "SECURITY.md",
@@ -73,7 +73,7 @@
     },
     {
       "file": "docs/DISCORD_RICH_PRESENCE.md",
-      "sha256": "5689f4e8bddd8b697d2cb03ed54f137b6dda2edae411a71e86e2d27c4424bc19"
+      "sha256": "8cb75d9c521a48365c45773bd3e98069c2cc9ed7ba684fe2cc221e1a248c0c07"
     },
     {
       "file": "docs/INTERFACE_REFINEMENT.md",
@@ -621,7 +621,7 @@
     },
     {
       "file": "electron/discord/identity.json",
-      "sha256": "9c91885c770f56d36530a4130e0102636616477bca81a7dfa1301f764cb0d287"
+      "sha256": "1eed5c4a6b356bbdb88a4f72af9db8dc9f5ef7528f2bdf7a52dc471221440ba2"
     },
     {
       "file": "electron/discoveryArtwork.js",
@@ -797,7 +797,7 @@
     },
     {
       "file": "electron/ipc/discord.js",
-      "sha256": "9c5ba70a85f3638db59b66f95fba46933e8497c92ad1c1786e301f78395f68aa"
+      "sha256": "9d096b58c7a7b15253c3c7e0418cca36f15344ee3a4b234c61c6ec20bd9f4e1c"
     },
     {
       "file": "electron/ipc/downloader.js",
@@ -1437,7 +1437,7 @@
     },
     {
       "file": "electron/preload.js",
-      "sha256": "bc001a960180d1ceb0c1adb062ad3c0f86bb971690e58f1795a2ba4b02f0cded"
+      "sha256": "cf288a155a5d3a783240cb71a8f720bf6f07faa1b89340e6e442202061576b00"
     },
     {
       "file": "electron/quality/atmos.js",
@@ -1593,11 +1593,11 @@
     },
     {
       "file": "package-lock.json",
-      "sha256": "9e53545365a1e2fb62ac98f5549b9dfa1c346d13828cb09fc157781d229161ca"
+      "sha256": "141041e55aec64b935219132c296bf9a5a5671ad5dc14077827609e0071fe803"
     },
     {
       "file": "package.json",
-      "sha256": "fb96b26a877adb7ce9514b7f152426f630e434d6b34801099796565a369991fe"
+      "sha256": "5169e910d44f95a9867fc964a719288306fae1fe57ae8db5fd53f39f09468f01"
     },
     {
       "file": "postcss.config.mjs",
@@ -2073,7 +2073,7 @@
     },
     {
       "file": "scripts/discord-presence.test.mjs",
-      "sha256": "f6a8882b5333e1040d5dbf639c2ed89e224b034940c1c98ba3168c51b8d7ed6a"
+      "sha256": "e70aa2e94ee9077cc6ad47f7ba51bb94584b9b5df3e7a1086cac49409bb5afdf"
     },
     {
       "file": "scripts/discovery-catalogue.test.mjs",
@@ -3241,7 +3241,7 @@
     },
     {
       "file": "src/api.js",
-      "sha256": "d89f53d74f606b4213ae8333c70f3e4521d6f43a66ba5a15a1e26e23801dd999"
+      "sha256": "2860054162e0b14383ba6060ed6a69e67283a3f35ace07b991b79b058ebd1c54"
     },
     {
       "file": "src/appTabs.js",
@@ -3737,7 +3737,7 @@
     },
     {
       "file": "src/components/ProviderConnections.jsx",
-      "sha256": "8844e9a0542cc3436d31a84bd6fb2f9056624b84b8ae34d211ecd78855fe61ed"
+      "sha256": "45a16c81921e60fffd9ff268df8baec8167d5cf2e05730f0465c2671a51dd587"
     },
     {
       "file": "src/components/QualityImage.jsx",
@@ -3925,7 +3925,7 @@
     },
     {
       "file": "src/discord.js",
-      "sha256": "77160437768712dc1d04c2b3171c0b6ea60f46b6a39c02112280666057d4d75a"
+      "sha256": "229392b5b31827b8ffd922b49d086bff899c45a71ab7d9b00502f959188954d8"
     },
     {
       "file": "src/discoveryArtists.js",
@@ -4229,7 +4229,7 @@
     },
     {
       "file": "src/pages/Settings.jsx",
-      "sha256": "42dab7b1e043148aa816191fed1adf42c74e2c6b3fca2add8f77c0f1a624bb75"
+      "sha256": "2bb239b396dacd1c89ce3dc0e39c75d1c374b9f3d5f18439e449e576d94cd38e"
     },
     {
       "file": "src/pages/SpotifyPlaylist.jsx",

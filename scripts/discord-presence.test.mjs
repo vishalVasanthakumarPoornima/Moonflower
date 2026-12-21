@@ -10,6 +10,7 @@ import { test } from 'node:test'
 import { createDiscordPublisher } from '../src/discord.js'
 
 const require = createRequire(import.meta.url)
+const { applicationId } = require('../electron/discord/identity.json')
 const { buildActivity } = require('../electron/discord/activity.js')
 const flush = () => new Promise(resolve => setImmediate(resolve))
 const song = { id: 'one', title: 'Song', artist: 'Artist', album: 'Album', duration: 240 }
@@ -167,6 +168,7 @@ test('real discord-rpc client sends Listening and buttons over the IPC transport
   const previousDir = process.env.XDG_RUNTIME_DIR
   process.env.XDG_RUNTIME_DIR = dir
   const frames = []
+  const identities = []
   const sockets = new Set()
   const encode = (op, data) => {
     const payload = Buffer.from(JSON.stringify(data))
@@ -184,7 +186,10 @@ test('real discord-rpc client sends Listening and buttons over the IPC transport
         const op = buffer.readInt32LE(0), length = buffer.readInt32LE(4)
         const data = JSON.parse(buffer.subarray(8, 8 + length))
         buffer = buffer.subarray(8 + length)
-        if (op === 0) socket.write(encode(1, { cmd: 'DISPATCH', evt: 'READY', data: { user: { id: 'synthetic' } } }))
+        if (op === 0) {
+          identities.push(data.client_id)
+          socket.write(encode(1, { cmd: 'DISPATCH', evt: 'READY', data: { user: { id: 'synthetic' } } }))
+        }
         else if (op === 1) {
           frames.push(data)
           socket.write(encode(1, { cmd: data.cmd, nonce: data.nonce, data: {} }))
@@ -202,6 +207,7 @@ test('real discord-rpc client sends Listening and buttons over the IPC transport
   await new Promise(resolve => server.listen(path.join(dir, 'discord-ipc-0'), resolve))
   const call = service()
   assert.equal(await call('connect', '123'), true)
+  assert.deepEqual(identities, [applicationId])
   await call('setActivity', { ...song, source_ref: 'yt:abcdefghijk', position: 30 }, true)
   const frame = frames.find(item => item.args?.activity)
   assert.equal(frame.cmd, 'SET_ACTIVITY')
@@ -311,19 +317,18 @@ test('generated fallback art retries after five minutes and catalogue art keeps 
   assert.equal(calls, 2)
 })
 
-test('Discord restores the saved ID, retries a missing client, and stays off after disconnect', async () => {
-  const prefs = new Map([['discord_auto_connect', '1'], ['discord_client_id', '345']])
+test('an opted-in older profile uses the official ID, retries a missing client, and stays off after disconnect', async () => {
+  const prefs = new Map([['discord_auto_connect', '1'], ['discord_client_id', '345'], ['discord_use_default_app_id', '0'], ['discord_hide_paused', '1']])
   const db = {
     prepare: sql => sql.startsWith('SELECT')
-      ? { all: () => [...prefs].map(([key, value]) => ({ key, value })) }
+      ? { get: key => ({ value: prefs.get(key) }) }
       : { run: (key, value) => prefs.set(key, value) },
-    transaction: work => work,
   }
   const clients = []
   class Client extends EventEmitter {
-    async login(id) {
+    async login({ clientId }) {
+      assert.equal(clientId, applicationId)
       clients.push(this)
-      assert.equal(id.clientId, '345')
       if (clients.length === 1) throw new Error('Discord offline')
       this.user = {}
     }
@@ -342,6 +347,7 @@ test('Discord restores the saved ID, retries a missing client, and stays off aft
   assert.equal(clients.length, 3)
   await call('disconnect')
   assert.equal(prefs.get('discord_auto_connect'), '0')
+  assert.equal(prefs.get('discord_hide_paused'), '1')
   service({ rpc: { Client }, db, powerMonitor })
   powerMonitor.emit('resume')
   await flush()

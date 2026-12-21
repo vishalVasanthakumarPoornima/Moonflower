@@ -23,7 +23,6 @@ import { useLibraryJobs, startLyricsIndex, cancelLyricsIndex, startGenres, readG
 import SectionSwap, { ReadyWhen } from '../components/SectionSwap'
 import AddonsSettings from '../components/AddonsSettings'
 import ProviderConnections from '../components/ProviderConnections'
-import { DEFAULT_DISCORD_CLIENT_ID, LEGACY_DISCORD_CLIENT_ID } from '../discord'
 import PlaybackSourceSettings from '../components/PlaybackSourceSettings'
 import NetworkShareSettings from '../components/NetworkShareSettings'
 import { useAppStore, usePlayerStore } from '../store/player'
@@ -233,8 +232,6 @@ if (typeof window !== 'undefined') window.addEventListener('beforeunload', () =>
 function withSettingDefaults(s) {
   return {
     ...(s || {}),
-    discord_use_default_app_id: s?.discord_use_default_app_id ?? '1',
-    discord_client_id: s?.discord_client_id === LEGACY_DISCORD_CLIENT_ID ? '' : s?.discord_client_id || DEFAULT_DISCORD_CLIENT_ID,
     discord_auto_connect: s?.discord_auto_connect ?? '0',
   }
 }
@@ -1193,7 +1190,6 @@ export default function Settings() {
   const searchQuery = settingsQuery.trim().toLowerCase()
   const inCategory = (key) => !!searchQuery || activeCategory === key
   const lastfmConnected = Boolean(settings.lastfm_session_key && settings.lastfm_username)
-  const usingDefaultDiscordId = !!DEFAULT_DISCORD_CLIENT_ID && settings.discord_use_default_app_id !== '0'
 
   return (
     <div ref={rootRef} className="moon-settings p-6 space-y-6 pb-10"><header className="settings-intro"><p className="workspace-kicker">MAKE YOURSELF AT HOME</p><h1>Settings</h1><p>Playback, collection and the details that make Moonflower yours.</p></header>
@@ -1984,20 +1980,6 @@ activeCategory === 'data' ? usersTried
 
       {inCategory('integrations') && (
       <Section title={t("Discord Rich Presence")}>
-        {DEFAULT_DISCORD_CLIENT_ID && <Row label={t("Use Moonflower's Discord App")} desc={t("Show Moonflower's name and icon on your Discord profile.")}>
-          <button
-            onClick={() => set('discord_use_default_app_id', usingDefaultDiscordId ? '0' : '1')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-display uppercase tracking-wider border transition-colors ${usingDefaultDiscordId ? 'bg-accent/20 border-accent/50 text-accent' : 'border-border text-muted hover:text-white'}`}>
-            {usingDefaultDiscordId ? t('On') : t('Off')}
-          </button>
-        </Row>}
-        {!usingDefaultDiscordId && (
-          <Row label={t("Discord Application ID")} desc={t("Enter the Application ID of a Discord Developer Portal app named Moonflower.")}>
-            <input value={settings.discord_client_id || ''} onChange={e => set('discord_client_id', e.target.value)}
-              placeholder={t("Application ID")}
-              className="w-56 bg-card border border-border rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-accent/50" />
-          </Row>
-        )}
         <Row label={t("Connect on Startup")} desc={t("Show what you're playing on Discord as soon as Moonflower opens.")}>
           <button
             onClick={() => set('discord_auto_connect', settings.discord_auto_connect === '1' ? '0' : '1')}
