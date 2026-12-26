@@ -22,7 +22,8 @@ test('folder default keeps album tracks numbered, with unknown track numbers las
  assert.deepEqual(sortLibraryTracks(input,'track_num DESC').map(t=>t.id),['b','a','unknown'])
  assert.equal(input[0].id,'b','never mutate the source list or a manual playlist')
 })
-const expected={added_at:{ASC:['c','a','b'],DESC:['b','a','c']},title:{ASC:['a','b','c'],DESC:['c','b','a']},artist:{ASC:['a','b','c'],DESC:['c','a','b']},album:{ASC:['a','b','c'],DESC:['c','a','b']},duration:{ASC:['a','b','c'],DESC:['c','b','a']},filename:{ASC:['a','b','c'],DESC:['c','b','a']},track_num:{ASC:['a','b','c'],DESC:['b','a','c']},play_count:{ASC:['c','b','a'],DESC:['a','b','c']}}
+tracks.forEach((t,i)=>t.bitrate=[320,128,960][i])
+const expected={bitrate:{ASC:['a','b','c'],DESC:['c','b','a']},added_at:{ASC:['c','a','b'],DESC:['b','a','c']},title:{ASC:['a','b','c'],DESC:['c','b','a']},artist:{ASC:['a','b','c'],DESC:['c','a','b']},album:{ASC:['a','b','c'],DESC:['c','a','b']},duration:{ASC:['a','b','c'],DESC:['c','b','a']},filename:{ASC:['a','b','c'],DESC:['c','b','a']},track_num:{ASC:['a','b','c'],DESC:['b','a','c']},play_count:{ASC:['c','b','a'],DESC:['a','b','c']}}
 test('every visible sort supports ascending and descending including basename',()=>{
  for(const {field}of LIBRARY_SORT_OPTIONS)for(const direction of ['ASC','DESC']) {
   const sorted=sortLibraryTracks(tracks,`${field} ${direction}`)
@@ -35,8 +36,8 @@ test('SQLite sorting uses filenames and preserves settings through connection re
  const {DatabaseSync}=await import('node:sqlite'),dir=mkdtempSync(join(tmpdir(),'moonflower-sort-')),file=join(dir,'settings.db')
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  let db=new DatabaseSync(file)
- db.exec('CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT); CREATE TABLE tracks(id TEXT,title TEXT,artist TEXT,album TEXT,album_artist TEXT,track_num INTEGER,duration REAL,added_at INTEGER,play_count INTEGER,file_path TEXT)')
- const scan=()=>{db.exec('DELETE FROM tracks');const insert=db.prepare('INSERT INTO tracks VALUES(?,?,?,?,?,?,?,?,?,?)');for(const track of tracks)insert.run(track.id,track.title,track.artist,track.album,'',track.track_num,track.duration,track.added_at,track.play_count,track.file_path)}
+ db.exec('CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT); CREATE TABLE tracks(id TEXT,title TEXT,artist TEXT,album TEXT,album_artist TEXT,track_num INTEGER,duration REAL,added_at INTEGER,play_count INTEGER,file_path TEXT,bitrate INTEGER,disc_num INTEGER)')
+ const scan=()=>{db.exec('DELETE FROM tracks');const insert=db.prepare('INSERT INTO tracks VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');for(const track of tracks)insert.run(track.id,track.title,track.artist,track.album,'',track.track_num,track.duration,track.added_at,track.play_count,track.file_path,track.bitrate,track.disc_num||1)}
  scan();db.prepare('INSERT INTO settings VALUES(?,?)').run('library_sort','filename DESC');db.close()
  db=new DatabaseSync(file)
  const saved=db.prepare('SELECT value FROM settings WHERE key=?').get('library_sort').value

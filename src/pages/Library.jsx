@@ -1,4 +1,6 @@
+import FileEditor from '../components/FileEditor'
 import { useLibraryOrdering } from '../useLibraryOrdering'
+import { columnOrdering } from '../librarySorting.mjs'
 import LibrarySortControl from '../components/LibrarySortControl'
 import WorkspaceHeading,{CollectionSwitch} from '../components/WorkspaceHeading'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -56,6 +58,7 @@ export default function Library() {
   const problemsOnly = source === 'errors'
   const [view, setView] = useCachedState('library:view', 'list')
   // The manual switch applies to this visit. Each Library entry starts in folders.
+  const [checking,setChecking]=useState(false)
   const [libraryMode, setLibraryMode] = useState('advanced')
   const [folderPath, setFolderPath] = useCachedState('library:folderPath', '')
   const [folderSearch, setFolderSearch] = useState('')
@@ -316,6 +319,8 @@ export default function Library() {
               <option value="format:32-192000">32-bit / 192 kHz</option>
             </optgroup>
           </select>
+          {api.isElectron && <button className="text-xs text-muted hover:text-accent" title="Check all indexed local files" onClick={()=>setChecking(true)}>Metadata Check</button>}
+          {checking && <FileEditor check onClose={()=>setChecking(false)}/>}
           <LibrarySortControl value={libraryMode==='advanced'?sorts.folder:sort} folder={libraryMode==='advanced'} disabled={!orderingReady}
             onChange={value=>changeOrdering(libraryMode==='advanced'?'folder':'library',value)} />
           <div className="flex bg-elevated border border-border rounded-lg overflow-hidden">
@@ -440,7 +445,7 @@ export default function Library() {
         <>
           {/* No per-row entrance: the page fades in as a whole, and 50 row
               animations in the same frames made that fade stutter. */}
-          <TrackList tracks={tracks} showQuality reduceMotion />
+          <TrackList tracks={tracks} showQuality reduceMotion {...columnOrdering(sort, value => changeOrdering('library',value))} />
         </>
       )}
 

@@ -83,7 +83,7 @@ export default function ProviderConnections({ compact = false, settingsOverride 
   }).catch(() => {})
   useEffect(() => { refreshListenBrainz() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const refreshDiscord = () => Promise.resolve(api.discordStatus?.()).then(status => setDiscord(d => ({ ...d, connected: !!status?.connected, reconnecting: !!status?.reconnecting }))).catch(() => {})
+  const refreshDiscord = () => Promise.resolve(api.discordStatus?.()).then(status => setDiscord(d => ({ ...d, connected: !!status?.connected, reconnecting: !!status?.reconnecting, publication: status?.publication }))).catch(() => setDiscord(d=>({...d,connected:false,error:'Discord status unavailable'})))
   useEffect(() => {
     if (!api.isElectron) return
     const refresh = () => {
@@ -255,7 +255,7 @@ export default function ProviderConnections({ compact = false, settingsOverride 
         </AccountCard>
 
         <AccountCard icon={Gamepad2} tint="bg-[#5865F2]/15 text-[#8b95f5]" name="Discord" connected={discord.connected} note={t(discord.error)}
-          status={!api.isElectron ? t('Available in the desktop app') : discord.connected ? t('Rich Presence connected') : discord.reconnecting ? t('Waiting for Discord') : t('Not connected')}>
+          status={!api.isElectron ? t('Available in the desktop app') : discord.connected ? t(discord.publication === 'published' ? 'Activity accepted by Discord' : 'Connected · waiting for playback') : discord.publication === 'failed' ? t('Activity failed · retrying') : discord.reconnecting ? t('Waiting for Discord') : t('Not connected')}>
           {api.isElectron && ((discord.connected || discord.reconnecting)
             ? <ActionButton onClick={disconnectDiscord} disabled={discord.busy} muted>{t('Disconnect')}</ActionButton>
             : <ActionButton onClick={connectDiscord} disabled={discord.busy}>{discord.busy ? <RefreshCw size={13} className="animate-spin" /> : <LogIn size={13} />}{t('Connect')}</ActionButton>)}

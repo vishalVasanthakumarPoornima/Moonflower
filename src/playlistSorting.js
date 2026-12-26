@@ -13,6 +13,14 @@ function addedTime(value) {
 export function sortPlaylistTracks(tracks, sort) {
   const descending = sort?.direction === 'desc'
   if (sort?.column === 'number') return descending ? [...tracks].reverse() : tracks
+  if (['title','artist','album','bitrate'].includes(sort?.column)) {
+    const collator = new Intl.Collator(undefined, { numeric:true, sensitivity:'base' })
+    return [...tracks].sort((a,b) => {
+      const x = a[sort.column], y = b[sort.column]
+      if (!x || !y) return Number(!!y)-Number(!!x)
+      return (sort.column === 'bitrate' ? x-y : collator.compare(x,y)) * (descending ? -1 : 1)
+    })
+  }
   if (!['added', 'time'].includes(sort?.column)) return tracks
   const valueOf = sort.column === 'added' ? track => addedTime(track.added_at) : track => {
     const duration = Number(track.duration)

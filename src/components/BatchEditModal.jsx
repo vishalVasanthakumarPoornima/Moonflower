@@ -218,6 +218,7 @@ export default function BatchEditModal({ tracks = [], open, onClose, onSave }) {
     <Modal open={open} onClose={onClose} title={t("Batch Edit Tracks")} width="max-w-4xl">
       <div className="space-y-5">
         <div className="flex items-center gap-3 text-xs text-muted">
+          {api.isElectron && <strong className="text-accent">Library only · files stay unchanged</strong>}
           <span>{summary.count} selected</span>
           <span>{summary.uniqueArtists} artists</span>
           <span>{summary.uniqueAlbums} albums</span>

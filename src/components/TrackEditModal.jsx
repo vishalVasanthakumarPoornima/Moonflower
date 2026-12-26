@@ -1,3 +1,4 @@
+import FileEditor from './FileEditor'
 import { useTranslation } from '../i18n'
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -40,6 +41,13 @@ function trackArtworkPreview(track) {
 }
 
 export default function TrackEditModal({ track, open, onClose, onSave }) {
+  const [library,setLibrary] = useState(false)
+  useEffect(()=>{if (!open) setLibrary(false)},[open])
+  const local=api.isElectron && track?.file_path?.startsWith('/')
+  if (local && open && !library) return <FileEditor tracks={[track]} onClose={onClose} onLibrary={()=>setLibrary(true)} onSaved={items=>onSave?.(items[0])}/>
+  return <LibraryFields track={track} open={open} onClose={onClose} onSave={onSave} local={local}/>
+}
+function LibraryFields({track,open,onClose,onSave,local}) {
   const { t } = useTranslation()
   const syncTrack = usePlayerStore(s => s.syncTrack)
   const [formData, setFormData] = useState({
@@ -179,7 +187,7 @@ export default function TrackEditModal({ track, open, onClose, onSave }) {
       if (!updatedTrack?.id) throw new Error('Could not update artwork')
       syncTrack(updatedTrack)
       if (onSave) onSave(updatedTrack)
-      setStatus({ type: 'success', message: 'Artwork updated in the audio file.' })
+      setStatus({ type: 'success', message: 'Library artwork updated.' })
       setTimeout(() => setStatus(null), 2000)
     } catch (e) {
       setArtworkPreview(trackArtworkPreview(track))
@@ -205,6 +213,7 @@ export default function TrackEditModal({ track, open, onClose, onSave }) {
       if (formData.genre !== track.genre) updateData.genre = formData.genre || null
       if (normalizeGenres(formData.genres) !== normalizeGenres(track.genres || track.genre || '')) updateData.genres = normalizeGenres(formData.genres) || null
       if (formData.record_label !== (track.record_label || '')) updateData.record_label = formData.record_label || null
+      if (local) for (const key of Object.keys(updateData)) delete updateData[key]
       const clipUrl = formData.clip_url.trim()
       if (clipUrl && !clipVideoLink(clipUrl)) {
         setStatus({ type: 'error', message: t('The music video must be a link or a video file on this computer') })
@@ -285,8 +294,9 @@ export default function TrackEditModal({ track, open, onClose, onSave }) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t("Edit Track")} width="max-w-3xl">
+    <Modal open={open} onClose={onClose} title={local?"Moonflower only":t("Edit Track")} width="max-w-3xl">
       <div className="space-y-4">
+        {!local && <>
         <div className="flex gap-4">
           <div className="flex-shrink-0">
             <div className="w-32 h-32 rounded-lg overflow-hidden bg-card border border-border relative group">
@@ -426,6 +436,7 @@ export default function TrackEditModal({ track, open, onClose, onSave }) {
           </div>
         </div>
 
+        </>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 cursor-pointer">
             <input

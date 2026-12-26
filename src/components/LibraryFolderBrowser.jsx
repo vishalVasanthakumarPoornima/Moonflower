@@ -1,4 +1,5 @@
-import { sortLibraryTracks } from '../librarySorting.mjs'
+import FileEditor from './FileEditor'
+import { sortLibraryTracks, columnOrdering } from '../librarySorting.mjs'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ChevronRight, Folder, Music, Search, Pencil, Trash2, Check, X } from 'lucide-react'
@@ -46,9 +47,7 @@ export default function LibraryFolderBrowser({
 }) {
   const { t } = useTranslation()
   const [data, setData] = useState(null)
-  const [sortField,sortDirection]=(filters.sort || 'album ASC').split(' ')
-  const folderColumnSort={column:({track_num:'number',added_at:'added',duration:'time'})[sortField],direction:sortDirection.toLowerCase()}
-  const setFolderColumnSort=next=>filters.onSortChange?.(`${({number:'track_num',added:'added_at',time:'duration'})[next.column]} ${next.direction.toUpperCase()}`)
+  const {sort:folderColumnSort,onSortChange:setFolderColumnSort}=columnOrdering(filters.sort || 'album ASC', filters.onSortChange)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
@@ -59,6 +58,7 @@ export default function LibraryFolderBrowser({
   const [folderActionBusy, setFolderActionBusy] = useState(false)
   const [folderActionMessage, setFolderActionMessage] = useState('')
   const [folderActionIsError, setFolderActionIsError] = useState(false)
+  const [editor,setEditor]=useState(null)
   const folderMenu = useContextMenu()
   const requestRef = useRef(0)
 
@@ -227,6 +227,8 @@ export default function LibraryFolderBrowser({
     if (!selectedFolderPaths.includes(folder.path)) setSelectedFolderPaths(paths)
     setFolderActionMessage('')
     folderMenu.open(event, [
+      { label:'Edit tracks in folders', icon:Pencil, onSelect:()=>setEditor({folders:paths}) },
+      { label:'Metadata Check', icon:Check, onSelect:()=>setEditor({folders:paths,check:true}) },
       { label: paths.length === 1 ? 'Rename folder' : 'Rename {n} folders', labelValues: { n: paths.length }, icon: Pencil, onSelect: () => startFolderRename(paths) },
       { separator: true },
       { label: paths.length === 1 ? 'Delete folder…' : 'Delete {n} folders…', labelValues: { n: paths.length }, icon: Trash2, danger: true, onSelect: () => { void deleteFolders(paths) } },
@@ -654,6 +656,7 @@ export default function LibraryFolderBrowser({
           </form>
         </div>
       )}
+      {editor && <FileEditor {...editor} onClose={()=>setEditor(null)}/>}
       <ContextMenu menu={folderMenu} />
     </div>
   )

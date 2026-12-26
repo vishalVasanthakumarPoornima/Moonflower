@@ -432,6 +432,7 @@ function initDB() {
   } catch {}
 
   require('../playlists/durable').install(db)
+  require('../fileEditor').install(db)
   return db
 }
 

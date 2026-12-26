@@ -1,3 +1,4 @@
+import FileEditor from './FileEditor'
 import { beginTrackDrag, trackDrag, endTrackDrag, reorderOccurrences, edgeScrollSpeed } from '../trackDrag'
 import { activeTrackList, typingIsProtected } from '../trackTyping'
 import { JUMP_TIMEOUT_MS, jumpIsActive, nextJump, normalizeJumpTitle } from '../trackJump'
@@ -25,7 +26,7 @@ import SelectionBar from './SelectionBar'
 import DeleteTracksDialog from './DeleteTracksDialog'
 import { useSelection } from '../selection'
 import { addToPlaylistMany, addToQueueMany, libraryTracks, playNextMany } from '../trackActions'
-import { trackColumnLayout, trackColumnPreferences } from '../trackColumns'
+import { beginResize, resizeTemplate, trackColumnLayout, trackColumnPreferences } from '../trackColumns'
 import { useTrackColumnsStore } from '../store/trackColumns'
 import TrackColumnPicker from './TrackColumnPicker'
 import { TrackSourceIcon } from './SourceIcon'
@@ -42,7 +43,7 @@ import { downloadGhostResult as queueGhostResult, ghostDownloadSuggestions, redo
 import HoverScrollTitle from './HoverScrollTitle'
 import { useGhostDownloadSources } from './useGhostDownloadSources'
 import { useGhostDurationConfirmation } from './useGhostDurationConfirmation'
-import { nextPlaylistSort } from '../playlistSorting'
+import { nextPlaylistSort, sortPlaylistTracks } from '../playlistSorting'
 import { useTranslation } from '../i18n'
 
 const LARGE_LIST_STEP = 200
@@ -88,20 +89,25 @@ function fmtAddedAt(ts) {
   return date.toLocaleDateString()
 }
 
+const ResizeContext = React.createContext(null)
 function SortableHeader({ column, label, children, sort, onSortChange, className = '' }) {
   const { t } = useTranslation()
-  if (!onSortChange) return <span className={className}>{children}</span>
+  const resize = React.useContext(ResizeContext)
+  const key = column === 'bitrate' ? 'quality' : column
   const active = sort?.column === column
   const next = nextPlaylistSort(sort, column)
   const direction = next.direction === 'asc' ? 'ascending' : 'descending'
   const sortLabel = t('Sort by {column}, {direction}', { column: label, direction: t(direction) })
   const Arrow = sort?.direction === 'desc' ? ChevronDown : ChevronUp
-  return <button type="button" aria-label={sortLabel} aria-pressed={active}
+  return <div className="relative min-w-0"><button type="button" aria-label={sortLabel} aria-pressed={active}
     title={sortLabel} data-sort-column={column} data-sort-direction={active ? sort.direction : undefined}
     onClick={event => { event.stopPropagation(); onSortChange(next) }}
-    className={`flex min-w-0 items-center gap-1 rounded uppercase hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent ${active ? 'text-accent' : ''} ${className}`}>
+    className={`flex w-full min-w-0 items-center gap-1 rounded uppercase hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent ${active ? 'text-accent' : ''} ${className}`}>
     <span className="truncate">{children}</span>{active && <Arrow size={11} className="shrink-0" aria-hidden="true" />}
   </button>
+    <span data-resize={key} onPointerDown={resize} onClick={e=>e.stopPropagation()} title="Drag to resize"
+      className={`absolute top-0 h-full w-2 cursor-col-resize touch-none hover:bg-accent/30 border-border ${key==='time'?'left-[-5px] border-l':'right-[-5px] border-r'}`} />
+  </div>
 }
 
 // Both inline album metadata and the optional standalone Album column use
@@ -151,6 +157,9 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   const setColumn = useTrackColumnsStore(state => state.setColumn)
   const resetColumns = useTrackColumnsStore(state => state.resetColumns)
   const columns = trackColumnPreferences(savedColumns, showQuality, !!playlistId || !!onSortChange)
+  const [localSort, setLocalSort] = useState(null)
+  const controlled = !!onSortChange
+  if (!controlled) { sort = localSort; onSortChange = setLocalSort }
   const fullResolutionTags = useFullResolutionTags()
   const listRef = useRef(null)
   const [listWidth, setListWidth] = useState(0)
@@ -170,6 +179,12 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   const [draggedId, setDraggedId] = useState(null)
   const [dragOverId, setDragOverId] = useState(null)
   const [editingTrack, setEditingTrack] = useState(null)
+  const [editor,setEditor]=useState(null)
+  const openEditor=(items,check=false)=>{
+    const files=items.filter(t=>t.file_path?.startsWith('/'))
+    if(api.isElectron && files.length) setEditor({tracks:items,check})
+    else setShowBatchEdit(true)
+  }
   const [showBatchEdit, setShowBatchEdit] = useState(false)
   // { tracks, title? }: the Delete from Library confirmation.
   const [deleteRequest, setDeleteRequest] = useState(null)
@@ -210,7 +225,9 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   const anyLiked = useMemo(() => tracks.some(track => likedIds.has(track.id)), [tracks, likedIds])
   const actionSlots = (showPlayNext ? 1 : 0) + (anyStreamed || resolveTracks ? 1 : 0) + (showAddToQueue ? 1 : 0) + (onQuickAdd ? 1 : 0) + 4
   const layout = trackColumnLayout(listWidth, columns, { playlist: !!playlistId && !!onReorder, actionSlots, likedTrack: anyLiked, extraColumns, fullResolution: fullResolutionTags })
-  const mergedTracks = useMemo(() => tracks.map(track => trackOverrides[track.id] ? { ...track, ...trackOverrides[track.id] } : track), [tracks, trackOverrides])
+  const grid = resizeTemplate(layout, savedColumns?.widths)
+  const ordered = useMemo(() => controlled ? tracks : sortPlaylistTracks(tracks, localSort), [tracks,controlled,localSort])
+  const mergedTracks = useMemo(() => ordered.map(track => trackOverrides[track.id] ? { ...track, ...trackOverrides[track.id] } : track), [ordered, trackOverrides])
   const jumpTitles = useMemo(() => mergedTracks.map(track => normalizeJumpTitle(track.title)), [mergedTracks])
   const navigate = useNavigate()
   const menu = useContextMenu()
@@ -218,7 +235,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   const menuId = useId()
   const [menuFor, setMenuFor] = useState(null)
   useEffect(() => { if (!menu.state) setMenuFor(null) }, [menu.state])
-  const trackIds = React.useMemo(() => mergedTracks.map(rowIdentity), [tracks, trackOverrides]) // eslint-disable-line react-hooks/exhaustive-deps
+  const trackIds = React.useMemo(() => mergedTracks.map(rowIdentity), [mergedTracks]) // eslint-disable-line react-hooks/exhaustive-deps
   // Ctrl/Cmd+click selects songs, Shift+click a range (see selection.js);
   // Delete removes the selection from the playlist, or from the library in
   // other lists.
@@ -268,8 +285,8 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   useLayoutEffect(() => {
     if (!jumpTarget || jumpTarget.rows !== mergedTracks) return
     listRef.current?.querySelector(`[data-jump-index="${jumpTarget.index}"]`)
-      ?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'})
-  }, [jumpTarget, mergedTracks])
+      ?.scrollIntoView({block: isLargeList ? 'center' : 'nearest', inline: 'nearest', behavior: 'instant'})
+  }, [jumpTarget, mergedTracks, isLargeList])
   const onJumpKey = event => {
     if (typingIsProtected(event)) return
     if (event.key === 'Enter') {
@@ -746,7 +763,8 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
       { separator: true },
       one?.album && { label: 'Go to album', icon: Disc3, onSelect: () => navigateToTrackAlbum(navigate, one) },
       one?.artist && { label: 'Go to artist', icon: User, onSelect: () => openTrackArtist(one) },
-      !resolveTracks && (one ? { label: 'Edit info', icon: Edit2, onSelect: () => setEditingTrack(one) } : { label: `Edit${count}`, icon: Edit2, onSelect: () => setShowBatchEdit(true) }),
+      !resolveTracks && (one ? { label: 'Edit info', icon: Edit2, onSelect: () => setEditingTrack(one) } : { label: `Edit${count}`, icon: Edit2, onSelect: () => openEditor(list) }),
+      api.isElectron && list.some(t=>t.file_path?.startsWith('/')) && {label:'Metadata Check',icon:Check,onSelect:()=>openEditor(list,true)},
       one && !resolveTracks && api.isElectron && !oneGhost && !isStreamed(one) && one.file_path && !String(one.file_path).startsWith('ghost://') && { label: 'Open in file manager', icon: FolderOpen, onSelect: () => api.showItemInFolder(one.file_path) },
       !resolveTracks && one && api.isElectron && { label: 'Replace artwork', icon: Camera, onSelect: () => replaceArtwork(one, { stopPropagation() {} }) },
       { separator: true },
@@ -920,7 +938,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
   }
 
   return (
-    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump, press F3 for the next match, or Enter to play" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': layout.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
+    <div ref={listRef} data-track-jump-list data-track-jump-primary={context?.type === 'playlist' || context?.type === 'album' || context?.type === 'library-folder' ? '' : undefined} tabIndex={0} aria-label="Track list: type a title to jump, press F3 for the next match, or Enter to play" onKeyDown={onJumpKey} onMouseDown={event => { if (!event.target.closest('input,textarea,select,button,a')) listRef.current?.focus({ preventScroll: true }) }} className="w-full min-w-0" style={{ '--tl-columns': grid.template, overflowAnchor:'none' }} onClick={handleContainerClick}>
       {jump?.query && <div data-track-jump-indicator role="status" aria-live="polite"
         className="pointer-events-none fixed bottom-24 right-5 z-50 max-w-[min(18rem,80vw)] truncate rounded-md border border-border bg-elevated px-3 py-1.5 text-sm text-foreground shadow-lg">
         <span className="whitespace-pre">{jump.query}</span>{jump.index < 0 && <span className="ml-2 text-muted">No match</span>}
@@ -935,7 +953,8 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
           { label: 'Add to queue', icon: ListEnd, onClick: () => runResolved(selectedTracks(), addToQueueMany) },
           { label: 'Add to playlist', icon: Plus, onClick: () => runResolved(selectedTracks(), addToPlaylistMany) },
           { label: 'Download', icon: Download, onClick: () => downloadSongs(selectedTracks()), hidden: !selectedTracks().some(track => isStreamed(track) || needsResolution(track)) },
-          { label: 'Edit', icon: Edit2, onClick: () => setShowBatchEdit(true), hidden: !!resolveTracks },
+          { label: 'Edit', icon: Edit2, onClick: () => openEditor(selectedTracks()), hidden: !!resolveTracks },
+          { label: 'Metadata Check', icon: Check, onClick: () => openEditor(selectedTracks(),true), hidden: !api.isElectron || !!resolveTracks },
           { label: 'Remove', icon: ListMinus, onClick: () => removeMany(selectedTracks()), hidden: !onRemove },
           { label: 'Delete', icon: Trash2, danger: true, onClick: () => askDelete(selectedTracks()), hidden: !!resolveTracks || !libraryTracks(selectedTracks()).length },
         ]}
@@ -946,6 +965,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
         <TrackColumnPicker columns={columns} playlist={!!playlistId}
           onChange={(key, value) => setColumn(profile, key, value)} onReset={() => resetColumns(profile)} />
       </div>
+      <ResizeContext.Provider value={e => beginResize(e, layout, savedColumns?.widths, widths=>setColumn(profile,'widths',widths))}>
       <div data-track-header className="grid grid-cols-[var(--tl-columns)] items-center gap-2 px-4 py-1.5 text-xs text-muted uppercase tracking-widest border-b border-border font-display mb-0.5">
         {layout.grip && <span />}
         {layout.selection && <div className="flex items-center justify-center">
@@ -958,17 +978,19 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
             className="selection-checkbox h-3.5 w-3.5" />
         </div>}
         {layout.number && <SortableHeader column="number" label={t("playlist number")} sort={sort} onSortChange={onSortChange} className="justify-center text-center">#</SortableHeader>}
-        <span>{t(layout.album ? 'Title' : 'Title / Album')}</span>
-        {layout.album && <span className="truncate">{t("Album")}</span>}
+        <SortableHeader column="title" label="Title" sort={sort} onSortChange={onSortChange}>{t(layout.album ? 'Title' : 'Title / Album')}</SortableHeader>
+        {layout.artist && <SortableHeader column="artist" label="Artist" sort={sort} onSortChange={onSortChange}>{t("Artist")}</SortableHeader>}
+        {layout.album && <SortableHeader column="album" label="Album" sort={sort} onSortChange={onSortChange}>{t("Album")}</SortableHeader>}
         {layout.source && <span className="flex justify-center" title={t("Source")}><Globe size={12} aria-hidden="true" /><span className="sr-only">{t("Source")}</span></span>}
-        {layout.quality && <span className="text-center truncate">{t(fullResolutionTags ? "Resolution" : "Quality")}</span>}
+        {layout.quality && <SortableHeader column="bitrate" label="Quality" sort={sort} onSortChange={onSortChange}>{t(fullResolutionTags ? "Resolution" : "Quality")}</SortableHeader>}
         {extraColumns.map(column => layout[column.key] && <span key={column.key} className="truncate text-right tracking-normal">{column.label}</span>)}
         {layout.added && <SortableHeader column="added" label={t("date added")} sort={sort} onSortChange={onSortChange} className="justify-end truncate text-right tracking-normal">{t('Date added')}</SortableHeader>}
         {layout.time && <SortableHeader column="time" label={t("duration")} sort={sort} onSortChange={onSortChange} className="justify-end text-right">{t('Time')}</SortableHeader>}
         <span className="sr-only">{t("Actions")}</span>
         <span aria-hidden="true" />
       </div>
-      {onSortChange && <span className="sr-only" role="status">{t('Sorted by {column}, {direction}', { column: t(sort?.column === 'added' ? 'date added' : sort?.column === 'time' ? 'duration' : 'playlist number'), direction: t(sort?.direction === 'desc' ? 'descending' : 'ascending') })}</span>}
+      </ResizeContext.Provider>
+      {sort && <span className="sr-only" role="status">{t('Sorted by {column}, {direction}', { column: t(sort?.column === 'added' ? 'date added' : sort?.column === 'time' ? 'duration' : sort.column === 'number' ? 'playlist number' : sort.column), direction: t(sort?.direction === 'desc' ? 'descending' : 'ascending') })}</span>}
 
       <div ref={rowsRef}>
       {topSpacerHeight > 0 && <div aria-hidden="true" style={{ height: topSpacerHeight }} />}
@@ -1014,7 +1036,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
             onContextMenu={(e) => openTrackMenu(e, track)}
             aria-selected={isSelected}
             aria-hidden={pinnedSource || undefined}
-            style={pinnedSource ? { position:'fixed', left:-10000, top:0, pointerEvents:'none' } : isHighlighted ? undefined : { contentVisibility: 'auto', containIntrinsicSize: `${rowContentHeight}px` }}
+            style={pinnedSource ? { position:'fixed', left:-10000, top:0, pointerEvents:'none' } : isHighlighted || isLargeList ? undefined : { contentVisibility: 'auto', containIntrinsicSize: `${rowContentHeight}px` }}
             className={`grid grid-cols-[var(--tl-columns)] gap-2 px-4 py-1.5 rounded-lg items-center cursor-default group transition-colors ${isCurrent ? 'bg-accent/8' : 'hover:bg-elevated'} ${isSelected ? 'bg-accent/15' : ''} ${isDragging ? 'opacity-50' : ''} ${isDragOver ? 'shadow-[inset_0_2px_0_rgb(var(--accent-rgb))]' : ''} ${isDragAfter ? 'shadow-[inset_0_-2px_0_rgb(var(--accent-rgb))]' : ''} ${isGhost ? 'opacity-75' : ''} ${isFlashing ? 'ring-2 ring-accent bg-accent/15 animate-pulse' : ''}`}
           >
             {layout.grip && (
@@ -1085,7 +1107,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
                     : <span title={track.playback_error} className="px-1.5 py-0.5 rounded-full bg-red-400/10 border border-red-400/20 text-[10px] leading-[14px] uppercase tracking-wide text-red-200 flex-shrink-0">{t("Can't play")}</span>)}
                 </div>
                 <div className="flex min-w-0 items-center text-xs text-muted leading-4 h-4">
-                  {columns.artist && <ArtistNames track={track} className="min-w-0 flex-1 truncate" linkClassName="hover:text-accent hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent" />}
+                  {!layout.artist && columns.artist && <ArtistNames track={track} className="min-w-0 flex-1 truncate" linkClassName="hover:text-accent hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent" />}
                   {!layout.album && <>
                     {columns.artist && track.artist && <span className="mx-1 shrink-0">·</span>}
                     <TrackAlbumLink track={track} navigate={navigate} inline className="min-w-0 flex-1 truncate" fallback={t('Unknown album')} />
@@ -1095,6 +1117,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
               </div>
             </div>
 
+            {layout.artist && <ArtistNames track={track} className="min-w-0 truncate text-xs text-muted" linkClassName="hover:text-accent hover:underline" />}
             {layout.album && (
               <TrackAlbumLink track={track} navigate={navigate} className="min-w-0 truncate text-xs text-muted" />
             )}
@@ -1250,6 +1273,7 @@ export default function TrackList({ tracks = [], showQuality = false, onRemove =
         }}
       />
 
+      {editor && <FileEditor {...editor} onClose={()=>setEditor(null)} onSaved={handleBatchSave} onLibrary={()=>{setEditor(null);setShowBatchEdit(true)}}/>}
       <BatchEditModal
         tracks={selectedTracks()}
         open={showBatchEdit}

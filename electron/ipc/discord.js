@@ -5,6 +5,8 @@ const { createArtworkResolver } = require('../discoveryArtwork')
 const resolveArtwork = createArtworkResolver({ fetchImpl: (...args) => fetch(...args) })
 
 let rpcClient = null
+let publication = 'idle'
+let sequence = 0
 let connectionGeneration = 0
 let latestPlayback = null
 const artworkCache = new Map()
@@ -17,7 +19,7 @@ let connectionRequested = false
 const retry = createIntegrationRetry(async () => {
   if (!connectionRequested || rpcClient?.user) return false
   return !await tryConnect() && connectionRequested
-})
+}, { maximum: 30000 })
 
 function getFirstArtist(artistString) {
   if (!artistString) return null
@@ -82,7 +84,9 @@ async function closeClient(client) {
       new Promise(resolve => { timer = setTimeout(resolve, 750) }),
     ])
   } catch {} finally { clearTimeout(timer) }
-  try { await client.destroy() } catch {}
+  try {
+    await Promise.race([client.destroy(),new Promise(resolve=>{timer=setTimeout(resolve,750)})])
+  } catch {} finally { clearTimeout(timer); client.transport?.socket?.destroy() }
 }
 
 async function tryConnect() {
@@ -100,6 +104,7 @@ async function tryConnect() {
     const lost = () => {
       if (rpcClient !== client) return
       rpcClient = null
+      publication = 'idle'
       client.destroy().catch(() => {})
       if (ready && connectionRequested) retry.run()
     }
@@ -116,13 +121,15 @@ async function tryConnect() {
     }
     ready = true
     if (latestPlayback) {
-      publishActivity()
+      await publishActivity()
+      if (client !== rpcClient) return false
       requestArtwork(latestPlayback.track)
     }
     return true
   } catch {
     if (rpcClient === client) rpcClient = null
-    try { await client?.destroy() } catch {}
+    client?.transport?.socket?.destroy()
+    try { client?.destroy().catch(()=>{}) } catch {}
     return false
   } finally { clearTimeout(timeout) }
 }
@@ -138,10 +145,17 @@ async function publishActivity() {
   const client = rpcClient
   const playback = latestPlayback
   if (!client?.user || !playback) return
+  const ticket = ++sequence
+  let timer
+  const wait = promise => Promise.race([promise, new Promise((_,reject) => {
+    timer = setTimeout(() => reject(Error('Discord did not acknowledge playback')), 5000)
+  })])
+  if (publication !== 'published') publication = 'pending'
   try {
     // Settings > "Hide When Paused": nothing shown while paused.
     if (!playback.track || (!playback.isPlaying && hideWhenPaused())) {
-      await client.clearActivity()
+      await wait(client.clearActivity())
+      if (ticket === sequence && client === rpcClient) publication = 'idle'
       return
     }
     const activity = buildActivity(playback.track, playback.isPlaying, {
@@ -150,11 +164,19 @@ async function publishActivity() {
     })
     // The installed discord-rpc helper omits type/status_display_type. Send
     // the documented activity fields directly to get Discord's listening card.
-    await client.request('SET_ACTIVITY', { pid: process.pid, activity })
+    const result = await wait(client.request('SET_ACTIVITY', { pid: process.pid, activity }))
+    if ((result?.application_id && result.application_id !== applicationId) ||
+        (result?.type != null && result.type !== 2)) throw Error('Unexpected listening identity')
+    if (ticket === sequence && client === rpcClient) publication = 'published'
   } catch {
-    // The transport emits a disconnect on socket loss. Protocol errors
-    // on an individual activity must not tear down a healthy connection.
-  }
+    if (ticket !== sequence || client !== rpcClient) return
+    publication = 'failed'
+    rpcClient = null
+    // Closing also drops outstanding nonce callbacks on an unresponsive socket.
+    client.transport?.socket?.destroy()
+    client.destroy().catch(() => {})
+    if (connectionRequested) retry.start()
+  } finally { clearTimeout(timer) }
 }
 
 function hideWhenPaused() {
@@ -197,7 +219,7 @@ function registerDiscordHandlers(ipcMain, { db, powerMonitor } = {}) {
     connectionRequested = true
     retry.run()
   }
-  powerMonitor?.on('resume', () => { if (connectionRequested && !rpcClient?.user) retry.run() })
+  powerMonitor?.on('resume', () => { if (!connectionRequested) return; if (rpcClient?.user) publishActivity(); else retry.run() })
 
   ipcMain.handle('discord:connect', async () => {
     save('1')
@@ -206,8 +228,12 @@ function registerDiscordHandlers(ipcMain, { db, powerMonitor } = {}) {
     return connectionRequested && !!rpcClient?.user
   })
   ipcMain.handle('discord:setActivity', (_, track, isPlaying) => setActivity(track, isPlaying))
-  ipcMain.handle('discord:status', () => ({ connected: !!rpcClient?.user, reconnecting: connectionRequested && !rpcClient?.user }))
+  ipcMain.handle('discord:status', () => {
+    const connected = !!rpcClient?.user && ['idle','published'].includes(publication)
+    return { connected, reconnecting: connectionRequested && !connected, publication }
+  })
   ipcMain.handle('discord:disconnect', async () => {
+    publication = 'idle'
     save('0')
     connectionRequested = false
     retry.stop()

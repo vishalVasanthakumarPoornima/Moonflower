@@ -11,7 +11,7 @@ function libraryOrderBy(value) {
   if(field==='track_num')return `CASE WHEN track_num > 0 THEN 0 ELSE 1 END ASC, track_num ${direction}, title COLLATE NOCASE ASC, id ASC`
   const expression=['title','artist','album'].includes(field)?`${field} COLLATE NOCASE`:field
   const albumOrder=field==='artist'?'album COLLATE NOCASE ASC, ':field==='album'?"COALESCE(NULLIF(album_artist, ''), artist) COLLATE NOCASE ASC, ":''
-  const numbers=['album','artist'].includes(field)?'CASE WHEN track_num > 0 THEN 0 ELSE 1 END ASC, track_num ASC, ':''
+  const numbers=['album','artist'].includes(field)?'COALESCE(disc_num,1) ASC, CASE WHEN track_num > 0 THEN 0 ELSE 1 END ASC, track_num ASC, ':''
   return `${expression} ${direction}, ${albumOrder}${numbers}id ASC`
 }
 module.exports={libraryOrderBy}

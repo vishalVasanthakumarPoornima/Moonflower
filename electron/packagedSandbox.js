@@ -52,7 +52,7 @@ function install(){
  app.once('browser-window-created',(_,win)=>win.webContents.once('did-finish-load',async()=>{
   try{
    await new Promise(r=>setTimeout(r,1200))
-   if(process.env.MOONFLOWER_REVIEW_BOOT_ONLY==='1'){const state={ok:true,bootOnly:true,runId,name:app.getName(),appPath:app.getAppPath(),nativeLoaded:typeof require(path.join(__dirname,'native',`audio-output.${process.platform}-${process.arch}.node`)).getDevices==='function'};if(!state.nativeLoaded)throw Error('Native module unavailable');fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify(state,null,2));clearTimeout(timer);app.quit();return}
+   if(process.env.MOONFLOWER_REVIEW_BOOT_ONLY==='1'){const state={ok:true,bootOnly:true,editor:await require('./reviewEditor')(win,root),runId,name:app.getName(),appPath:app.getAppPath(),nativeLoaded:typeof require(path.join(__dirname,'native',`audio-output.${process.platform}-${process.arch}.node`)).getDevices==='function'};if(!state.nativeLoaded)throw Error('Native module unavailable');fs.writeFileSync(path.join(root,'logs/smoke.json'),JSON.stringify(state,null,2));clearTimeout(timer);app.quit();return}
    if(visualProbe){
     await win.webContents.executeJavaScript(`(async()=>{await window.electron.saveSettings({min_duration:'0',auto_update:'0'});await window.electron.scanFolder(${JSON.stringify(path.join(root,'music'))})})()`,true)
     const details=await require('./reviewAdvancedVisuals')(win,root)
@@ -78,6 +78,7 @@ function install(){
    const persistedTracks=dbBefore.prepare('SELECT COUNT(*) AS count FROM tracks').get().count
    const state=await win.webContents.executeJavaScript(`(async()=>{await window.electron.saveSettings({min_duration:'0',auto_update:'0',phone_remote_enabled:'0'});await window.electron.scanFolder(${JSON.stringify(path.join(root,'music'))});const result=await window.electron.getTracks({limit:100});const tracks=Array.isArray(result)?result:result.items;return {title:document.title,tracks:tracks.length,body:document.body.innerText.includes('Moonflower'),userData:'isolated'}})()`)
    state.onboarding=onboarding
+   state.editor=await require('./reviewEditor')(win,root)
    const art=path.join(root,'data/artwork/rc-moonflower.png');fs.mkdirSync(path.dirname(art),{recursive:true});fs.copyFileSync(path.join(process.resourcesPath,'public/moonflower.png'),art);dbBefore.prepare("UPDATE tracks SET artwork_path=?,album='Midnight Signals',artist='Moonflower Sessions' WHERE file_path LIKE ?").run(art,path.join(root,'music')+'/%')
    state.runId=runId
    state.appPath=app.getAppPath();state.standalone=state.appPath.startsWith(root+'/standalone-');try{fs.readFileSync(path.join(project,'package.json'));state.checkoutReadable=true}catch{state.checkoutReadable=false}

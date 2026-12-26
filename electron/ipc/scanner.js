@@ -25,7 +25,7 @@ const { deduplicatePlaylist } = require('../playlists/deduplicate')
 const { fetchCoverData } = require('../playlists/remoteCover')
 const { cacheArtistMetadata, refreshArtistMetadata, startRefreshAll, refreshAllStatus, cancelRefreshAll, searchArtistMetadataCandidates, applyArtistMetadataSelection, clearArtistImageOverride } = require('./artistMetadata')
 const { recordListeningEvent } = require('./recaps')
-const { normalizeArtwork, writeEmbeddedArtwork } = require('../fileArtwork')
+const { normalizeArtwork } = require('../fileArtwork')
 const { artistIdFromName, findArtistById, migrateUnknownArtist, resolveArtistId, trackArtistLinks } = require('../artistId')
 
 const DEFAULT_MUSIC_PATH = 'C:\\Users\\sipbuu\\Music'
@@ -233,6 +233,7 @@ async function walkDir(dir, files = [], failures = null) {
       continue
     }
     for (const entry of entries) {
+      if (entry.name.startsWith('.moonflower-')) continue
       const full = path.join(current, entry.name)
       if (entry.isDirectory()) pending.push(full)
       else if (entry.isFile() && !isPreparedStemClipName(entry.name) &&
@@ -457,6 +458,7 @@ function scansEveryRoot(db, folderPath) {
 }
 
 async function scanFolder(folderPath, options={}) {
+ if(require('../fileEditor').busy())throw Error('File edit in progress')
  if(scanRunning)throw Error('A library scan is already active. Cancel it before starting another.')
  scanRunning=true;scanCancelled=false
  try{return await runScanFolder(folderPath,options)}catch(error){scanStatus.error=error.message;scanStatus.errors++;throw error}
@@ -538,6 +540,7 @@ async function runScanFolder(folderPath, {
       } else {
         insertTrack.run(params)
       }
+      if (item.embedded) require('../fileEditor').extended(db,trackId,item.embedded)
       addedDate.applyToRow(db, trackId, item.added)
       if (item.quality) quality.saveFields(db, trackId, item.quality, { fileChanged: true })
       db.prepare('DELETE FROM artist_track_links WHERE track_id = ?').run(trackId)
@@ -723,7 +726,7 @@ async function runScanFolder(folderPath, {
       const replaygain = c.replaygain_track_gain || null
       const audioQuality = quality.qualityFields(meta)
       audioQuality.atmos_verified = await quality.probeAtmosFile(filePath, { codec: audioQuality.codec })
-      batch.push({ id: trackId, file_path: filePath, file_hash: trackId, title, artist, album: c.album?.trim() || 'Unknown Album', album_artist: c.albumartist?.trim() || null, track_num: c.track?.no || null, year: c.year || null, genre: c.genre?.[0] || null, duration, artwork_path: artwork, bitrate: meta.format.bitrate ? Math.round(meta.format.bitrate / 1000) : null, last_modified: stat.mtimeMs, replaygain, quality: audioQuality, added: addedDate.fromMeta(meta), isNew: !existing })
+      batch.push({ embedded: {...c,picture:undefined}, id: trackId, file_path: filePath, file_hash: trackId, title, artist, album: c.album?.trim() || 'Unknown Album', album_artist: c.albumartist?.trim() || null, track_num: c.track?.no || null, year: c.year || null, genre: c.genre?.[0] || null, duration, artwork_path: artwork, bitrate: meta.format.bitrate ? Math.round(meta.format.bitrate / 1000) : null, last_modified: stat.mtimeMs, replaygain, quality: audioQuality, added: addedDate.fromMeta(meta), isNew: !existing })
       saveState.run(filePath,stat.size,stat.mtimeMs,dirTime)
       if (batch.length >= BATCH) { await insertBatch(batch); batch = [] }
     } catch(error) { if(!scanCancelled)scanStatus.errors++;scanStatus.errorDetail=String(error.code||error.message).slice(0,200) }
@@ -887,6 +890,8 @@ function normalizeAlbumTracks(tracks = []) {
   const useTrackNumbers = validNumbered.length >= Math.max(2, Math.ceil(total * 0.4))
 
   const sorted = [...tracks].sort((left, right) => {
+    const disc = (left.disc_num || 1)-(right.disc_num || 1)
+    if (disc) return disc
     const leftTrack = Number(left?.track_num)
     const rightTrack = Number(right?.track_num)
     const leftValid = Number.isInteger(leftTrack) && leftTrack > 0 && leftTrack !== 63
@@ -1359,6 +1364,45 @@ function exportAppData() {
 function registerScannerHandlers(ipcMain) {
   const { BrowserWindow } = require('electron')
   try { require('../genreList').registerGenreFunctions(getDB()) } catch (error) { console.warn('[scanner] Genre filters unavailable:', error.message) }
+  const editor = require('../fileEditor')
+  ipcMain.handle('metadata:list', (_,folders) => Array.isArray(folders) ? folders.flatMap(folder=>getTrackRowsUnderFolder(getDB(),folder)) : getDB().prepare("SELECT id FROM tracks WHERE file_path LIKE '/%' ORDER BY file_path").all())
+  ipcMain.handle('metadata:inspect', (_,id) => editor.inspect(getDB(),id))
+  const saveMetadata = (id,request) => {
+    if (scanRunning) throw Error('Wait for the active library scan to finish')
+    return editor.edit(getDB(),id,request,updateTrackArtistLinks,path.join(getStorageDir(),'artwork'))
+  }
+  const quickEdit = async (id,request) => {
+    const {stamp}=await editor.inspect(getDB(),id)
+    return saveMetadata(id,{...request,stamp})
+  }
+  ipcMain.handle('metadata:save', (_,id,request) => saveMetadata(id,request))
+  let nextLookup=0
+  const matches = new Map()
+  ipcMain.handle('metadata:lookup', async (_,id) => {
+    const db=getDB()
+    const track=db.prepare('SELECT title,artist FROM tracks WHERE id=?').get(id)
+    if (!track) throw Error('Unknown track')
+    const query=encodeURIComponent(track.title+' '+track.artist)
+    if (matches.has(query)) return matches.get(query)
+    if (Date.now()<nextLookup) throw Error('Please wait a few seconds between searches')
+    nextLookup=Date.now()+3500
+    const res=await fetch('https://itunes.apple.com/search?entity=song&limit=5&term='+query,{signal:AbortSignal.timeout(8000)})
+    if (!res.ok) throw Error('iTunes search unavailable')
+    const options=(await res.json()).results.map(song=>({
+      title:song.trackName,artist:song.artistName,album:song.collectionName,genres:song.primaryGenreName,
+      release_date:song.releaseDate?.slice(0,10),track_num:String(song.trackNumber || ''),
+      cover:song.artworkUrl100?.replace('100x100bb','600x600bb')
+    }))
+    if (matches.size>=50) matches.delete(matches.keys().next().value)
+    matches.set(query,options)
+    return options
+  })
+  ipcMain.handle('metadata:cover',async (_,url)=>{
+    if (![...matches.values()].some(list=>list.some(m=>m.cover===url)) || !/^https:\/\/[^/]+\.mzstatic\.com\//i.test(url)) throw Error('Unknown cover')
+    const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(8000)})
+    if (!res.ok) throw Error('Could not download cover')
+    return 'data:image/jpeg;base64,'+Buffer.from(await res.arrayBuffer()).toString('base64')
+  })
   ipcMain.handle('scanner:scan', async (e, folder) => { mainWindow = BrowserWindow.fromWebContents(e.sender); return scanFolder(folder || DEFAULT_MUSIC_PATH) })
   ipcMain.handle('scanner:scanFolders', async (e, folders) => { mainWindow = BrowserWindow.fromWebContents(e.sender); return scanFolders(folders) })
   ipcMain.handle('scanner:connectNetworkShare', async (e, input) => {
@@ -1731,16 +1775,8 @@ function registerScannerHandlers(ipcMain) {
     const track = db.prepare('SELECT * FROM tracks WHERE id = ?').get(String(trackId || ''))
     if (!track) return { error: 'Track not found' }
     try {
+      if (path.isAbsolute(track.file_path || '')) return await quickEdit(trackId,{image:imageData})
       const buf = await normalizeArtwork(imageData)
-      const filePath = String(track.file_path || '')
-      const hasLocalFile = path.isAbsolute(filePath) && !filePath.startsWith('ghost://')
-      if (hasLocalFile) {
-        if (!fs.existsSync(filePath)) return { error: 'The audio file is missing; artwork was not changed.' }
-        // Write the cover into the audio's own metadata, so other music players
-        // see the new image too. Don't report success if this step fails.
-        writeEmbeddedArtwork(filePath, buf)
-        require('../fileStamp').noteFileWritten(db, filePath)
-      }
       const artPath = await require('../artwork/thumb').writeCover(path.join(getStorageDir(), 'artwork'), String(trackId), buf, { overwrite: true })
       db.prepare('UPDATE tracks SET artwork_path = ? WHERE id = ?').run(artPath, trackId)
       return db.prepare('SELECT * FROM tracks WHERE id = ?').get(trackId) || null
@@ -1750,13 +1786,13 @@ function registerScannerHandlers(ipcMain) {
     }
   })
   ipcMain.handle('track:setGenre', (_, trackId, genre) => getDB().prepare('UPDATE tracks SET genre = ? WHERE id = ?').run(genre || null, trackId))
-  ipcMain.handle('track:update', (_, trackId, data) => {
+  ipcMain.handle('track:update', async (_, trackId, data) => {
     const db = getDB()
     const currentTrack = db.prepare('SELECT * FROM tracks WHERE id = ?').get(trackId)
     if (!currentTrack) return { error: 'Track not found' }
     const updates = []
     const params = []
-    let wroteFile = false
+
     
     if (data.title !== undefined) { updates.push('title = ?'); params.push(data.title) }
     if (data.artist !== undefined) { updates.push('artist = ?'); params.push(data.artist) }
@@ -1798,22 +1834,17 @@ function registerScannerHandlers(ipcMain) {
     
     if (updates.length === 0) return { error: 'No fields to update' }
 
-    // Keep editable metadata in the audio file so a later rescan doesn't restore old tags.
-    const tagData = { ...(data || {}) }
-    if (tagData.genre !== undefined && tagData.genres === undefined) {
-      const existingGenres = String(currentTrack.genres || currentTrack.genre || '').split(',').map(value => value.trim()).filter(Boolean)
-      tagData.genres = [...new Set([String(tagData.genre || '').trim(), ...existingGenres].filter(Boolean))]
+    // The compact genre picker shares the verified editor. Local tag edits
+    // must not silently fall through to a library-only UPDATE.
+    if (path.isAbsolute(currentTrack.file_path || '') && Object.keys(require('../fileComment').fileTagEdits(data)).length) {
+      if (!Object.keys(data).every(k=>k==='genre'||k==='genres')) return {error:'Use Edit Track to preview embedded tags'}
+      const genres=String(data.genres ?? data.genre ?? '').split(',').map(x=>x.trim()).filter(Boolean).join('; ')
+      try { return {success:true,track:await quickEdit(trackId,{edits:{genres}})} }
+      catch(e) { return {error:e.message} }
     }
-    const tagEdits = require('../fileComment').fileTagEdits(tagData)
-    if (Object.keys(tagEdits).length && !String(currentTrack.file_path || '').startsWith('ghost://') && fs.existsSync(currentTrack.file_path)) {
-      try { require('../fileComment').writeFileTags(currentTrack.file_path, tagEdits); wroteFile = true }
-      catch (e) { return { error: `Couldn't save the tags into the file: ${e.message}` } }
-    }
-
     params.push(trackId)
     const sql = `UPDATE tracks SET ${updates.join(', ')} WHERE id = ?`
     const result = db.prepare(sql).run(...params)
-    if (wroteFile) require('../fileStamp').noteFileWritten(db, currentTrack.file_path)
     if (data.artist !== undefined) {
       updateTrackArtistLinks(db, trackId, data.artist)
     }
@@ -1838,9 +1869,8 @@ function registerScannerHandlers(ipcMain) {
           // iTunes/Cover Art Archive images need the same embedded-tag write as
           // the manual picker. Otherwise the new cover appears only in Lokal.
           const cover = await normalizeArtwork(await fs.readFile(result.artPath))
-          writeEmbeddedArtwork(filePath, cover)
-          await fs.writeFile(result.artPath, cover)
-          require('../fileStamp').noteFileWritten(db, filePath)
+          const updated=await quickEdit(trackId,{image:cover})
+          return {success:true,artworkPath:updated.artwork_path,track:updated}
         }
         db.prepare('UPDATE tracks SET artwork_path = ? WHERE id = ?').run(result.artPath, trackId)
         return {
@@ -2315,6 +2345,7 @@ async function indexSingleFile(filePath, opts = {}) {
       db.prepare(`INSERT INTO tracks (id, file_path, file_hash, title, artist, album, album_artist, track_num, year, genre, duration, artwork_path, bitrate, last_modified, replaygain) VALUES (@id, @file_path, @file_hash, @title, @artist, @album, @album_artist, @track_num, @year, @genre, @duration, @artwork_path, @bitrate, @last_modified, @replaygain)`)
         .run(params)
     }
+    require('../fileEditor').extended(db,existingByPath?.id || trackId,c)
     quality.saveFields(db, trackId, audioQuality, { fileChanged: true })
     db.prepare('DELETE FROM artist_track_links WHERE track_id = ?').run(trackId)
     const artistNames = splitArtists(artist)
@@ -2337,7 +2368,7 @@ async function indexSingleFile(filePath, opts = {}) {
   await durable.observe(db, indexedId, filePath)
   const curatedReplacement = durable.preservesCuratedTrack(db, indexedId)
   durable.reconcile(db)
-  if (added == null && !curatedReplacement) {
+  if (added == null && !curatedReplacement && process.env.MOONFLOWER_ALLOW_SOURCE_TAGGING==='1') {
     try { await addedDate.stampAddedDates(db, [filePath]) } catch (error) { console.warn('[indexSingleFile] Date-added tag skipped:', error.message) }
   }
   await durable.observe(db, indexedId, filePath)
@@ -2355,6 +2386,7 @@ async function indexSingleFile(filePath, opts = {}) {
 
 
 async function applyFileChanges(changes = [], activeRoots) {
+  while(require('../fileEditor').busy()) await require('../fileEditor').wait()
   // Watcher events must only be attributed to folders known to be online.
   // Synchronously probing all persisted roots can freeze Electron when a
   // separate NAS is offline.
@@ -2391,7 +2423,7 @@ async function applyFileChanges(changes = [], activeRoots) {
     if (!rawPath) continue
     const filePath = path.resolve(String(rawPath))
     // Prepared stem clips are internal transition cache, not library songs.
-    if (isPreparedStemClipName(filePath)) continue
+    if (filePath.split(path.sep).some(part=>part.startsWith('.moonflower-')) || isPreparedStemClipName(filePath)) continue
     const owner = rootFor(filePath)
     if (!owner || seen.has(filePath)) continue
     seen.add(filePath)

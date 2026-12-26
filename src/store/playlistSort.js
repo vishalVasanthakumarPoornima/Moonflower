@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 const DEFAULT_SORT = { column: 'number', direction: 'asc' }
 
 export function playlistSortPreference(sort) {
-  return ['number', 'added', 'time'].includes(sort?.column) && ['asc', 'desc'].includes(sort?.direction)
+  return ['number', 'added', 'time', 'title', 'album', 'artist', 'bitrate'].includes(sort?.column) && ['asc', 'desc'].includes(sort?.direction)
     ? sort : DEFAULT_SORT
 }
 

@@ -6,7 +6,7 @@ const crypto = require('node:crypto')
 const path = require('node:path')
 async function audioIdentity(file) {
   const ext = path.extname(file).toLowerCase()
-  if (!['.flac', '.mp3', '.wav'].includes(ext)) return null
+  if (!['.flac', '.mp3', '.wav', '.m4a'].includes(ext)) return null
   const handle = await fs.promises.open(file, 'r')
   try {
     const size = (await handle.stat()).size
@@ -39,6 +39,25 @@ async function audioIdentity(file) {
       if (start + 2 > end) return null
       const frame = await read(start, 2)
       if (frame[0] !== 255 || (frame[1] & 224) !== 224) return null
+    } else if (ext === '.m4a') {
+      let found = false
+      for (let offset = 0; offset < size;) {
+        const head = await read(offset, 8)
+        let length = head.readUInt32BE(), header = 8
+        if (length === 1) {
+          length = Number((await read(offset + 8, 8)).readBigUInt64BE())
+          header = 16
+        }
+        if (length < header || offset + length > size) return null
+        if (head.toString('ascii', 4) === 'mdat') {
+          if (found) return null
+          found = true
+          start = offset + header
+          end = offset + length
+        }
+        offset += length
+      }
+      if (!found) return null
     } else {
       if (size < 12) return null
       const header = await read(0, 12)

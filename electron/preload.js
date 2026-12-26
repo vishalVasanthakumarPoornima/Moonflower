@@ -85,6 +85,11 @@ contextBridge.exposeInMainWorld('electron', {
     return () => { for (const [channel, cb] of Object.entries(bound)) ipcRenderer.removeListener(channel, cb) }
   },
   getTracks: (o) => invoke('scanner:getTracks', o),
+  metadataList: () => invoke('metadata:list'),
+  metadataInspect: id => invoke('metadata:inspect',id),
+  metadataSave: (id,request) => invoke('metadata:save',id,request),
+  metadataLookup: id => invoke('metadata:lookup',id),
+  metadataCover: url => invoke('metadata:cover',url),
   getTrackFileSize: (id) => invoke('scanner:getTrackFileSize', id),
   getLibraryFolders: (p, s, root) => invoke('scanner:getLibraryFolders', p, s, root),
   renameLibraryFolders: (changes, root) => invoke('scanner:renameLibraryFolders', changes, root),

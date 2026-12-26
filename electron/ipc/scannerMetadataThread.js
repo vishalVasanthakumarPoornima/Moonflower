@@ -8,7 +8,9 @@ const metadata = require('../musicMetadata')
 // and pending parse instead of leaving abandoned NAS reads in the main process.
 parentPort.on('message', async ({ id, filePath, options }) => {
   try {
-    const result = await metadata.parseFile(filePath, options)
+    const result = options?.editor
+      ? await require('../embeddedTags').processFile(filePath, options.editor)
+      : await metadata.parseFile(filePath, options)
     parentPort.postMessage({ id, result })
   } catch (error) {
     parentPort.postMessage({

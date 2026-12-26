@@ -55,6 +55,8 @@ function writeEmbeddedArtwork(filePath, jpegBytes) {
     if (!stored.some(picture => picture && picture.type === T.PictureType.FrontCover)) {
       throw new Error('This audio format does not support embedded artwork')
     }
+    // Saving an APIC must not create a lossy ID3v1 mirror.
+    if (/\.mp3$/i.test(filePath) && !(file.tagTypesOnDisk & T.TagTypes.Id3v1)) file.removeTags(T.TagTypes.Id3v1)
     file.save()
   } catch (error) {
     const busy = /EBUSY|EPERM|EACCES/i.test(String(error?.code || error?.message || ''))

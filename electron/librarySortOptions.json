@@ -6,5 +6,6 @@
   {"field":"duration","label":"Duration","defaultDirection":"DESC"},
   {"field":"filename","label":"Filename","defaultDirection":"ASC"},
   {"field":"track_num","label":"Track number","defaultDirection":"ASC"},
+  {"field":"bitrate","label":"Quality (bitrate)","defaultDirection":"DESC"},
   {"field":"play_count","label":"Play count","defaultDirection":"DESC"}
 ]

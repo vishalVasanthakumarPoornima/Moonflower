@@ -37,7 +37,7 @@ env.LOKAL_SMOKE_RUN_ID = require('node:crypto').randomUUID()
 if (responsibleApp) env.LOKAL_DEV_APP_IDENTITY = JSON.stringify(responsibleApp)
 const mediaProbe = process.argv.includes('--media-key-probe')
 const testMode = process.argv.find(arg => arg.startsWith('--test='))?.slice(7)
-if (testMode && !['startup', 'baseline', 'playback', 'flac', 'menubar', 'all', 'scanbench', 'scanprofile', 'track-jump', 'eclipse-activation', 'eclipse-soak', 'audio-boundaries', 'visual-studio', 'ambient', 'ambient-background', 'beta', 'library-default', 'interface-before', 'interface', 'interface-restart'].includes(testMode)) throw Error('Unknown integration test mode')
+if (testMode && !['startup', 'baseline', 'playback', 'flac', 'menubar', 'all', 'scanbench', 'scanprofile', 'track-jump', 'eclipse-activation', 'eclipse-soak', 'audio-boundaries', 'visual-studio', 'ambient', 'ambient-background', 'beta', 'editor', 'library-default', 'interface-before', 'interface', 'interface-restart'].includes(testMode)) throw Error('Unknown integration test mode')
 if (['visual-studio', 'ambient', 'ambient-background'].includes(testMode)) require('./visual-music-fixture.cjs')(root)
 if (testMode === 'visual-studio') require('./visual-music-fixture.cjs')(root,{filename:'Moonflower quiet study.wav',calm:true})
 if (testMode === 'beta') {

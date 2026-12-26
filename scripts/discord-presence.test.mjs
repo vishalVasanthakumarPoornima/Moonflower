@@ -353,3 +353,20 @@ test('an opted-in older profile uses the official ID, retries a missing client, 
   await flush()
   assert.equal(clients.length, 3)
 })
+
+test('rejected playback cannot leave the UI connected and reconnect replays playback',async()=>{
+  let attempts=0
+  class Client extends EventEmitter {
+    async login(){this.user={}}
+    async destroy(){}
+    async clearActivity(){}
+    async request(){if (!attempts++) throw Error('rejected'); return {application_id:applicationId,type:2}}
+  }
+  const call=service({rpc:{Client}})
+  await call('connect')
+  await call('setActivity',{...song,artwork_url:'https://example.org/a.jpg'},true)
+  assert.equal(call('status').connected,false)
+  await flush()
+  assert.equal(call('status').publication,'published')
+  await call('disconnect')
+})

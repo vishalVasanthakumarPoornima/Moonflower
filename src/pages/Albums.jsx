@@ -1,3 +1,4 @@
+import FileEditor from '../components/FileEditor'
 import WorkspaceHeading,{CollectionSwitch} from '../components/WorkspaceHeading'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -162,6 +163,7 @@ export default function Albums() {
   const [albums, setAlbumsState] = useState(() => peekCache('albums:all') || [])
   const setAlbums = (list) => { writeCache('albums:all', list); setAlbumsState(list) }
   const [selectedAlbum, setSelectedAlbum] = useState(null)
+  const [editor,setEditor]=useState(null)
   const [albumTracks, setAlbumTracks] = useState([])
   const [loadingAlbums, setLoadingAlbums] = useState(() => !peekCache('albums:all'))
   const [loadingTracks, setLoadingTracks] = useState(false)
@@ -410,6 +412,8 @@ export default function Albums() {
       list.length === 1 && { label: 'Start radio', icon: Radio, onSelect: () => openRadio(navigate, list[0], useAppStore.getState().user?.id) },
       list.length === 1 ? losslessMenuItem(list[0], Gem) : losslessManyMenuItem(list, Gem),
       { separator: true },
+      api.isElectron && {label:'Edit tags',icon:Disc3,onSelect:()=>setEditor({tracks:list})},
+      api.isElectron && {label:'Metadata Check',icon:Disc3,onSelect:()=>setEditor({tracks:list,check:true})},
       { label: list.length > 1 ? `Delete${count} from library` : 'Delete from library', icon: Trash2, danger: true, onSelect: () => askDeleteTracks(list) },
     ])
   }
@@ -423,6 +427,7 @@ export default function Albums() {
 
   return (
     <div className="moon-albums min-h-full p-6 pb-10">
+      {editor && <FileEditor {...editor} onClose={()=>setEditor(null)}/>}
       <div className="mx-auto max-w-7xl space-y-8">
         {/* An open album has its own page: no collection header above it. */}
         {!selectedAlbum && <><WorkspaceHeading eyebrow="YOUR COLLECTION / ALBUMS" title="The record room" description="A shelf worth getting lost in."><CollectionSwitch /></WorkspaceHeading>
@@ -503,6 +508,10 @@ export default function Albums() {
                 className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-white transition-colors hover:border-accent/50 disabled:opacity-40"><Clock size={15} /> {t("Play next")}</button>
               <button onClick={() => { const list = shuffledList(albumTracks); if (list.length) playQueue(list, 0, albumContext) }} disabled={!albumTracks.length}
                 className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-white transition-colors hover:border-accent/50 disabled:opacity-40"><Shuffle size={15} /> {t("Shuffle")}</button>
+              {api.isElectron && albumTracks.length>0 && <>
+                <button className="text-xs text-muted hover:text-accent" onClick={()=>setEditor({tracks:albumTracks})}>Edit album tags</button>
+                <button className="text-xs text-muted hover:text-accent" onClick={()=>setEditor({tracks:albumTracks,check:true})}>Metadata Check</button>
+              </>}
               {albumTracks.length > 0 && (
                 <button onClick={toggleConnected} aria-pressed={connected}
                   title={t(connected ? 'Show only your library' : 'Show the whole album, with the songs you have marked')}
@@ -540,6 +549,7 @@ export default function Albums() {
                     { label: 'Play next', icon: Clock, onClick: () => playNextMany(selectedAlbumTracks()) },
                     { label: 'Add to queue', icon: ListEnd, onClick: () => addToQueueMany(selectedAlbumTracks()) },
                     { label: 'Add to playlist', icon: Plus, onClick: () => addToPlaylistMany(selectedAlbumTracks()) },
+                    { label: 'Edit tags', icon: Disc3, onClick:()=>setEditor({tracks:selectedAlbumTracks()}), hidden:!api.isElectron },
                     { label: 'Delete', icon: Trash2, danger: true, onClick: () => askDeleteTracks(selectedAlbumTracks()) },
                   ]}
                 />
